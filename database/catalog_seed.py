@@ -62,6 +62,10 @@ TOOLS = (
 
 
 COURSES = (
+    ("C Programming for Beginners", "Beginner", "Programming", "Getting started with C\nDevelopment environment and first program\nData types, operators and control flow\nFunctions, arrays and strings\nPointers and memory management\nStructures, files, debugging and projects"),
+    ("Python Programming Path", "Beginner", "Programming", "Python setup and syntax\nVariables, data types and control flow\nCollections and functions\nModules, files and error handling\nObject-oriented Python\nAPIs, automation and portfolio projects"),
+    ("JavaScript Web Development", "Beginner", "Web Development", "JavaScript foundations\nControl flow and functions\nArrays, objects and modern syntax\nDOM and browser events\nAsynchronous JavaScript and APIs\nTesting, security and web projects"),
+    ("Modern PHP Development", "Beginner", "Web Development", "PHP setup and language basics\nForms, validation and sessions\nFunctions and object-oriented PHP\nDatabases with safe queries\nComposer, APIs and application structure\nSecurity, testing and deployment project"),
     ("Cybersecurity Foundations", "Beginner", "Cybersecurity Fundamentals", "Chapter 1: What cybersecurity protects\nChapter 2: Threats, vulnerabilities and risk\nChapter 3: Identity, passwords and MFA\nChapter 4: Network and endpoint basics\nChapter 5: Data protection and backups\nChapter 6: Incident reporting and career pathways"),
     ("Ethical Hacking & Web Security", "Beginner", "Web Security", "Reconnaissance\nNetwork and web scanning\nOWASP Top 10\nAuthentication and session testing\nSafe vulnerability validation\nProfessional reporting"),
     ("Web Application Penetration Testing", "Intermediate", "Penetration Testing", "Chapter 1: Scope, rules of engagement and lab safety\nChapter 2: Application mapping and information gathering\nChapter 3: Authentication and session review\nChapter 4: Input validation and OWASP testing\nChapter 5: Business-logic assessment\nChapter 6: Evidence, remediation and retesting"),
@@ -269,6 +273,95 @@ def _curriculum_from_syllabus(title, syllabus):
     return "\n".join(output)
 
 
+LEARNING_PATHS = {
+    "C Programming for Beginners": {
+        "icon": "C", "hours": "24 Hours", "accent": "#5965d8",
+        "sections": (
+            ("Introduction to C Programming", "Getting Started with C", "Setting Up a Safe Development Environment", "Writing Your First C Program"),
+            ("Core Concepts in C", "Data Types and Variables", "Operators and Expressions", "Control Flow Statements", "Functions and Recursion"),
+            ("Working with Data and Memory", "Arrays and Strings", "Pointers and Memory Safety", "Structures and Unions", "File Input and Output"),
+            ("Quality and Debugging", "Coding Standards and Style", "Debugging Techniques", "Memory Management Best Practices"),
+            ("Practical Applications", "Build a Simple Calculator", "Develop a To-Do List", "Create a Text File Analyzer"),
+        ),
+    },
+    "Python Programming Path": {
+        "icon": "Py", "hours": "32 Hours", "accent": "#3776ab",
+        "sections": (
+            ("Python Foundations", "Install Python and Create a Workspace", "Variables and Built-in Types", "Input, Output and Operators"),
+            ("Program Flow", "Conditions and Boolean Logic", "Loops and Iteration", "Functions and Reusable Code"),
+            ("Collections", "Lists and Tuples", "Dictionaries and Sets", "Comprehensions and Data Transformation"),
+            ("Reliable Python", "Modules and Packages", "Files and Exceptions", "Object-Oriented Programming"),
+            ("Automation and APIs", "JSON and HTTP APIs", "Automation with Standard Libraries", "Logging, Testing and Secure Secrets"),
+            ("Portfolio Projects", "Build a Command-Line Utility", "Create an API Data Dashboard", "Package and Document the Project"),
+        ),
+    },
+    "JavaScript Web Development": {
+        "icon": "JS", "hours": "36 Hours", "accent": "#d7b600",
+        "sections": (
+            ("JavaScript Foundations", "Language Setup and Console", "Variables and Data Types", "Operators and Control Flow"),
+            ("Functions and Data", "Functions and Scope", "Arrays and Objects", "Modern JavaScript Syntax"),
+            ("Browser Programming", "The DOM", "Events and Forms", "Accessible UI Components"),
+            ("Async JavaScript", "Promises and Async Await", "Fetch and REST APIs", "Error Handling and Loading States"),
+            ("Quality and Security", "Modules and Project Structure", "Testing JavaScript", "Safe DOM and Dependency Practices"),
+            ("Web Projects", "Interactive Task Board", "API-Powered Dashboard", "Build and Deployment Review"),
+        ),
+    },
+    "Modern PHP Development": {
+        "icon": "PHP", "hours": "36 Hours", "accent": "#777bb4",
+        "sections": (
+            ("PHP Foundations", "Local PHP Environment", "Syntax, Types and Operators", "Control Flow and Functions"),
+            ("Web Requests", "Forms and Validation", "Sessions and Cookies", "File Upload Safety"),
+            ("Application Design", "Object-Oriented PHP", "Composer and Autoloading", "Routing and Service Layers"),
+            ("Data and APIs", "PDO and Parameterized Queries", "Database Design Basics", "JSON APIs and Error Responses"),
+            ("Secure PHP", "Authentication and Authorization", "Output Encoding and CSRF", "Logging, Testing and Configuration"),
+            ("Production Project", "Build a Secure Content Portal", "Test and Review the Application", "Deployment and Maintenance Plan"),
+        ),
+    },
+    "Cybersecurity Foundations": {
+        "icon": "AX", "hours": "30 Hours", "accent": "#168c35",
+        "sections": (
+            ("Security Foundations", "What Cybersecurity Protects", "Threats, Vulnerabilities and Risk", "Confidentiality, Integrity and Availability"),
+            ("Identity and Access", "Passwords and Authentication", "Multi-Factor Authentication", "Least Privilege and Account Reviews"),
+            ("Device and Network Safety", "Endpoint Protection Basics", "Network and Wi-Fi Safety", "Secure Updates and Configuration"),
+            ("Data Protection", "Data Classification", "Encryption and Backups", "Privacy and Safe Sharing"),
+            ("Security Operations", "Recognise and Report Incidents", "Logs, Alerts and Triage", "Create an Incident Checklist"),
+            ("Career Project", "Build a Personal Security Lab", "Prepare a Security Awareness Guide", "Present a Defensive Improvement Plan"),
+        ),
+    },
+    "Ethical Hacking & Web Security": {"icon": "EH", "hours": "44 Hours", "accent": "#1a9b4b"},
+    "Network Security & Defense": {
+        "icon": "NS", "hours": "34 Hours", "accent": "#0b8ea1",
+        "sections": (
+            ("Network Foundations", "TCP/IP and Network Layers", "IP Addressing and Subnetting", "Ports, Protocols and Services"),
+            ("Secure Architecture", "Switching and Routing Basics", "Segmentation and Security Zones", "Zero Trust Network Principles"),
+            ("Protective Controls", "Firewalls and Access Rules", "VPN and Secure Remote Access", "Secure Wireless Networks"),
+            ("Visibility and Detection", "Network Logs and Flow Data", "IDS and IPS Fundamentals", "Traffic Analysis and Baselines"),
+            ("Response and Recovery", "Investigate Suspicious Traffic", "Contain a Network Incident", "Document and Retest Controls"),
+            ("Network Defense Project", "Design a Small Business Network", "Create Monitoring and Firewall Rules", "Present the Security Architecture"),
+        ),
+    },
+}
+
+
+def _learning_path_curriculum(title):
+    config = LEARNING_PATHS.get(title, {})
+    sections = config.get("sections")
+    if not sections:
+        return ""
+    output = []
+    for section in sections:
+        output.append(f"## {section[0]} || Self-paced")
+        for lesson in section[1:]:
+            output.extend((
+                f"### {lesson} || 8 min",
+                f"Learn {lesson.lower()} through concise explanations, guided examples and a safe practical activity. The lesson ends with a checkpoint that helps you confirm the skill before moving forward.",
+                "- Understand the core concept and vocabulary",
+                "- Follow a guided example in your own learning environment",
+                "- Complete the checkpoint and record what you learned",
+            ))
+    return "\n".join(output)
+
+
 def _paragraphs(*parts):
     return "\n\n".join(part.strip() for part in parts if part and part.strip())
 
@@ -286,10 +379,8 @@ def _enrich_starter_content(row):
 
     if module == "training":
         syllabus = metadata.get("syllabus", "")
-        curriculum = metadata.get("course_curriculum") or (
-            ETHICAL_HACKING_CURRICULUM if title == "Ethical Hacking & Web Security"
-            else _curriculum_from_syllabus(title, syllabus)
-        )
+        curated_curriculum = ETHICAL_HACKING_CURRICULUM if title == "Ethical Hacking & Web Security" else _learning_path_curriculum(title)
+        curriculum = curated_curriculum or metadata.get("course_curriculum") or _curriculum_from_syllabus(title, syllabus)
         row["full_description"] = _paragraphs(
             f"{title} is a practical, defensive learning path designed for students, IT teams and early-career security professionals. It explains the core ideas before moving into guided exercises, documentation and safe validation.",
             "Every activity must be completed in a personal lab or an environment where written permission has been granted. The course does not encourage testing third-party systems, bypassing controls or handling data outside the agreed scope.",
@@ -306,6 +397,10 @@ def _enrich_starter_content(row):
             "assignments": "Create a lab checklist, document one defensive control, analyse a sample finding and prepare a one-page remediation report.",
             "labs": "Use only local virtual machines, intentionally vulnerable training applications or organisation-approved sandbox systems.",
             "target_audience": "Students, developers, system administrators, SOC beginners and security professionals building structured fundamentals.",
+            "learning_path": title in LEARNING_PATHS,
+            "course_icon": LEARNING_PATHS.get(title, {}).get("icon", "AX"),
+            "estimated_hours": LEARNING_PATHS.get(title, {}).get("hours", "Self-paced"),
+            "accent_color": LEARNING_PATHS.get(title, {}).get("accent", "#198f37"),
         })
     elif module == "threat":
         row["full_description"] = _paragraphs(

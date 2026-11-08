@@ -1,27 +1,25 @@
 {% extends 'base.html' %}
 {% block title %}{{ lesson.title }} | {{ item.title }}{% endblock %}
 {% block page_name %}training{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/content_hub.css') }}?v=20261108-2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=20261108-1">{% endblock %}
 {% block content %}
-<main class="lesson-page">
-  <header class="lesson-topbar"><div class="container"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">&larr; {{ item.title }}</a><span>Lesson {{ position }} of {{ lesson_total }}</span></div></header>
-  <div class="container lesson-layout">
-    <aside class="lesson-sidebar" aria-label="Course content">
-      <div class="lesson-sidebar-title"><span class="hub-kicker">Course content</span><h2>{{ item.title }}</h2></div>
-      {% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span><b>{{ group.title }}</b><small>{{ group.lessons|length }} lessons{% if group.duration %} · {{ group.duration }}{% endif %}</small></span><i>⌄</i></summary><nav>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}"><span>✓</span><b>{{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</nav></details>{% endfor %}
+<main class="lesson-page" data-course="{{ item.slug }}" data-current-lesson="{{ section.slug }}/{{ lesson.slug }}" style="--course-accent:{{ item.metadata.get('accent_color','#198f37') }}">
+  <header class="lesson-breadcrumb-bar"><div class="container"><a href="{{ url_for('content_hub.training') }}">Learning paths</a><span>/</span><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">{{ item.title }}</a><span>/</span><b>{{ lesson.title }}</b></div></header>
+  <div class="container lesson-workspace">
+    <aside class="lesson-course-panel">
+      <div class="lesson-course-head"><div><span>{{ item.metadata.get('course_icon','AX') }}</span><div><h2>{{ item.title }}</h2><small>{{ item.difficulty|title }}</small></div></div><div class="lesson-progress-line"><span><i></i></span><b class="lesson-progress-percent">0%</b></div><div class="lesson-switches"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#outline">☷ Outline</a><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#map">⌘ Map</a></div></div>
+      <nav class="lesson-module-list">{% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span>{{ loop.index }}</span><b>{{ group.title }}</b><i>⌄</i></summary><div>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}" data-outline-lesson="{{ group.slug }}/{{ entry.slug }}"><span>✓</span><b>{{ loop.index }}. {{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</div></details>{% endfor %}</nav>
+      <div class="lesson-required-lab"><b>Required Lab</b><p>Use an isolated or authorised learning environment.</p></div>
     </aside>
-    <article class="lesson-article">
-      <div class="lesson-breadcrumb">{{ section.title }} <span>›</span> Lesson {{ position }}</div>
-      <h1>{{ lesson.title }}</h1>
-      <p class="lesson-meta">{{ lesson.duration or 'Self-paced' }} · Defensive learning · Authorised environments only</p>
-      {% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
-      {% if lesson.points %}<section class="lesson-points"><h2>What you will learn</h2><ul>{% for point in lesson.points %}<li>{{ point }}</li>{% endfor %}</ul></section>{% endif %}
-      <aside class="lesson-safety"><b>Practise safely</b><p>Use only your own isolated lab or a system covered by written permission. Keep evidence minimal, protect sensitive information and stop if the activity moves outside the approved scope.</p></aside>
-      <nav class="lesson-navigation">
-        {% if previous_lesson %}<a href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=previous_lesson[0].slug,lesson_slug=previous_lesson[1].slug) }}"><small>Previous lesson</small><b>&larr; {{ previous_lesson[1].title }}</b></a>{% else %}<span></span>{% endif %}
-        {% if next_lesson %}<a class="next" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=next_lesson[0].slug,lesson_slug=next_lesson[1].slug) }}"><small>Next lesson</small><b>{{ next_lesson[1].title }} &rarr;</b></a>{% endif %}
-      </nav>
+    <article class="lesson-content-card">
+      <div class="lesson-number">Lesson {{ position }} of {{ lesson_total }}</div><h1>{{ lesson.title }}</h1><p class="lesson-time">{{ lesson.duration or 'Self-paced' }} · Guided lesson · Checkpoint</p>
+      <section class="lesson-copy"><h2>Lesson overview</h2>{% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
+      {% if lesson.points %}<section class="lesson-objectives"><h2>Learning objectives</h2><ul>{% for point in lesson.points %}<li><span>✓</span>{{ point }}</li>{% endfor %}</ul></section>{% endif %}
+      <section class="lesson-practice"><div><span>LAB</span><div><h2>Guided practice</h2><p>Apply this topic in your own safe learning environment. Record the steps you followed, the result you observed and one improvement you would make.</p></div></div><ol><li>Review the concept and identify the expected outcome.</li><li>Complete a small example without using production systems or third-party assets.</li><li>Write a short note explaining what worked and what you verified.</li></ol></section>
+      <section class="lesson-checkpoint"><div><span>CHECKPOINT</span><h2>Confirm your understanding</h2><p>Can you explain this topic in your own words and demonstrate the safe example?</p></div><button class="mark-lesson-complete" type="button">Mark lesson complete ✓</button></section>
+      <nav class="lesson-navigation">{% if previous_lesson %}<a href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=previous_lesson[0].slug,lesson_slug=previous_lesson[1].slug) }}"><small>Previous lesson</small><b>← {{ previous_lesson[1].title }}</b></a>{% else %}<span></span>{% endif %}{% if next_lesson %}<a class="next" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=next_lesson[0].slug,lesson_slug=next_lesson[1].slug) }}"><small>Next lesson</small><b>{{ next_lesson[1].title }} →</b></a>{% endif %}</nav>
     </article>
   </div>
 </main>
+<script src="{{ url_for('static',filename='js/course_learning.js') }}?v=20261108-1" defer></script>
 {% endblock %}

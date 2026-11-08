@@ -91,8 +91,9 @@ def test_homepage_is_preview_first_and_course_pages_are_detailed():
 
     course = next(row for row in list_public_items("training") if row["slug"] == "cybersecurity-foundations")
     detail = client.get(f"/training/{course['slug']}").get_data(as_text=True)
-    assert "Learning Objectives" in detail
-    assert "Chapter 1: What cybersecurity protects" in detail
+    assert "Learning objectives" in detail
+    assert "Roadmap" in detail
+    assert "What Cybersecurity Protects" in detail
 
 
 def test_news_detail_links_to_verified_source():
@@ -116,7 +117,8 @@ def test_training_curriculum_and_lesson_pages_are_connected():
     assert sum(len(section["lessons"]) for section in curriculum) == 33
     detail = client.get(f"/training/{course['slug']}")
     assert detail.status_code == 200
-    assert b"Course content" in detail.data
+    assert b"Course outline" in detail.data
+    assert b"Visual learning map" in detail.data
 
     section, lesson = curriculum[0], curriculum[0]["lessons"][0]
     lesson_page = client.get(
@@ -124,4 +126,18 @@ def test_training_curriculum_and_lesson_pages_are_connected():
     )
     assert lesson_page.status_code == 200
     assert lesson["title"].encode() in lesson_page.data
-    assert b"Practise safely" in lesson_page.data
+    assert b"Guided practice" in lesson_page.data
+    assert b"Mark lesson complete" in lesson_page.data
+
+
+def test_programming_and_security_learning_paths_are_public():
+    application = create_app({"TESTING": True})
+    page = application.test_client().get("/courses").get_data(as_text=True)
+
+    for title in (
+        "C Programming for Beginners", "Python Programming Path", "JavaScript Web Development",
+        "Modern PHP Development", "Cybersecurity Foundations", "Ethical Hacking &amp; Web Security",
+        "Network Security &amp; Defense",
+    ):
+        assert title in page
+    assert "Start learning" in page

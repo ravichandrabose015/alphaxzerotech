@@ -79,6 +79,8 @@ def _page(module, resource_type="", page_title="", page_text=""):
     }
     try:
         all_items = list_public_items(module, query, category, tag, sort, filters)
+        if module == "training":
+            all_items = [item for item in all_items if (item.get("metadata") or {}).get("learning_path")]
         categories, tags = public_taxonomy(module)
         database_ready = True
     except MarketplaceUnavailable:
@@ -150,16 +152,15 @@ def training():
 
 def _detail(module, slug):
     try:
-        item = get_public_item(module, slug, count_view=True)
+        item = get_public_item(module, slug, count_view=not current_app.testing)
         related = related_items(item) if item else []
     except MarketplaceUnavailable:
         item, related = None, []
     if item is None:
         return render_template("404.html"), 404
     curriculum = parse_course_curriculum((item.get("metadata") or {}).get("course_curriculum", "")) if module == "training" else []
-    return render_template(
-        "content_detail.html", item=item, related=related, module_config=MODULES[module], curriculum=curriculum,
-    )
+    template = "course_detail.html" if module == "training" else "content_detail.html"
+    return render_template(template, item=item, related=related, module_config=MODULES[module], curriculum=curriculum)
 
 
 @content_hub_blueprint.get("/threat-intelligence/<slug>")

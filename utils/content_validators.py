@@ -23,7 +23,7 @@ MODULE_METADATA_FIELDS = {
         "prerequisites", "syllabus", "modules", "lessons", "assignments", "labs", "certificate",
         "course_curriculum",
         "course_language", "total_videos", "total_hours", "course_access", "enrollment", "seo_title",
-        "seo_description",
+        "seo_description", "learning_path", "course_icon", "estimated_hours", "accent_color",
     ),
 }
 
@@ -85,7 +85,7 @@ def validate_content_form(form, module):
         data["display_order"] = 0
         errors.append("Display order must be a whole number.")
     for field in MODULE_METADATA_FIELDS[module]:
-        if field in {"download_enabled", "show_in_ticker"}:
+        if field in {"download_enabled", "show_in_ticker", "learning_path"}:
             data["metadata"][field] = form.get(field) == "1"
         else:
             data["metadata"][field] = clean(form.get(field), 30000)
