@@ -22,7 +22,6 @@ def _persistent_secret() -> str:
 class Config:
     SECRET_KEY = os.getenv("ALPHAX_SECRET_KEY") or _persistent_secret()
     DATABASE = os.getenv("ALPHAX_DATABASE") or str(BASE_DIR / "database" / "alphax.db")
-    MARKETPLACE_DATABASE_URL = os.getenv("ALPHAX_POSTGRES_URL", "").strip()
     MARKETPLACE_UPLOAD_ROOT = os.getenv("ALPHAX_TOOL_UPLOAD_ROOT") or str(BASE_DIR / "uploads" / "security_tools")
     CONTENT_HUB_UPLOAD_ROOT = os.getenv("ALPHAX_CONTENT_UPLOAD_ROOT") or str(BASE_DIR / "uploads" / "content_hub")
     MAX_CONTENT_LENGTH = int(os.getenv("ALPHAX_MAX_UPLOAD_MB", "512")) * 1024 * 1024

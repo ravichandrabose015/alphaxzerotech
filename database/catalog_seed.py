@@ -1,9 +1,10 @@
-"""Seed the editable AlphaX starter catalogue without overwriting admin changes."""
+"""Seed the editable manual catalogue without overwriting administrator work."""
 
-import json
+from copy import deepcopy
+from datetime import datetime, timezone
 
 from database.content_hub import slugify
-from database.marketplace_database import marketplace_cursor
+from database.manual_store import next_id, update_store
 
 
 TOOLS = (
@@ -61,12 +62,83 @@ TOOLS = (
 
 
 COURSES = (
+    ("Cybersecurity Foundations", "Beginner", "Cybersecurity Fundamentals", "Chapter 1: What cybersecurity protects\nChapter 2: Threats, vulnerabilities and risk\nChapter 3: Identity, passwords and MFA\nChapter 4: Network and endpoint basics\nChapter 5: Data protection and backups\nChapter 6: Incident reporting and career pathways"),
     ("Ethical Hacking & Web Security", "Beginner", "Web Security", "Reconnaissance\nNetwork and web scanning\nOWASP Top 10\nAuthentication and session testing\nSafe vulnerability validation\nProfessional reporting"),
+    ("Web Application Penetration Testing", "Intermediate", "Penetration Testing", "Chapter 1: Scope, rules of engagement and lab safety\nChapter 2: Application mapping and information gathering\nChapter 3: Authentication and session review\nChapter 4: Input validation and OWASP testing\nChapter 5: Business-logic assessment\nChapter 6: Evidence, remediation and retesting"),
+    ("Network Security & Defense", "Beginner", "Network Security", "Chapter 1: TCP/IP and network architecture\nChapter 2: Secure switching, routing and segmentation\nChapter 3: Firewalls, VPNs and wireless security\nChapter 4: Network monitoring and IDS\nChapter 5: Common attack paths and defensive controls\nChapter 6: Troubleshooting and reporting"),
+    ("Windows & Active Directory Security", "Intermediate", "Windows Security", "Chapter 1: Windows security architecture\nChapter 2: Accounts, groups and privilege\nChapter 3: Active Directory fundamentals\nChapter 4: Hardening, patching and logging\nChapter 5: Detection and incident triage\nChapter 6: Secure administration checklist"),
+    ("Responsible Bug Bounty", "Intermediate", "Bug Bounty", "Chapter 1: Programme rules and legal scope\nChapter 2: Asset discovery within scope\nChapter 3: Safe validation and evidence\nChapter 4: Severity and business impact\nChapter 5: Writing a reproducible report\nChapter 6: Disclosure, retest and researcher ethics"),
     ("SOC Analyst & SIEM Operations", "Intermediate", "Security Operations", "SOC workflow\nLog sources and parsing\nSIEM dashboards\nAlert triage\nDetection engineering\nIncident escalation and reporting"),
     ("Multi-Cloud & AI Security", "Intermediate", "Cloud Security", "Cloud shared-responsibility model\nAWS, Azure and Google Cloud IAM\nSecure configuration\nCloud logging and monitoring\nContainer security\nAI workload risk controls"),
     ("Incident Response & Threat Hunting", "Intermediate", "Incident Response", "Preparation and playbooks\nEvidence collection\nIOC and behaviour analysis\nThreat-hunting hypotheses\nContainment and recovery\nPost-incident review"),
     ("Digital Forensics & Malware Investigation", "Advanced", "Digital Forensics", "Evidence handling\nDisk and memory fundamentals\nNetwork forensics\nMalware behaviour analysis\nTimeline creation\nForensic reporting"),
 )
+
+
+def _paragraphs(*parts):
+    return "\n\n".join(part.strip() for part in parts if part and part.strip())
+
+
+def _enrich_starter_content(row):
+    """Expand only untouched starter records into useful, defensive long-form pages."""
+    if row.get("created_by") or row.get("updated_by"):
+        return
+    metadata = row.setdefault("metadata", {})
+    title = row.get("title", "This topic")
+    summary = row.get("short_description", "")
+    source = metadata.get("source") or metadata.get("references") or ""
+    module = row.get("module")
+    resource_type = str(metadata.get("resource_type", "")).lower()
+
+    if module == "training":
+        syllabus = metadata.get("syllabus", "")
+        row["full_description"] = _paragraphs(
+            f"{title} is a practical, defensive learning path designed for students, IT teams and early-career security professionals. It explains the core ideas before moving into guided exercises, documentation and safe validation.",
+            "Every activity must be completed in a personal lab or an environment where written permission has been granted. The course does not encourage testing third-party systems, bypassing controls or handling data outside the agreed scope.",
+            "By the end of the course, learners should be able to explain the subject in plain language, recognise common risks, choose appropriate defensive controls, capture useful evidence and communicate findings responsibly.",
+        )
+        metadata.update({
+            "course_overview": row["full_description"],
+            "learning_objectives": "Explain the core security concepts.\nBuild a safe practice lab.\nRecognise common weaknesses and defensive controls.\nCollect clear evidence without causing harm.\nWrite a professional finding and remediation plan.",
+            "prerequisites": metadata.get("prerequisites") or "Basic computer use, a willingness to learn and access to an isolated practice environment.",
+            "syllabus": syllabus,
+            "modules": syllabus,
+            "lessons": "Each chapter includes a concept briefing, defensive example, safe lab task, review questions and a short reporting exercise.",
+            "assignments": "Create a lab checklist, document one defensive control, analyse a sample finding and prepare a one-page remediation report.",
+            "labs": "Use only local virtual machines, intentionally vulnerable training applications or organisation-approved sandbox systems.",
+            "target_audience": "Students, developers, system administrators, SOC beginners and security professionals building structured fundamentals.",
+        })
+    elif module == "threat":
+        row["full_description"] = _paragraphs(
+            summary,
+            "This intelligence brief translates the public advisory into practical defensive decisions. Teams should first confirm whether the named product, service or workflow exists in their environment and identify the owners responsible for remediation.",
+            "Treat the vendor source as the authority for affected versions and updates. Preserve relevant logs, test changes in a controlled environment, deploy the approved fix through change management and record the validation result.",
+        )
+        metadata.update({
+            "executive_summary": summary,
+            "risk_impact": "Potential impact depends on exposure, affected version, identity privileges and available monitoring. Prioritise internet-facing and business-critical systems first.",
+            "affected_systems": metadata.get("affected_systems") or "Confirm affected products and versions against the official vendor advisory.",
+            "technical_analysis": "Defensive analysis should focus on exposure, authentication boundaries, unusual access patterns, configuration drift and evidence described by the official source. Do not rely on unverified exploit claims.",
+            "detection_rules": "Review authentication, process, network and application logs for behaviour outside the normal baseline. Correlate alerts with asset ownership and patch status before escalation.",
+            "mitigation_steps": "1. Verify exposure and ownership.\n2. Read the official advisory.\n3. Test the supported update or configuration change.\n4. Deploy through change control.\n5. Monitor for suspicious activity.\n6. Validate remediation and document closure.",
+            "references": source,
+        })
+    elif module == "resource":
+        if resource_type == "research paper":
+            row["full_description"] = _paragraphs(summary, "Research focus", "This briefing explains the problem being investigated, the defensive value of the work and the questions practitioners should ask before applying the findings.", "Practical use", "Security teams can use the research to improve threat models, design validation tests, identify monitoring gaps and decide where further evidence is required.")
+            metadata.update({"research_question": f"What can defenders learn from {title}?", "methodology": "Review the original paper, identify its assumptions and evaluation method, then map the findings to realistic defensive use cases.", "key_findings": summary, "defensive_application": "Translate the findings into architecture review questions, detection opportunities, hardening checks and measurable follow-up work.", "limitations": "This AlphaX page is a practical summary. Read the original paper for complete methods, datasets, results and limitations.", "references": source})
+        elif resource_type == "case study":
+            row["full_description"] = _paragraphs(summary, "Scenario", "The engagement begins with a clearly approved scope, asset owners and success criteria. Evidence is collected without disrupting production services.", "Outcome", "Findings are prioritised by business impact, assigned to owners and verified through retesting. The result is a repeatable improvement plan rather than a one-time checklist.")
+            metadata.update({"client_context": "Illustrative defensive scenario for a growing organisation.", "challenge": summary, "approach": "1. Confirm scope and stakeholders.\n2. Establish the current security baseline.\n3. Validate the highest-risk gaps safely.\n4. Agree remediation owners and dates.\n5. Retest and document measurable improvement.", "results": "Clearer ownership, reduced exposure, better monitoring coverage and evidence that priority fixes were completed.", "lessons_learned": "Keep scope explicit, connect technical findings to business impact, assign accountable owners and always retest critical remediation."})
+        elif resource_type == "news":
+            row["full_description"] = _paragraphs(summary, "What happened", "This news brief is based on the linked primary source and is written for defensive awareness. Details may change as the source publishes updates.", "Why it matters", "Security and engineering teams should identify relevant products or services, review their exposure and follow the source for confirmed remediation steps.")
+            metadata.update({"summary": summary, "why_it_matters": "The update may affect operational risk, software maintenance, credentials, service availability or customer communication.", "recommended_actions": "Read the original source.\nConfirm whether your organisation is affected.\nNotify the responsible owner.\nApply verified remediation.\nMonitor for updates and record the final decision.", "source": source, "references": source, "show_in_ticker": True})
+        elif resource_type == "security guide":
+            row["full_description"] = _paragraphs(summary, "How to use this guide", "Download the checklist, review it with the relevant team and adapt each action to your organisation's policy, technology and incident contacts.", "Awareness goal", "The guide supports preparation and safer decisions. It does not replace professional incident response, legal advice or product-specific vendor guidance.")
+            metadata.update({"topics_covered": "Preparation and ownership\nWarning signs\nImmediate safe actions\nEscalation and evidence\nRecovery and follow-up", "target_audience": "Employees, students, small businesses, IT teams and security-awareness facilitators.", "download_enabled": True})
+        else:
+            row["full_description"] = _paragraphs(summary, "Why this matters", "Strong security programmes turn guidance into repeatable ownership, evidence and improvement. The recommendations on this page are designed to be adapted to the reader's approved environment.", "Practical checklist", "Define the goal, identify accountable owners, validate official sources, test changes safely, measure the outcome and review the process regularly.")
+            metadata.update({"overview": summary, "implementation_steps": "1. Establish the current baseline.\n2. Prioritise the highest-risk gap.\n3. Assign an owner and target date.\n4. Test the change safely.\n5. Measure and document the result.", "common_mistakes": "Unclear ownership, unverified sources, changes without testing, missing evidence and no follow-up review."})
 
 
 THREATS = (
@@ -110,45 +182,77 @@ DOWNLOAD_FILES = {
 }
 
 
-def _seed_tools(cursor):
-    for order, tool in enumerate(TOOLS, 1):
-        cursor.execute(
-            """INSERT INTO security_tools(
-                name,slug,thumbnail_path,banner_path,gallery_paths,short_description,full_description,
-                version,category,price_cents,currency,license_name,operating_system,platform,
-                repository_url,download_url,documentation_url,install_guide,tool_file_path,
-                tool_file_name,tool_file_sha256,documentation_path,screenshot_paths,release_notes,
-                status,is_featured,is_pinned,display_order,created_by,updated_by,published_at
-            ) VALUES(%s,%s,%s,%s,'[]'::jsonb,%s,%s,%s,%s,0,'USD',%s,%s,%s,%s,%s,%s,%s,'','','','','[]'::jsonb,%s,'published',TRUE,%s,%s,0,0,NOW())
-            ON CONFLICT(slug) DO NOTHING""",
-            (tool["name"], slugify(tool["name"]), tool["image"], tool["image"], tool["short"], tool["full"], tool["version"], tool["category"], tool["license"], tool["os"], tool["platform"], tool["repo"], tool["download"], tool["docs"], tool["install"], tool["notes"], order == 1, order),
-        )
+def _now():
+    return datetime.now(timezone.utc).isoformat()
 
 
-def _insert_content(cursor, module, title, category, summary, full, metadata, *, severity="", difficulty="", tags=(), order=0, featured=True, asset_paths=None):
-    cursor.execute(
-        """INSERT INTO content_items(module,title,slug,short_description,full_description,category,tags,
-           author_name,severity,difficulty,access_type,price_cents,currency,version,asset_paths,metadata,
-           status,is_featured,is_pinned,display_order,published_at,created_by,updated_by)
-           VALUES(%s,%s,%s,%s,%s,%s,%s,'AlphaX Editorial Team',%s,%s,'free',0,'USD','2026',%s::jsonb,%s::jsonb,
-           'published',%s,FALSE,%s,NOW(),0,0) ON CONFLICT(module,slug) DO NOTHING""",
-        (module, title, slugify(title), summary, full, category, list(tags), severity, difficulty, json.dumps(asset_paths or {}), json.dumps(metadata), featured, order),
-    )
+def _tool_record(store, tool, order):
+    timestamp = _now()
+    return {
+        "id": next_id(store, "tool"), "name": tool["name"], "slug": slugify(tool["name"]),
+        "thumbnail_path": tool["image"], "banner_path": tool["image"], "gallery_paths": [],
+        "short_description": tool["short"], "full_description": tool["full"],
+        "version": tool["version"], "category": tool["category"], "price_cents": 0,
+        "currency": "USD", "license_name": tool["license"], "operating_system": tool["os"],
+        "platform": tool["platform"], "repository_url": tool["repo"], "download_url": tool["download"],
+        "documentation_url": tool["docs"], "install_guide": tool["install"],
+        "tool_file_path": "", "tool_file_name": "", "tool_file_sha256": "",
+        "documentation_path": "", "screenshot_paths": [], "release_notes": tool["notes"],
+        "status": "published", "is_featured": True, "is_pinned": order == 1,
+        "display_order": order, "view_count": 0, "download_count": 0,
+        "created_by": 0, "updated_by": 0, "created_at": timestamp,
+        "updated_at": timestamp, "published_at": timestamp, "deleted_at": None,
+    }
 
 
-def _seed_content(cursor):
-    for order, (title, level, category, syllabus) in enumerate(COURSES, 1):
-        _insert_content(cursor, "training", title, category, f"A practical {level.lower()} course with an original AlphaX syllabus.", f"This course provides a structured, defensive learning path.\n\nSyllabus\n{syllabus}", {"course_category": category, "level": level, "duration": "Self-paced", "syllabus": syllabus, "prerequisites": "Basic computer and networking knowledge", "learning_objectives": "Understand the topic, practise safely and document findings clearly."}, difficulty=level.lower(), tags=(category, "Cybersecurity Course"), order=order)
-    for order, (title, severity, category, vendor, reference, summary, source) in enumerate(THREATS, 1):
-        _insert_content(cursor, "threat", title, category, summary, summary + "\n\nDefensive action: verify the affected product and version, follow the vendor advisory, test the update and record completion.", {"vendor": vendor, "cve_id": reference, "source": source, "release_date": "2026", "mitigation_steps": "Use the official vendor advisory, patch supported systems, monitor for suspicious activity and validate remediation.", "references": source}, severity=severity, tags=(vendor, category), order=order)
-    for order, (title, category, resource_type, summary, source) in enumerate(RESOURCES, 1):
-        filename = DOWNLOAD_FILES.get(title)
-        asset_paths = {"resource_file": {"path": f"/static/downloads/{filename}", "name": filename}} if filename else None
-        _insert_content(cursor, "resource", title, category, summary, summary + (f"\n\nVerified source: {source}" if source else "\n\nPrepared as original AlphaX ZeroTech awareness content."), {"resource_type": resource_type, "summary": summary, "source": source, "references": source, "target_audience": "Security teams, developers, business owners and learners", "language": "English", "download_enabled": category == "Downloads"}, tags=(category, resource_type), order=order, featured=category in {"News", "Research", "Downloads"}, asset_paths=asset_paths)
+def _content_record(store, module, title, category, summary, full, metadata, *, severity="", difficulty="", tags=(), order=0, featured=True, asset_paths=None):
+    timestamp = _now()
+    return {
+        "id": next_id(store, "content"), "module": module, "title": title, "slug": slugify(title),
+        "short_description": summary, "full_description": full, "category": category,
+        "tags": list(tags), "author_name": "AlphaX Editorial Team", "severity": severity,
+        "difficulty": difficulty, "access_type": "free", "price_cents": 0, "currency": "USD",
+        "version": "2026", "thumbnail_path": None, "banner_path": None,
+        "asset_paths": deepcopy(asset_paths or {}), "metadata": deepcopy(metadata),
+        "status": "published", "is_featured": featured, "is_pinned": False,
+        "display_order": order, "view_count": 0, "download_count": 0,
+        "publish_at": None, "published_at": timestamp, "deleted_at": None,
+        "created_by": 0, "updated_by": 0, "created_at": timestamp, "updated_at": timestamp,
+    }
 
 
 def seed_starter_catalog():
-    """Create initial editable records once; existing admin-edited rows remain untouched."""
-    with marketplace_cursor() as cursor:
-        _seed_tools(cursor)
-        _seed_content(cursor)
+    """Create starter JSON records once; existing administrator edits win."""
+    def seed(store):
+        tool_slugs = {row["slug"] for row in store["tools"]}
+        for order, tool in enumerate(TOOLS, 1):
+            if slugify(tool["name"]) not in tool_slugs:
+                store["tools"].append(_tool_record(store, tool, order))
+
+        content_keys = {(row["module"], row["slug"]) for row in store["content"]}
+        def add(module, title, category, summary, full, metadata, **options):
+            key = (module, slugify(title))
+            if key not in content_keys:
+                store["content"].append(_content_record(store, module, title, category, summary, full, metadata, **options))
+                content_keys.add(key)
+
+        for order, (title, level, category, syllabus) in enumerate(COURSES, 1):
+            add("training", title, category, f"A practical {level.lower()} course with an original AlphaX syllabus.", f"This course provides a structured, defensive learning path.\n\nSyllabus\n{syllabus}", {"course_category": category, "level": level, "duration": "Self-paced", "syllabus": syllabus, "prerequisites": "Basic computer and networking knowledge", "learning_objectives": "Understand the topic, practise safely and document findings clearly."}, difficulty=level.lower(), tags=(category, "Cybersecurity Course"), order=order)
+        for order, (title, severity, category, vendor, reference, summary, source) in enumerate(THREATS, 1):
+            add("threat", title, category, summary, summary + "\n\nDefensive action: verify the affected product and version, follow the vendor advisory, test the update and record completion.", {"vendor": vendor, "cve_id": reference, "source": source, "release_date": "2026", "affected_systems": "Review the official vendor advisory", "mitigation_steps": "Use the official vendor advisory, patch supported systems, monitor for suspicious activity and validate remediation.", "references": source, "status": "Active"}, severity=severity, tags=(vendor, category), order=order)
+        for order, (title, category, resource_type, summary, source) in enumerate(RESOURCES, 1):
+            filename = DOWNLOAD_FILES.get(title)
+            assets = {"resource_file": {"path": f"/static/downloads/{filename}", "name": filename}} if filename else None
+            add("resource", title, category, summary, summary + (f"\n\nVerified source: {source}" if source else "\n\nPrepared as original AlphaX ZeroTech awareness content."), {"resource_type": resource_type, "summary": summary, "source": source, "references": source, "target_audience": "Security teams, developers, business owners and learners", "language": "English", "download_enabled": category == "Downloads", "show_in_ticker": category == "News"}, tags=(category, resource_type), order=order, featured=category in {"News", "Research", "Downloads"}, asset_paths=assets)
+
+        for module in ("threat", "resource", "training"):
+            names = sorted({row["category"] for row in store["content"] if row["module"] == module})
+            existing = {(row["module"], row["slug"]) for row in store["categories"]}
+            for name in names:
+                key = (module, slugify(name))
+                if key not in existing:
+                    store["categories"].append({"id": next_id(store, "category"), "module": module, "name": name, "slug": key[1]})
+        for row in store["content"]:
+            _enrich_starter_content(row)
+        return True
+    return update_store(seed)

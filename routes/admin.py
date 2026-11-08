@@ -16,6 +16,8 @@ from database.enquiries import (
     soft_delete_enquiry, update_enquiry,
 )
 from database.website_content import all_content, update_content
+from database.content_hub import list_admin_items, module_counts
+from database.security_tools import marketplace_counts
 from security.auth import admin_required, current_admin
 from security.csrf import validate_csrf
 from security.otp import generate_secret, provisioning_uri, verify_code
@@ -99,9 +101,20 @@ def logout():
 @admin_blueprint.get("/dashboard")
 @admin_required
 def dashboard():
+    resource_counts = module_counts("resource")
+    news_count = len(list_admin_items("resource", status="published", category="News"))
     return render_template(
         "admin/dashboard.html", counts=enquiry_counts(),
         enquiries=recent_enquiries(), logs=recent_logs(),
+        catalog_counts={
+            "tools": marketplace_counts()["published"],
+            "courses": module_counts("training")["published"],
+            "threats": module_counts("threat")["published"],
+            "resources": resource_counts["published"],
+            "news": news_count,
+            "drafts": marketplace_counts()["draft"] + module_counts("training")["draft"]
+                + module_counts("threat")["draft"] + resource_counts["draft"],
+        },
     )
 
 

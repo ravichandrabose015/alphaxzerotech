@@ -44,8 +44,8 @@
     <section class="hero page-shell" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="section-kicker">About Us</p>
-        <h1 id="hero-title">Founder. Visionary.<br><span>Cybersecurity Expert.</span></h1>
-        <p>I am <strong>Ravichandran B</strong>, Founder &amp; Owner of AlphaX ZeroTech.<br>I help organizations identify vulnerabilities, strengthen their security posture and build a safer digital world.</p>
+        <h1 id="hero-title">{{ content.get('page_title', 'Building a Safer Digital Future') }}</h1>
+        <p>{{ content.get('page_description', 'AlphaX ZeroTech helps organisations understand risk, strengthen security and respond with confidence.') }}</p>
         <div class="button-row"><a class="button primary" href="{{ url_for('contact.index') }}">Contact Me <span>→</span></a><a class="button secondary" href="{{ url_for('services.index') }}">My Services <span>→</span></a></div>
         <div class="hero-socials"><a href="mailto:alphaxzerotech@gmail.com" aria-label="Email AlphaX ZeroTech"><svg><use href="#i-mail"/></svg></a></div>
       </div>

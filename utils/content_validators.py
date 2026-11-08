@@ -5,7 +5,7 @@ from database.content_hub import MODULES, STATUSES, money_to_cents
 
 MODULE_METADATA_FIELDS = {
     "threat": (
-        "threat_type", "threat_level", "vendor", "affected_products", "affected_systems", "operating_system",
+        "threat_type", "threat_level", "vendor", "executive_summary", "affected_products", "affected_systems", "operating_system",
         "technical_analysis", "indicators_of_compromise", "cve_id", "cvss_score", "mitre_attack", "risk_impact",
         "mitigation_steps", "remediation_steps", "patch_information", "release_date", "source", "timeline",
         "references", "malware_sample_metadata", "detection_rules", "attack_vector", "vulnerability_type",
@@ -13,7 +13,10 @@ MODULE_METADATA_FIELDS = {
     ),
     "resource": (
         "resource_type", "summary", "topics_covered", "target_audience", "file_format", "file_size", "pages",
-        "reading_time", "language", "access_level", "seo_title", "seo_description", "download_enabled",
+        "reading_time", "language", "access_level", "source", "references", "seo_title", "seo_description",
+        "research_question", "methodology", "key_findings", "defensive_application", "limitations",
+        "client_context", "challenge", "approach", "results", "lessons_learned", "why_it_matters",
+        "recommended_actions", "overview", "implementation_steps", "common_mistakes", "download_enabled", "show_in_ticker",
     ),
     "training": (
         "instructor", "course_category", "duration", "level", "discount_price", "course_overview", "learning_objectives",
@@ -81,7 +84,7 @@ def validate_content_form(form, module):
         data["display_order"] = 0
         errors.append("Display order must be a whole number.")
     for field in MODULE_METADATA_FIELDS[module]:
-        if field in {"download_enabled"}:
+        if field in {"download_enabled", "show_in_ticker"}:
             data["metadata"][field] = form.get(field) == "1"
         else:
             data["metadata"][field] = clean(form.get(field), 30000)

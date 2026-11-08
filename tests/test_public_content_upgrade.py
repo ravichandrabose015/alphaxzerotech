@@ -1,7 +1,9 @@
 from pathlib import Path
 
 from app import create_app
-from database.catalog_seed import _seed_content, _seed_tools
+from database.catalog_seed import seed_starter_catalog
+from database.content_hub import list_public_items
+from database.manual_store import load_store
 from routes import content_hub
 
 
@@ -65,11 +67,40 @@ def test_static_download_resolver_stays_inside_downloads():
         assert Path(application.static_folder).resolve() in resolved.parents
 
 
-def test_starter_catalog_sql_parameter_counts_match():
-    class CountingCursor:
-        def execute(self, query, params):
-            assert query.count("%s") == len(params)
+def test_manual_catalog_contains_starter_content():
+    seed_starter_catalog()
+    store = load_store()
+    assert len(store["tools"]) >= 5
+    assert any(row["module"] == "training" for row in store["content"])
+    assert any(row.get("metadata", {}).get("show_in_ticker") for row in store["content"])
 
-    cursor = CountingCursor()
-    _seed_tools(cursor)
-    _seed_content(cursor)
+
+def test_homepage_is_preview_first_and_course_pages_are_detailed():
+    application = create_app({"TESTING": True})
+    client = application.test_client()
+
+    home = client.get("/").get_data(as_text=True)
+    assert "news-ticker" in home
+    assert "home-preview-grid" in home
+    assert "Full tool cards stay inside the dedicated Security Tools page" in home
+    assert '<article class="home-tool-card"' not in home
+
+    courses = client.get("/courses").get_data(as_text=True)
+    assert "Apply Filters" not in courses
+    assert "Cybersecurity Foundations" in courses
+
+    course = next(row for row in list_public_items("training") if row["slug"] == "cybersecurity-foundations")
+    detail = client.get(f"/training/{course['slug']}").get_data(as_text=True)
+    assert "Learning Objectives" in detail
+    assert "Chapter 1: What cybersecurity protects" in detail
+
+
+def test_news_detail_links_to_verified_source():
+    application = create_app({"TESTING": True})
+    client = application.test_client()
+    news = next(row for row in list_public_items("resource") if row["metadata"].get("resource_type") == "news")
+
+    detail = client.get(f"/resources/{news['slug']}").get_data(as_text=True)
+
+    assert "Recommended Actions" in detail
+    assert "Open verified source" in detail

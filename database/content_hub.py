@@ -1,12 +1,24 @@
-import json
-import re
-from decimal import Decimal, InvalidOperation
+"""Manual JSON-backed threat, resource and training content hub."""
 
-from database.marketplace_database import marketplace_cursor
+from copy import deepcopy
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+import re
+
+from database.manual_store import load_store, next_id, update_store
 
 
 MODULES = {"threat", "resource", "training"}
 STATUSES = {"draft", "published", "unpublished", "archived", "deleted"}
+DATE_FIELDS = ("publish_at", "published_at", "created_at", "updated_at", "deleted_at")
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _now_text() -> str:
+    return _now().isoformat()
 
 
 def _module(value: str) -> str:
@@ -20,20 +32,32 @@ def slugify(value: str) -> str:
     return slug[:220] or "content"
 
 
+def _hydrate(row):
+    if not row:
+        return None
+    item = deepcopy(row)
+    for field in DATE_FIELDS:
+        value = item.get(field)
+        if isinstance(value, str) and value:
+            try:
+                item[field] = datetime.fromisoformat(value)
+            except ValueError:
+                item[field] = None
+    return item
+
+
+def _unique_slug(records, module: str, title: str, exclude_id=None) -> str:
+    base, candidate, suffix = slugify(title), slugify(title), 2
+    existing = {row["slug"] for row in records if row.get("module") == module and row.get("id") != exclude_id}
+    while candidate in existing:
+        candidate = f"{base[:208]}-{suffix}"
+        suffix += 1
+    return candidate
+
+
 def unique_slug(module: str, title: str, exclude_id=None) -> str:
     module = _module(module)
-    base, candidate, suffix = slugify(title), slugify(title), 2
-    with marketplace_cursor() as cursor:
-        while True:
-            cursor.execute(
-                "SELECT 1 FROM content_items WHERE module=%s AND slug=%s "
-                "AND (%s::bigint IS NULL OR id<>%s)",
-                (module, candidate, exclude_id, exclude_id),
-            )
-            if cursor.fetchone() is None:
-                return candidate
-            candidate = f"{base[:208]}-{suffix}"
-            suffix += 1
+    return _unique_slug(load_store()["content"], module, title, exclude_id)
 
 
 def money_to_cents(value: str) -> int:
@@ -46,97 +70,99 @@ def money_to_cents(value: str) -> int:
     return int((amount * 100).quantize(Decimal("1")))
 
 
-def _public_clause(module: str):
-    return (
-        "module=%s AND status='published' AND deleted_at IS NULL "
-        "AND (publish_at IS NULL OR publish_at<=NOW())"
-    ), [_module(module)]
+def _is_public(row) -> bool:
+    if row.get("status") != "published" or row.get("deleted_at"):
+        return False
+    publish_at = row.get("publish_at")
+    if not publish_at:
+        return True
+    try:
+        scheduled = datetime.fromisoformat(publish_at)
+        if scheduled.tzinfo is None:
+            scheduled = scheduled.replace(tzinfo=timezone.utc)
+        return scheduled <= _now()
+    except ValueError:
+        return True
 
 
 def list_public_items(module, query="", category="", tag="", sort="latest", filters=None, limit=None):
-    base, parameters = _public_clause(module)
-    clauses = [base]
-    if query:
-        term = f"%{query[:120]}%"
-        clauses.append("(title ILIKE %s OR short_description ILIKE %s OR full_description ILIKE %s OR category ILIKE %s OR author_name ILIKE %s OR metadata::text ILIKE %s OR array_to_string(tags,' ') ILIKE %s)")
-        parameters.extend([term, term, term, term, term, term, term])
+    module = _module(module)
+    records = [row for row in load_store()["content"] if row.get("module") == module and _is_public(row)]
+    term = query.strip().lower()
+    if term:
+        records = [row for row in records if term in " ".join((row.get("title", ""), row.get("short_description", ""), row.get("full_description", ""), row.get("category", ""), row.get("author_name", ""), " ".join(row.get("tags", [])), str(row.get("metadata", {})))).lower()]
     if category:
-        clauses.append("category=%s")
-        parameters.append(category[:120])
+        records = [row for row in records if row.get("category") == category]
     if tag:
-        clauses.append("%s=ANY(tags)")
-        parameters.append(tag[:80])
-    for field, value in (filters or {}).items():
-        if field in {"severity", "difficulty", "access_type"} and value:
-            clauses.append(f"{field}=%s")
-            parameters.append(value[:24])
-        elif field == "featured" and value:
-            clauses.append("is_featured=TRUE")
-        elif field == "date_from" and value:
-            clauses.append("published_at::date >= %s::date")
-            parameters.append(value[:10])
-        elif field == "cvss" and value:
-            clauses.append("metadata->>'cvss_score'=%s")
-            parameters.append(value[:12])
-        elif field == "resource_type" and value and module == "resource":
-            clauses.append("LOWER(metadata->>'resource_type')=%s")
-            parameters.append(value[:80].lower())
-    order = {
-        "popular": "is_pinned DESC, view_count DESC, download_count DESC, published_at DESC NULLS LAST",
-        "title": "is_pinned DESC, title ASC",
-        "oldest": "is_pinned DESC, published_at ASC NULLS LAST",
-        "critical": "is_pinned DESC, CASE severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END, published_at DESC NULLS LAST",
-    }.get(sort, "is_pinned DESC, display_order ASC, published_at DESC NULLS LAST, created_at DESC")
-    limit_sql = " LIMIT %s" if limit else ""
-    if limit:
-        parameters.append(int(limit))
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"SELECT * FROM content_items WHERE {' AND '.join(clauses)} ORDER BY {order}{limit_sql}",
-            parameters,
-        )
-        return cursor.fetchall()
+        records = [row for row in records if tag in row.get("tags", [])]
+    filters = filters or {}
+    for field in ("severity", "difficulty", "access_type"):
+        if filters.get(field):
+            records = [row for row in records if row.get(field) == filters[field]]
+    if filters.get("featured"):
+        records = [row for row in records if row.get("is_featured")]
+    if filters.get("date_from"):
+        records = [row for row in records if (row.get("published_at") or "")[:10] >= filters["date_from"]]
+    if filters.get("cvss"):
+        records = [row for row in records if str(row.get("metadata", {}).get("cvss_score", "")) == filters["cvss"]]
+    if filters.get("resource_type") and module == "resource":
+        wanted = filters["resource_type"].lower()
+        records = [row for row in records if str(row.get("metadata", {}).get("resource_type", "")).lower() == wanted]
+
+    if sort == "popular":
+        records.sort(key=lambda row: (bool(row.get("is_pinned")), row.get("view_count", 0), row.get("download_count", 0)), reverse=True)
+    elif sort == "title":
+        records.sort(key=lambda row: (not bool(row.get("is_pinned")), row.get("title", "").lower()))
+    elif sort == "oldest":
+        records.sort(key=lambda row: (not bool(row.get("is_pinned")), row.get("published_at", "")))
+    elif sort == "critical":
+        rank = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+        records.sort(key=lambda row: (not bool(row.get("is_pinned")), rank.get(row.get("severity"), 5), row.get("display_order", 0)))
+    else:
+        records.sort(key=lambda row: (bool(row.get("is_pinned")), -int(row.get("display_order", 0)), row.get("published_at", "")), reverse=True)
+    records = records[:int(limit)] if limit else records
+    return [_hydrate(row) for row in records]
 
 
 def public_taxonomy(module):
-    module = _module(module)
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            "SELECT category, COUNT(*) AS item_count FROM content_items WHERE module=%s "
-            "AND status='published' AND deleted_at IS NULL AND (publish_at IS NULL OR publish_at<=NOW()) "
-            "GROUP BY category ORDER BY category", (module,),
-        )
-        categories = cursor.fetchall()
-        cursor.execute(
-            "SELECT expanded.tag, COUNT(*) AS item_count FROM content_items "
-            "CROSS JOIN LATERAL unnest(tags) AS expanded(tag) WHERE module=%s "
-            "AND status='published' AND deleted_at IS NULL AND (publish_at IS NULL OR publish_at<=NOW()) "
-            "GROUP BY expanded.tag ORDER BY expanded.tag", (module,),
-        )
-        tags = cursor.fetchall()
-    return categories, tags
+    records = list_public_items(module)
+    categories, tags = {}, {}
+    for row in records:
+        categories[row["category"]] = categories.get(row["category"], 0) + 1
+        for tag in row.get("tags", []):
+            tags[tag] = tags.get(tag, 0) + 1
+    return (
+        [{"category": name, "item_count": categories[name]} for name in sorted(categories)],
+        [{"tag": name, "item_count": tags[name]} for name in sorted(tags)],
+    )
 
 
 def get_public_item(module, slug, count_view=False):
-    clause, parameters = _public_clause(module)
-    parameters.append(slug[:240])
-    with marketplace_cursor() as cursor:
-        cursor.execute(f"SELECT * FROM content_items WHERE {clause} AND slug=%s", parameters)
-        item = cursor.fetchone()
-        if item and count_view:
-            cursor.execute("UPDATE content_items SET view_count=view_count+1 WHERE id=%s", (item["id"],))
-        return item
+    module = _module(module)
+    raw = next((row for row in load_store()["content"] if row.get("module") == module and row.get("slug") == slug and _is_public(row)), None)
+    if raw and count_view:
+        def increase(store):
+            for row in store["content"]:
+                if row.get("id") == raw["id"]:
+                    row["view_count"] = row.get("view_count", 0) + 1
+                    return _hydrate(row)
+            return None
+        return update_store(increase)
+    return _hydrate(raw)
 
 
 def related_items(item, limit=3):
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            "SELECT * FROM content_items WHERE module=%s AND id<>%s AND category=%s "
-            "AND status='published' AND deleted_at IS NULL AND (publish_at IS NULL OR publish_at<=NOW()) "
-            "ORDER BY is_featured DESC, published_at DESC NULLS LAST LIMIT %s",
-            (item["module"], item["id"], item["category"], limit),
-        )
-        return cursor.fetchall()
+    records = [row for row in list_public_items(item["module"]) if row["id"] != item["id"] and row["category"] == item["category"]]
+    records.sort(key=lambda row: (bool(row.get("is_featured")), row.get("published_at") or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    return records[:limit]
+
+
+def _metadata_group(module, resource_type="", featured=False, limit=4, ticker_only=False):
+    filters = {"resource_type": resource_type, "featured": "1" if featured else ""}
+    records = list_public_items(module, filters=filters)
+    if ticker_only:
+        records = [row for row in records if row.get("metadata", {}).get("show_in_ticker", True)]
+    return records[:limit]
 
 
 def homepage_content(limit=4):
@@ -146,41 +172,13 @@ def homepage_content(limit=4):
         "blogs": _metadata_group("resource", "blog", limit=limit),
         "whitepapers": _metadata_group("resource", "whitepaper", featured=True, limit=limit),
         "news": _metadata_group("resource", "news", limit=limit),
+        "ticker_news": _metadata_group("resource", "news", limit=limit, ticker_only=True),
         "research": _metadata_group("resource", "research paper", limit=limit),
         "case_studies": _metadata_group("resource", "case study", limit=limit),
         "downloads": _metadata_group("resource", "security guide", limit=limit),
         "courses": list_public_items("training", sort="latest", limit=limit),
-        "featured_courses": _metadata_group("training", featured=True, limit=limit),
+        "featured_courses": [row for row in list_public_items("training") if row.get("is_featured")][:limit],
     }
-
-
-def _featured_training(limit):
-    clause, parameters = _public_clause("training")
-    parameters.append(limit)
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"SELECT * FROM content_items WHERE {clause} AND is_featured=TRUE "
-            "ORDER BY is_pinned DESC, display_order ASC, published_at DESC NULLS LAST LIMIT %s", parameters,
-        )
-        return cursor.fetchall()
-
-
-def _metadata_group(module, resource_type="", featured=False, limit=4):
-    clause, parameters = _public_clause(module)
-    additions = []
-    if resource_type:
-        additions.append("LOWER(metadata->>'resource_type')=%s")
-        parameters.append(resource_type.lower())
-    if featured:
-        additions.append("is_featured=TRUE")
-    parameters.append(limit)
-    extra = " AND " + " AND ".join(additions) if additions else ""
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"SELECT * FROM content_items WHERE {clause}{extra} "
-            "ORDER BY is_pinned DESC,display_order ASC,published_at DESC NULLS LAST LIMIT %s", parameters,
-        )
-        return cursor.fetchall()
 
 
 def global_search(query, module="", category="", tag="", sort="latest"):
@@ -189,184 +187,166 @@ def global_search(query, module="", category="", tag="", sort="latest"):
 
 
 def get_item(item_id):
-    with marketplace_cursor() as cursor:
-        cursor.execute("SELECT * FROM content_items WHERE id=%s", (item_id,))
-        return cursor.fetchone()
+    return _hydrate(next((row for row in load_store()["content"] if row.get("id") == item_id), None))
 
 
 def list_admin_items(module, query="", status="", category=""):
     module = _module(module)
-    clauses, parameters = ["module=%s"], [module]
-    if query:
-        term = f"%{query[:120]}%"
-        clauses.append("(title ILIKE %s OR slug ILIKE %s OR category ILIKE %s)")
-        parameters.extend([term, term, term])
+    records = [row for row in load_store()["content"] if row.get("module") == module]
+    term = query.strip().lower()
+    if term:
+        records = [row for row in records if term in " ".join((row.get("title", ""), row.get("slug", ""), row.get("category", ""))).lower()]
     if status in STATUSES:
-        clauses.append("status=%s")
-        parameters.append(status)
+        records = [row for row in records if row.get("status") == status]
     if category:
-        clauses.append("category=%s")
-        parameters.append(category[:120])
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"SELECT * FROM content_items WHERE {' AND '.join(clauses)} "
-            "ORDER BY is_pinned DESC, display_order ASC, updated_at DESC", parameters,
-        )
-        return cursor.fetchall()
+        records = [row for row in records if row.get("category") == category]
+    records.sort(key=lambda row: (-int(bool(row.get("is_pinned"))), row.get("display_order", 0), row.get("updated_at", "")))
+    return [_hydrate(row) for row in records]
 
 
 def module_counts(module):
     module = _module(module)
     counts = {status: 0 for status in STATUSES}
-    with marketplace_cursor() as cursor:
-        cursor.execute("SELECT status, COUNT(*) AS total FROM content_items WHERE module=%s GROUP BY status", (module,))
-        counts.update({row["status"]: row["total"] for row in cursor.fetchall()})
+    for row in load_store()["content"]:
+        if row.get("module") == module:
+            status = row.get("status", "draft")
+            counts[status] = counts.get(status, 0) + 1
     counts["total"] = sum(counts.values())
     return counts
 
 
 def admin_taxonomy(module):
     module = _module(module)
-    with marketplace_cursor() as cursor:
-        cursor.execute("SELECT * FROM content_categories WHERE module=%s ORDER BY name", (module,))
-        categories = cursor.fetchall()
-        cursor.execute("SELECT * FROM content_tags WHERE module=%s ORDER BY name", (module,))
-        tags = cursor.fetchall()
-    return categories, tags
+    store = load_store()
+    categories = [deepcopy(row) for row in store["categories"] if row.get("module") == module]
+    tags = [deepcopy(row) for row in store["tags"] if row.get("module") == module]
+    return sorted(categories, key=lambda row: row["name"]), sorted(tags, key=lambda row: row["name"])
 
 
 def add_taxonomy(module, kind, name):
     module = _module(module)
-    table = "content_categories" if kind == "category" else "content_tags" if kind == "tag" else None
-    if not table:
+    collection = "categories" if kind == "category" else "tags" if kind == "tag" else None
+    if not collection:
         raise ValueError("Unsupported taxonomy type.")
     name = (name or "").strip()[:120 if kind == "category" else 80]
     if not name:
         raise ValueError("A name is required.")
     slug = slugify(name)[:140 if kind == "category" else 100]
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"INSERT INTO {table}(module,name,slug) VALUES(%s,%s,%s) "
-            "ON CONFLICT(module,slug) DO UPDATE SET name=EXCLUDED.name RETURNING *",
-            (module, name, slug),
-        )
-        return cursor.fetchone()
+    def add(store):
+        current = next((row for row in store[collection] if row["module"] == module and row["slug"] == slug), None)
+        if current:
+            current["name"] = name
+            return deepcopy(current)
+        row = {"id": next_id(store, "category" if kind == "category" else "tag"), "module": module, "name": name, "slug": slug}
+        store[collection].append(row)
+        return deepcopy(row)
+    return update_store(add)
 
 
 def delete_taxonomy(module, kind, taxonomy_id):
     module = _module(module)
-    table = "content_categories" if kind == "category" else "content_tags" if kind == "tag" else None
-    if not table:
+    collection = "categories" if kind == "category" else "tags" if kind == "tag" else None
+    if not collection:
         raise ValueError("Unsupported taxonomy type.")
-    with marketplace_cursor() as cursor:
-        cursor.execute(f"DELETE FROM {table} WHERE id=%s AND module=%s RETURNING id", (taxonomy_id, module))
-        return bool(cursor.fetchone())
+    def delete(store):
+        before = len(store[collection])
+        store[collection] = [row for row in store[collection] if not (row.get("id") == taxonomy_id and row.get("module") == module)]
+        return len(store[collection]) != before
+    return update_store(delete)
+
+
+def _event(store, item_id, admin_id, event_type, details=""):
+    store["content_events"].append({
+        "id": next_id(store, "event"), "content_id": item_id, "admin_user_id": admin_id,
+        "event_type": event_type, "event_details": (details or "")[:1000], "created_at": _now_text(),
+    })
+
+
+def _raw_date(value):
+    return value.isoformat() if isinstance(value, datetime) else value
+
+
+def _build_record(data, assets, admin_id, *, item_id, slug, current=None):
+    current = current or {}
+    now = _now_text()
+    merged_assets = deepcopy(current.get("asset_paths") or {})
+    for key, value in (assets or {}).items():
+        if value:
+            merged_assets[key] = value
+    publish_at = _raw_date(data.get("publish_at"))
+    published_at = current.get("published_at")
+    if data["status"] == "published" and (not publish_at or publish_at <= now) and not published_at:
+        published_at = now
+    return {
+        "id": item_id, "module": data["module"], "title": data["title"], "slug": slug,
+        "short_description": data["short_description"], "full_description": data["full_description"],
+        "category": data["category"], "tags": list(data["tags"]), "author_name": data["author_name"],
+        "severity": data["severity"], "difficulty": data["difficulty"], "access_type": data["access_type"],
+        "price_cents": data["price_cents"], "currency": data["currency"], "version": data["version"],
+        "thumbnail_path": (assets or {}).get("thumbnail") or current.get("thumbnail_path"),
+        "banner_path": (assets or {}).get("banner") or current.get("banner_path"),
+        "asset_paths": merged_assets, "metadata": deepcopy(data["metadata"]), "status": data["status"],
+        "is_featured": bool(data["is_featured"]), "is_pinned": bool(data["is_pinned"]),
+        "display_order": int(data["display_order"]), "view_count": current.get("view_count", 0),
+        "download_count": current.get("download_count", 0), "publish_at": publish_at,
+        "published_at": published_at, "deleted_at": now if data["status"] == "deleted" else None,
+        "created_by": current.get("created_by", admin_id), "updated_by": admin_id,
+        "created_at": current.get("created_at", now), "updated_at": now,
+    }
 
 
 def create_item(data, assets, admin_id):
     module = _module(data["module"])
-    slug = unique_slug(module, data["title"])
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            """INSERT INTO content_items(
-                module,title,slug,short_description,full_description,category,tags,author_name,
-                severity,difficulty,access_type,price_cents,currency,version,thumbnail_path,banner_path,
-                asset_paths,metadata,status,is_featured,is_pinned,display_order,publish_at,published_at,
-                created_by,updated_by
-            ) VALUES(
-                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,
-                CASE WHEN %s='published' AND (%s::timestamptz IS NULL OR %s::timestamptz<=NOW()) THEN NOW() ELSE NULL END,
-                %s,%s
-            ) RETURNING *""",
-            (
-                module,data["title"],slug,data["short_description"],data["full_description"],data["category"],
-                data["tags"],data["author_name"],data["severity"],data["difficulty"],data["access_type"],
-                data["price_cents"],data["currency"],data["version"],assets.get("thumbnail"),assets.get("banner"),
-                json.dumps(assets),json.dumps(data["metadata"]),data["status"],data["is_featured"],data["is_pinned"],
-                data["display_order"],data["publish_at"],data["status"],data["publish_at"],data["publish_at"],
-                admin_id,admin_id,
-            ),
-        )
-        item = cursor.fetchone()
-        _event(cursor, item["id"], admin_id, "created", data["status"])
-        return item
+    def create(store):
+        item_id = next_id(store, "content")
+        item = _build_record(data, assets, admin_id, item_id=item_id, slug=_unique_slug(store["content"], module, data["title"]))
+        store["content"].append(item)
+        _event(store, item_id, admin_id, "created", data["status"])
+        return _hydrate(item)
+    return update_store(create)
 
 
 def update_item(item_id, data, assets, admin_id):
-    current = get_item(item_id)
-    if not current or current["module"] != data["module"]:
+    module = _module(data["module"])
+    def update(store):
+        for index, current in enumerate(store["content"]):
+            if current.get("id") == item_id and current.get("module") == module:
+                item = _build_record(data, assets, admin_id, item_id=item_id, slug=_unique_slug(store["content"], module, data["title"], item_id), current=current)
+                store["content"][index] = item
+                _event(store, item_id, admin_id, "updated", data["status"])
+                return _hydrate(item)
         return None
-    slug = unique_slug(data["module"], data["title"], item_id)
-    merged_assets = dict(current["asset_paths"] or {})
-    for key, value in assets.items():
-        if value:
-            merged_assets[key] = value
-    thumbnail = assets.get("thumbnail") or current["thumbnail_path"]
-    banner = assets.get("banner") or current["banner_path"]
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            """UPDATE content_items SET
-                title=%s,slug=%s,short_description=%s,full_description=%s,category=%s,tags=%s,
-                author_name=%s,severity=%s,difficulty=%s,access_type=%s,price_cents=%s,currency=%s,
-                version=%s,thumbnail_path=%s,banner_path=%s,asset_paths=%s::jsonb,metadata=%s::jsonb,
-                status=%s,is_featured=%s,is_pinned=%s,display_order=%s,publish_at=%s,
-                published_at=CASE WHEN %s='published' AND (%s::timestamptz IS NULL OR %s::timestamptz<=NOW())
-                    THEN COALESCE(published_at,NOW()) ELSE published_at END,
-                deleted_at=CASE WHEN %s='deleted' THEN COALESCE(deleted_at,NOW()) ELSE NULL END,
-                updated_by=%s,updated_at=NOW()
-            WHERE id=%s RETURNING *""",
-            (
-                data["title"],slug,data["short_description"],data["full_description"],data["category"],data["tags"],
-                data["author_name"],data["severity"],data["difficulty"],data["access_type"],data["price_cents"],
-                data["currency"],data["version"],thumbnail,banner,json.dumps(merged_assets),json.dumps(data["metadata"]),
-                data["status"],data["is_featured"],data["is_pinned"],data["display_order"],data["publish_at"],
-                data["status"],data["publish_at"],data["publish_at"],data["status"],admin_id,item_id,
-            ),
-        )
-        item = cursor.fetchone()
-        _event(cursor, item_id, admin_id, "updated", data["status"])
-        return item
+    return update_store(update)
 
 
 def content_action(item_id, action, admin_id, display_order=None):
-    actions = {
-        "publish": ("status='published',deleted_at=NULL,published_at=CASE WHEN publish_at IS NULL OR publish_at<=NOW() THEN COALESCE(published_at,NOW()) ELSE published_at END", "published"),
-        "unpublish": ("status='unpublished'", "unpublished"),
-        "delete": ("status='deleted',deleted_at=NOW()", "deleted"),
-        "restore": ("status='published',deleted_at=NULL,published_at=COALESCE(published_at,NOW())", "restored"),
-        "archive": ("status='archived'", "archived"),
-        "feature": ("is_featured=TRUE", "featured"),
-        "unfeature": ("is_featured=FALSE", "unfeatured"),
-        "pin": ("is_pinned=TRUE", "pinned"),
-        "unpin": ("is_pinned=FALSE", "unpinned"),
-    }
-    if action == "order":
-        if display_order is None:
-            raise ValueError("Display order is required.")
-        clause, event, parameters = "display_order=%s", "display_order_changed", [int(display_order)]
-    elif action in actions:
-        clause, event = actions[action]
-        parameters = []
-    else:
-        raise ValueError("Unsupported content action.")
-    parameters.extend([admin_id, item_id])
-    with marketplace_cursor() as cursor:
-        cursor.execute(
-            f"UPDATE content_items SET {clause},updated_by=%s,updated_at=NOW() WHERE id=%s RETURNING id", parameters,
-        )
-        result = cursor.fetchone()
-        if result:
-            _event(cursor, item_id, admin_id, event)
-        return bool(result)
+    def change(store):
+        for row in store["content"]:
+            if row.get("id") != item_id:
+                continue
+            now = _now_text()
+            if action == "order":
+                if display_order is None:
+                    raise ValueError("Display order is required.")
+                row["display_order"] = max(0, int(display_order))
+            elif action in {"publish", "restore"}: row.update(status="published", deleted_at=None, published_at=row.get("published_at") or now)
+            elif action == "unpublish": row["status"] = "unpublished"
+            elif action == "delete": row.update(status="deleted", deleted_at=now)
+            elif action == "archive": row["status"] = "archived"
+            elif action in {"feature", "unfeature"}: row["is_featured"] = action == "feature"
+            elif action in {"pin", "unpin"}: row["is_pinned"] = action == "pin"
+            else: raise ValueError("Unsupported content action.")
+            row.update(updated_by=admin_id, updated_at=now)
+            _event(store, item_id, admin_id, action)
+            return True
+        return False
+    return update_store(change)
 
 
 def increment_download(item_id):
-    with marketplace_cursor() as cursor:
-        cursor.execute("UPDATE content_items SET download_count=download_count+1 WHERE id=%s", (item_id,))
-
-
-def _event(cursor, item_id, admin_id, event_type, details=""):
-    cursor.execute(
-        "INSERT INTO content_events(content_id,admin_user_id,event_type,event_details) VALUES(%s,%s,%s,%s)",
-        (item_id, admin_id, event_type, (details or "")[:1000]),
-    )
+    def increase(store):
+        for row in store["content"]:
+            if row.get("id") == item_id:
+                row["download_count"] = row.get("download_count", 0) + 1
+                return
+    update_store(increase)
