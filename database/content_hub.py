@@ -36,12 +36,15 @@ def parse_course_curriculum(value):
     """Parse the simple, administrator-editable course curriculum format.
 
     Sections start with ``##`` and lessons start with ``###``. A duration can
-    follow either title after ``||``. The remaining lines become lesson copy;
-    lines beginning with ``-`` are rendered as learning points.
+    follow either title after ``||``. Administrators can add rich lesson blocks
+    with ``####`` headings and fenced code examples with ``~~~ language``.
+    The intentionally small format remains easy to edit without a database or
+    a separate course-authoring application.
     """
     if not isinstance(value, str) or not value.strip():
         return []
-    sections, current_section, current_lesson = [], None, None
+    sections, current_section, current_lesson, current_block = [], None, None, None
+    code_lines, code_language = None, ""
 
     def title_duration(text):
         title, separator, duration = text.partition("||")
@@ -56,6 +59,7 @@ def parse_course_curriculum(value):
             }
             sections.append(current_section)
             current_lesson = None
+            current_block = None
         elif line.startswith("### "):
             if current_section is None:
                 current_section = {"title": "Course Content", "slug": "course-content", "duration": "", "lessons": []}
@@ -63,14 +67,66 @@ def parse_course_curriculum(value):
             title, duration = title_duration(line[4:])
             current_lesson = {
                 "title": title, "slug": slugify(title), "duration": duration,
-                "paragraphs": [], "points": [],
+                "paragraphs": [], "points": [], "blocks": [],
             }
             current_section["lessons"].append(current_lesson)
-        elif line and current_lesson:
-            if line.startswith("- "):
-                current_lesson["points"].append(line[2:].strip())
+            current_block = None
+        elif line.startswith("#### ") and current_lesson:
+            title = line[5:].strip()
+            current_block = {
+                "title": title,
+                "slug": slugify(title),
+                "paragraphs": [],
+                "points": [],
+                "code": "",
+                "language": "",
+            }
+            current_lesson["blocks"].append(current_block)
+        elif line.startswith("~~~") and current_lesson:
+            if code_lines is None:
+                code_language = line[3:].strip()
+                code_lines = []
             else:
-                current_lesson["paragraphs"].append(line)
+                target = current_block or current_lesson
+                target["code"] = "\n".join(code_lines).strip()
+                target["language"] = code_language
+                code_lines, code_language = None, ""
+        elif code_lines is not None:
+            code_lines.append(raw_line.rstrip())
+        elif line and current_lesson:
+            target = current_block or current_lesson
+            if line.startswith("- "):
+                target["points"].append(line[2:].strip())
+            else:
+                target["paragraphs"].append(line)
+    for section in sections:
+        for lesson in section["lessons"]:
+            if lesson["blocks"]:
+                continue
+            topic = lesson["title"]
+            lesson["blocks"] = [
+                {
+                    "title": "Guided practice", "slug": "guided-practice",
+                    "paragraphs": [f"Apply {topic.lower()} in a personal lab or an environment where you have explicit permission. Write down the expected result, the steps followed, the observed result and one improvement."],
+                    "points": [], "code": "", "language": "",
+                },
+                {
+                    "title": "Common mistakes", "slug": "common-mistakes",
+                    "paragraphs": ["Avoid skipping prerequisites, copying steps without understanding the assumptions, working outside the agreed scope or treating an unverified result as evidence."],
+                    "points": [], "code": "", "language": "",
+                },
+                {
+                    "title": "Quick reference", "slug": "quick-reference",
+                    "paragraphs": [],
+                    "points": [f"Topic: {topic}", "Process: understand, prepare, apply, verify and document", "Safety: use only your own or explicitly authorised environment"],
+                    "code": "", "language": "",
+                },
+                {
+                    "title": "Checkpoint", "slug": "checkpoint",
+                    "paragraphs": [f"Explain {topic.lower()} in your own words, give one appropriate use case and describe how you would verify the outcome safely."],
+                    "points": [], "code": "", "language": "",
+                },
+            ]
     return [section for section in sections if section["lessons"]]
 
 

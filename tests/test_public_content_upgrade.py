@@ -141,3 +141,27 @@ def test_programming_and_security_learning_paths_are_public():
     ):
         assert title in page
     assert "Start learning" in page
+
+
+def test_c_and_python_lessons_contain_full_learning_content():
+    application = create_app({"TESTING": True})
+    client = application.test_client()
+
+    c_page = client.get(
+        "/training/c-programming-for-beginners/lesson/"
+        "introduction-to-c-programming/getting-started-with-c"
+    ).get_data(as_text=True)
+    assert "How it works" in c_page
+    assert "Worked example" in c_page
+    assert "Hello, AlphaX!" in c_page
+    assert "Common mistakes" in c_page
+    assert "Quick reference" in c_page
+    assert "Checkpoint" in c_page
+
+    python_page = client.get(
+        "/training/python-programming-path/lesson/"
+        "python-foundations/variables-and-built-in-types"
+    ).get_data(as_text=True)
+    assert "names bound to objects" in python_page
+    assert "device_count = 24" in python_page
+    assert "Guided practice" in python_page

@@ -343,6 +343,423 @@ LEARNING_PATHS = {
 }
 
 
+# Original AlphaX lesson notes.  These are deliberately stored as plain text
+# and code so an administrator can replace any part from the manual CMS.
+# The two supplied C course recordings were used as a presentation reference:
+# explain the idea, show what happens, demonstrate it safely, list common
+# errors, and finish with a small checkpoint.
+DETAILED_LESSON_GUIDES = {
+    "C Programming for Beginners": {
+        "Getting Started with C": (
+            "C is a compiled, general-purpose language created for building efficient software close to the operating system and hardware. It influenced many later languages and remains important in operating systems, embedded devices, drivers and performance-sensitive applications.",
+            "A C source file is human-readable text. A compiler checks the source, translates it into object code and a linker combines that code with required libraries to produce an executable. This edit–compile–run cycle is the basic workflow used throughout the course.",
+            "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, AlphaX!\\n\");\n    return 0;\n}",
+            "Create a folder named c-lab, save the example as hello.c, compile it with warnings enabled, run it, then change the message and rebuild it.",
+            "Treating source code as an executable, ignoring compiler warnings, or testing unknown C programs with administrator privileges.",
+            "Explain the difference between source code, a compiler, a linker and the final executable.",
+        ),
+        "Setting Up a Safe Development Environment": (
+            "A development environment combines an editor, compiler, terminal and debugger. A predictable workspace makes errors easier to reproduce and prevents practice files from mixing with production or personal data.",
+            "Install a maintained compiler toolchain, confirm it from the terminal and enable strict warnings. Keep each exercise in its own folder, use version control for changes and run unfamiliar code only in a standard user account or disposable virtual machine.",
+            "gcc --version\ngcc -std=c17 -Wall -Wextra -Wpedantic hello.c -o hello",
+            "Verify the compiler version, build the first program with all warning flags, and record the exact command and result in a README file.",
+            "Downloading compilers from unofficial mirrors, disabling security software, compiling directly inside system folders, or hiding warnings instead of fixing them.",
+            "Show the command that compiles a C17 program with common warnings enabled and identify the created executable.",
+        ),
+        "Writing Your First C Program": (
+            "Every hosted C program begins execution in main. Header files declare library functions, statements end with semicolons and braces group related statements into a function body.",
+            "The preprocessor handles #include before compilation. main returns an integer status to the operating system; zero conventionally means success. printf writes formatted text, while the newline character moves output to the next line and helps terminals display it promptly.",
+            "#include <stdio.h>\n\nint main(void) {\n    int year = 2026;\n    printf(\"AlphaX learning path: %d\\n\", year);\n    return 0;\n}",
+            "Write a program that prints your name, learning goal and the current year on separate lines. Compile, run and correct every warning.",
+            "Misspelling main, forgetting semicolons, using smart quotes copied from a document, or passing a value to printf that does not match the format specifier.",
+            "Describe what #include, main, printf and return 0 each contribute to the program.",
+        ),
+        "Data Types and Variables": (
+            "A variable gives a typed name to a region of memory. C's common scalar types include char, integer types, floating-point types and _Bool; type choice affects range, precision, storage and permitted operations.",
+            "Declare a variable before use and initialise it with a valid value. sizeof reports storage size in bytes, while limits from standard headers help code avoid assumptions about a platform. Constants express values that should not change after definition.",
+            "#include <stdio.h>\n\nint main(void) {\n    const int audit_target = 25;\n    double completion = 72.5;\n    char grade = 'A';\n    printf(\"%d audits, %.1f%%, grade %c\\n\", audit_target, completion, grade);\n    return 0;\n}",
+            "Create variables for a device count, risk score, severity letter and enabled/disabled state. Print each with a matching format specifier.",
+            "Using an uninitialised variable, overflowing a small integer type, comparing floating-point values for exact equality, or mixing signed and unsigned values without checking.",
+            "Choose suitable types for an age, a currency value, a single initial and a very large counter, and justify each choice.",
+        ),
+        "Operators and Expressions": (
+            "Operators combine values into expressions. C provides arithmetic, comparison, logical, assignment, increment, bitwise and conditional operators, each with defined precedence and associativity rules.",
+            "Parentheses make intent explicit and reduce precedence mistakes. Integer division discards the fractional part, comparison produces zero or one, and short-circuit logical operators may skip evaluation of their right-hand expression.",
+            "#include <stdio.h>\n\nint main(void) {\n    int findings = 7, fixed = 5;\n    double rate = findings ? (100.0 * fixed / findings) : 0.0;\n    int ready = findings > 0 && fixed == findings;\n    printf(\"Remediation: %.1f%% | ready: %d\\n\", rate, ready);\n    return 0;\n}",
+            "Build a small score calculator using arithmetic and comparison operators. Test normal input, zero and a boundary value.",
+            "Dividing integers when a decimal result is expected, using = instead of == in a condition, relying on difficult precedence, or incrementing a value multiple times in one expression.",
+            "Predict the type and result of 5 / 2, 5.0 / 2, 3 > 2 && 0, and explain why.",
+        ),
+        "Control Flow Statements": (
+            "Control flow decides which statements execute and how often. if/else selects between conditions, switch handles discrete choices, and for, while and do-while repeat work until a condition changes.",
+            "A loop needs a clear initial state, continuation test and update. break exits the nearest loop or switch; continue skips to the next iteration. Small functions and early validation often make branching easier to read.",
+            "#include <stdio.h>\n\nint main(void) {\n    for (int risk = 1; risk <= 5; ++risk) {\n        if (risk >= 4) printf(\"Risk %d: review now\\n\", risk);\n        else printf(\"Risk %d: monitor\\n\", risk);\n    }\n    return 0;\n}",
+            "Print the numbers 1–20, label multiples of three, and stop safely when a configured maximum is reached.",
+            "Creating an infinite loop, forgetting break in an unintended switch fall-through, changing a loop counter unexpectedly, or nesting conditions until the logic is unreadable.",
+            "Explain when you would choose if/else, switch, for and while in four different examples.",
+        ),
+        "Functions and Recursion": (
+            "Functions divide a program into named, reusable units with parameters and a return type. A declaration tells the compiler the interface; a definition provides the implementation; a call supplies arguments.",
+            "C passes arguments by value, so a function receives copies unless an address is supplied. Recursion solves a problem by calling a smaller version of itself and must include a base case that stops further calls.",
+            "#include <stdio.h>\n\nint sum_to(int n) {\n    if (n <= 0) return 0;\n    return n + sum_to(n - 1);\n}\n\nint main(void) {\n    printf(\"%d\\n\", sum_to(5));\n    return 0;\n}",
+            "Write one function that validates a score and another that returns its category. Then trace the recursive example on paper before running it.",
+            "Calling a function before declaring it, mismatching parameter types, missing a return path, using recursion without a reachable base case, or recursing so deeply that the stack is exhausted.",
+            "Explain pass-by-value and identify the base case and recursive case in sum_to.",
+        ),
+        "Arrays and Strings": (
+            "An array stores a fixed number of same-type elements in contiguous memory. Indexing starts at zero. A C string is a char array terminated by a null character, so its buffer needs space for both text and terminator.",
+            "The compiler does not automatically protect every array access. Track capacity and current length separately, use size-aware library functions, and ensure strings remain null-terminated before printing or comparing them.",
+            "#include <stdio.h>\n\nint main(void) {\n    int scores[] = {72, 81, 90, 65};\n    size_t count = sizeof scores / sizeof scores[0];\n    int total = 0;\n    for (size_t i = 0; i < count; ++i) total += scores[i];\n    printf(\"Average: %.1f\\n\", (double)total / count);\n    return 0;\n}",
+            "Store five values in an array, calculate minimum, maximum and average, then test with a one-element array.",
+            "Reading index count instead of count-1, using sizeof on a pointer as if it were an array, copying strings without capacity checks, or forgetting the null terminator.",
+            "For an array of five elements, state the valid indices and explain how the element count expression works.",
+        ),
+        "Pointers and Memory Safety": (
+            "A pointer stores the address of another object. The address operator obtains an address and dereferencing accesses the pointed-to value. Pointers enable efficient data sharing but require precise lifetime and bounds management.",
+            "Initialise pointers, check results before dereferencing, and never use an address after its object has ended or its allocation has been freed. Pointer arithmetic is valid only within the same array object or one position past it.",
+            "#include <stdio.h>\n\nvoid set_score(int *target, int value) {\n    if (target != NULL) *target = value;\n}\n\nint main(void) {\n    int score = 0;\n    set_score(&score, 88);\n    printf(\"%d\\n\", score);\n    return 0;\n}",
+            "Draw the variable and pointer on paper, run the example in a debugger, and observe the address and value before and after set_score.",
+            "Dereferencing NULL, returning a pointer to a local variable, accessing beyond an array, using freed memory, or confusing the pointer value with the value it addresses.",
+            "Explain what &score and *target mean and why the NULL check is necessary.",
+        ),
+        "Structures and Unions": (
+            "A structure groups related fields that may have different types, making records such as users, devices or findings easier to model. A union lets several members share the same storage and only one representation is meaningful at a time.",
+            "Use the dot operator for a structure object and the arrow operator through a structure pointer. Initialisers and typedef can improve readability. For unions, track which member is active with a separate tag to avoid interpreting bytes incorrectly.",
+            "#include <stdio.h>\n\ntypedef struct {\n    char name[24];\n    int severity;\n    int resolved;\n} Finding;\n\nint main(void) {\n    Finding item = {\"Missing MFA\", 4, 0};\n    printf(\"%s: %d\\n\", item.name, item.severity);\n    return 0;\n}",
+            "Define a Device structure with name, owner and status, create an array of three devices and print only the active ones.",
+            "Copying text beyond a structure buffer, assuming structure padding is identical everywhere, reading an inactive union member, or exposing raw structure bytes as a portable file format.",
+            "Explain the storage difference between a structure and a union and when a tagged union is appropriate.",
+        ),
+        "File Input and Output": (
+            "C file I/O uses a FILE stream opened in a defined mode. Programs should validate the open result, handle read/write failures and close every successfully opened stream.",
+            "Text functions such as fgets and fprintf work with formatted text; fread and fwrite work with bytes. Paths and data are untrusted input, so limit where files may be opened and avoid silently overwriting important data.",
+            "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"notes.txt\", \"a\");\n    if (file == NULL) { perror(\"notes.txt\"); return 1; }\n    if (fprintf(file, \"Completed C file lesson\\n\") < 0) {\n        fclose(file); return 1;\n    }\n    return fclose(file) == 0 ? 0 : 1;\n}",
+            "Write three study notes to a local text file, reopen it for reading and count the successfully read lines.",
+            "Not checking fopen, using feof as the read condition, trusting a user-supplied path, mixing text and binary assumptions, or losing data by choosing the wrong open mode.",
+            "Compare r, w and a modes and list every error check used by the example.",
+        ),
+        "Coding Standards and Style": (
+            "A coding standard makes programs easier to review, test and maintain. Consistent naming, indentation, function size, header organisation and error handling matter more than a personal formatting preference.",
+            "Use compiler warnings, an automatic formatter and focused review rules. Names should describe intent, comments should explain decisions, and public function declarations should document parameters, ownership and return values.",
+            "/* Returns 1 only when score is inside the accepted range. */\nint score_is_valid(int score) {\n    return score >= 0 && score <= 100;\n}",
+            "Take one earlier program, apply consistent names and indentation, split one long function, and add comments only where the reason is not obvious.",
+            "Mixing styles in one file, writing comments that merely repeat code, using unexplained numbers, hiding warnings with casts, or putting unrelated work into one large function.",
+            "Review a short program and identify three changes that improve readability without changing behaviour.",
+        ),
+        "Debugging Techniques": (
+            "Debugging is the controlled process of reproducing a fault, narrowing its cause, correcting it and proving the correction. Compiler diagnostics and a minimal reproducible input should come before guessing.",
+            "Build with warnings and debug information, inspect variables at breakpoints, step through control flow and use sanitizers where supported. Change one hypothesis at a time and add a regression test for the fixed behaviour.",
+            "gcc -std=c17 -Wall -Wextra -g -fsanitize=address,undefined app.c -o app",
+            "Introduce an off-by-one error in a disposable array example, reproduce it, locate it with a sanitizer or debugger, fix it and record the evidence.",
+            "Changing many lines before retesting, debugging an outdated executable, ignoring the first diagnostic, relying only on print statements, or removing a failing check instead of fixing the cause.",
+            "Describe a repeatable six-step debugging workflow from reproduction through regression test.",
+        ),
+        "Memory Management Best Practices": (
+            "Dynamic memory lets a program request storage at runtime with malloc or calloc and return it with free. Correct code checks allocation, calculates sizes safely and defines exactly who owns each allocation.",
+            "Allocate only what is needed, initialise data before use, free it once on every path and set an obsolete owner pointer to NULL when that reduces accidental reuse. Tools such as AddressSanitizer and Valgrind help detect leaks and invalid access.",
+            "#include <stdlib.h>\n\nint *scores_create(size_t count) {\n    if (count == 0 || count > SIZE_MAX / sizeof(int)) return NULL;\n    return calloc(count, sizeof(int));\n}\n\n/* caller later uses free(scores); */",
+            "Allocate an array for a checked item count, populate it, calculate a result and free it. Test zero, normal and rejected large counts.",
+            "Integer overflow in allocation size, leaking on an early return, double free, use-after-free, freeing memory not obtained dynamically, or losing the only pointer after realloc fails.",
+            "State the ownership rule for scores_create and explain how the size check prevents an unsafe allocation.",
+        ),
+        "Build a Simple Calculator": (
+            "This project combines validated input, operators, branching and functions. The goal is not only to produce answers but to handle unsupported operations and invalid values predictably.",
+            "Separate input, calculation and display. Represent the selected operation clearly, reject division by zero, check input conversion and keep each arithmetic operation testable on its own.",
+            "double calculate(double a, char op, double b, int *ok) {\n    *ok = 1;\n    if (op == '+') return a + b;\n    if (op == '-') return a - b;\n    if (op == '*') return a * b;\n    if (op == '/' && b != 0.0) return a / b;\n    *ok = 0; return 0.0;\n}",
+            "Create a command-line calculator for +, -, * and /. Add tests for negative values, decimals, division by zero and an unknown operator.",
+            "Assuming scanf always succeeds, performing division before checking zero, mixing parsing with arithmetic, or returning a plausible result after invalid input.",
+            "Demonstrate five test cases and explain how the program reports an invalid operation.",
+        ),
+        "Develop a To-Do List": (
+            "A to-do list project models records, arrays, state changes and file persistence. Each task needs a stable identifier, bounded title and completion state.",
+            "Design operations to add, list, complete and remove tasks. Validate capacity and identifiers, save only known fields in a documented format and write changes through a temporary file when protecting existing data matters.",
+            "typedef struct {\n    unsigned id;\n    char title[80];\n    int complete;\n} Task;\n\nint task_complete(Task *task) {\n    if (task == NULL) return 0;\n    task->complete = 1;\n    return 1;\n}",
+            "Build an in-memory list first. Then add save and load functions, and verify that malformed file lines are rejected without crashing.",
+            "Using the array index as a permanent identifier, overflowing title storage, rewriting a file before validation succeeds, or deleting items while iterating incorrectly.",
+            "Draw the data model and describe how add, complete, save and load preserve consistent task state.",
+        ),
+        "Create a Text File Analyzer": (
+            "A text analyzer reads a stream and produces counts such as lines, words and characters. It practises file handling, state machines, character classification and testing against edge cases.",
+            "Read one character at a time or process bounded lines. Track whether the previous character was inside a word, cast safely when using ctype functions and distinguish an empty file from an I/O error.",
+            "#include <ctype.h>\n\nsize_t count_words(FILE *file) {\n    size_t words = 0; int ch, in_word = 0;\n    while ((ch = fgetc(file)) != EOF) {\n        int space = isspace((unsigned char)ch);\n        if (!space && !in_word) ++words;\n        in_word = !space;\n    }\n    return words;\n}",
+            "Report lines, words and characters for an empty file, one line, multiple spaces and a file without a final newline. Compare results with a trusted editor.",
+            "Storing fgetc in char instead of int, calling ctype with a negative signed char, counting repeated spaces as words, or failing to distinguish EOF from a read error.",
+            "Explain the in_word state and predict the count for a line containing leading and repeated spaces.",
+        ),
+    },
+    "Python Programming Path": {
+        "Install Python and Create a Workspace": (
+            "Python is a high-level, general-purpose language whose readable syntax supports automation, data work, web services and security tooling. A clean workspace keeps the interpreter, dependencies and project files predictable.",
+            "Install a supported Python 3 release, verify the executable, create a virtual environment and activate it before installing project packages. A virtual environment isolates dependencies from the operating system and from other projects.",
+            "python --version\npython -m venv .venv\n.venv\\Scripts\\activate\npython -m pip --version",
+            "Create a project folder and virtual environment, add app.py and print the interpreter version by using the sys module.",
+            "Installing packages globally, using python and pip from different installations, committing the virtual environment, or running downloaded scripts before review.",
+            "Explain why python -m pip is safer than assuming a standalone pip command belongs to the active interpreter.",
+        ),
+        "Variables and Built-in Types": (
+            "Python variables are names bound to objects rather than fixed memory boxes. Common built-in types include int, float, bool, str, bytes and NoneType, and type is determined at runtime.",
+            "Assignment creates or rebinds a name. Objects have identity, type and value; some objects are immutable, so an apparent change creates a new object. Clear names and deliberate conversion make dynamic typing easier to reason about.",
+            "device_count = 24\nrisk_score = 7.5\nowner = \"AlphaX\"\nenabled = True\nprint(f\"{owner}: {device_count} devices, risk {risk_score}, enabled={enabled}\")",
+            "Create variables describing a course, print their types, convert a numeric string to int and explain which objects are immutable.",
+            "Shadowing built-ins such as list, assuming input returns a number, comparing unrelated types, or treating None as an empty string.",
+            "Describe name binding and predict the type and value produced by int('12') + 3.",
+        ),
+        "Input, Output and Operators": (
+            "Python reads text input, formats output and combines values with arithmetic, comparison, logical, membership and identity operators. Converting and validating input is part of the program, not an optional extra.",
+            "input always returns a string. Convert inside a try block when a numeric value is required, use f-strings for readable output and distinguish equality (==) from object identity (is).",            "try:\n    score = float(input(\"Risk score (0-10): \"))\n    if not 0 <= score <= 10:\n        raise ValueError(\"outside accepted range\")\n    print(f\"Recorded score: {score:.1f}\")\nexcept ValueError as error:\n    print(f\"Invalid score: {error}\")",
+            "Ask for a name and two numbers, validate them, then print sum, average and which number is larger.",
+            "Using eval for input, forgetting that / returns float, using is instead of == for values, or showing a traceback for ordinary invalid user input.",
+            "Explain the conversion and validation path from keyboard text to a trusted numeric value.",
+        ),
+        "Conditions and Boolean Logic": (
+            "Conditions choose behaviour using if, elif and else. Python considers several empty values false, supports chained comparisons and stops evaluating and/or expressions once the result is known.",
+            "Order branches from specific to general so only the intended path runs. Extract complex rules into named predicates and avoid relying on truthiness when zero, empty text and missing data have different meanings.",
+            "def severity(score):\n    if not 0 <= score <= 10:\n        return \"invalid\"\n    if score >= 9:\n        return \"critical\"\n    if score >= 7:\n        return \"high\"\n    if score >= 4:\n        return \"medium\"\n    return \"low\"",
+            "Create a function that classifies a score and test every boundary: -1, 0, 3, 4, 6, 7, 8, 9, 10 and 11.",
+            "Putting a broad condition before a narrow one, comparing numeric strings, writing deeply nested branches, or treating every falsy value as missing.",
+            "Explain why boundary tests are necessary and identify which branch handles a score of 7.",
+        ),
+        "Loops and Iteration": (
+            "for iterates over items from an iterable, while repeats while a condition remains true, and range produces a sequence of integers. enumerate and zip often remove the need for manual indexes.",
+            "Choose for when traversing known data and while when progress depends on a changing condition. break exits, continue skips one iteration and a loop else runs only when the loop was not ended by break.",
+            "findings = [\"MFA missing\", \"Old software\", \"Open port\"]\nfor number, finding in enumerate(findings, start=1):\n    print(f\"{number}. {finding}\")",
+            "Iterate through five scores, skip invalid entries, count accepted values and stop when a sentinel value is found.",
+            "Changing a list while iterating over it, building an infinite while loop, using range(len(...)) when direct iteration is clearer, or hiding useful errors with a broad exception.",
+            "Rewrite an index-based loop with enumerate and explain what changes in readability and safety.",
+        ),
+        "Functions and Reusable Code": (
+            "A Python function packages behaviour behind a name, accepts parameters and optionally returns a value. Type hints and docstrings communicate the contract while tests verify it.",
+            "Parameters may be positional, keyword, defaulted or collected, but a small explicit interface is easiest to maintain. Return data instead of printing inside reusable logic and avoid mutable objects as default argument values.",
+            "def remediation_rate(total: int, fixed: int) -> float:\n    \"\"\"Return the fixed percentage for a validated finding count.\"\"\"\n    if total <= 0 or not 0 <= fixed <= total:\n        raise ValueError(\"invalid finding counts\")\n    return fixed / total * 100",
+            "Write and test functions for validating a score, classifying it and formatting one report line. Keep input/output outside the calculation functions.",
+            "Forgetting return, mixing interface code with business logic, modifying global state, accepting too many unrelated parameters, or using a mutable default list.",
+            "State the contract of remediation_rate, including accepted inputs, returned value and possible exception.",
+        ),
+        "Lists and Tuples": (
+            "Lists are mutable ordered collections; tuples are ordered collections normally used for fixed records or values that should not be changed. Both support indexing, slicing, iteration and membership tests.",
+            "List methods change the list in place, while operations such as sorted return a new object. Copy nested data deliberately because a shallow copy still shares inner mutable objects.",
+            "scores = [72, 91, 64, 88]\nvalid = [score for score in scores if 0 <= score <= 100]\nprint(min(valid), max(valid), sum(valid) / len(valid))\nlocation = (\"Chennai\", 13.0827, 80.2707)",
+            "Store assessment scores in a list, remove invalid values without mutating during iteration, and represent an immutable coordinate with a tuple.",
+            "Accessing an index that may not exist, removing items during the same iteration, confusing append with extend, or assuming a shallow copy is fully independent.",
+            "Compare list and tuple mutability and choose one for a changing task queue and one for an RGB colour.",
+        ),
+        "Dictionaries and Sets": (
+            "A dictionary maps unique hashable keys to values. A set stores unique hashable members and supports fast membership checks plus union, intersection and difference operations.",
+            "Use get when absence is expected, direct indexing when absence is an error, and items to iterate key-value pairs. Sets are ideal for deduplication but do not preserve a meaningful business order.",
+            "finding = {\"title\": \"Missing MFA\", \"severity\": \"high\", \"open\": True}\nrequired = {\"title\", \"severity\"}\nmissing = required - finding.keys()\nprint(finding.get(\"owner\", \"unassigned\"), missing)",
+            "Create a dictionary for a device, validate required keys with a set, then count duplicate categories from a small list.",
+            "Catching every KeyError instead of validating, using an unhashable list as a key, depending on set order, or overwriting an existing key without noticing.",
+            "Explain when dict[key] and dict.get(key) communicate different expectations.",
+        ),
+        "Comprehensions and Data Transformation": (
+            "Comprehensions provide a compact way to build lists, sets or dictionaries by transforming and filtering an iterable. They are clearest when the expression and condition remain simple.",
+            "A comprehension contains an output expression, one or more for clauses and optional conditions. For complex validation, multiple side effects or several nested loops, a normal loop is easier to debug.",
+            "records = [{\"name\": \"A\", \"risk\": 8}, {\"name\": \"B\", \"risk\": 3}]\nhigh_risk = [item[\"name\"] for item in records if item[\"risk\"] >= 7]\nrisk_by_name = {item[\"name\"]: item[\"risk\"] for item in records}",
+            "Transform raw names by stripping whitespace, discard empty values, deduplicate them and build a mapping to their lengths.",
+            "Packing too much logic into one expression, repeating expensive work, losing error context, or using a comprehension only for side effects.",
+            "Translate one comprehension into an equivalent loop and explain each component.",
+        ),
+        "Modules and Packages": (
+            "A module is a Python file that defines reusable names; a package groups related modules. Imports create clear boundaries and let applications separate interface, business logic and infrastructure.",
+            "Use absolute imports inside an application, protect executable demo code with if __name__ == '__main__', and declare third-party dependencies with versions or compatible ranges appropriate to the project.",
+            "# report.py\ndef format_title(value: str) -> str:\n    return value.strip().title()\n\n# app.py\nfrom report import format_title\n\nif __name__ == \"__main__\":\n    print(format_title(\"  risk review  \"))",
+            "Move one earlier calculation into a module, import it into an app file and add a small direct-execution demo guarded by __main__.",
+            "Circular imports, wildcard imports, module names that shadow the standard library, import-time side effects, or undeclared dependencies.",
+            "Explain what changes when report.py is imported versus executed directly.",
+        ),
+        "Files and Exceptions": (
+            "Files preserve data beyond one process, while exceptions separate successful flow from error handling. The with statement closes resources even when an operation fails.",
+            "Open text with an explicit encoding, validate paths and data, catch only exceptions you can handle, and preserve the original cause when raising a clearer application error.",
+            "from pathlib import Path\n\npath = Path(\"notes.txt\")\ntry:\n    with path.open(\"r\", encoding=\"utf-8\") as stream:\n        notes = [line.strip() for line in stream if line.strip()]\nexcept FileNotFoundError:\n    notes = []\nprint(notes)",
+            "Read a UTF-8 notes file, handle a missing file as an empty list, reject an unexpectedly large file and save a validated summary.",
+            "Using except Exception around an entire program, hiding the error without logging, trusting a path from the browser, or forgetting encoding and resource cleanup.",
+            "Explain why with is preferred and identify which errors should be handled locally versus allowed to reach the caller.",
+        ),
+        "Object-Oriented Programming": (
+            "A class defines data and behaviour for related objects. Instances hold state, methods operate on that state, and composition often provides a simpler design than deep inheritance.",
+            "Initialise valid state in __init__, protect invariants through methods and use dataclasses for straightforward records. A class is useful when data and behaviour belong together, not merely to avoid dictionaries.",
+            "from dataclasses import dataclass\n\n@dataclass\nclass Finding:\n    title: str\n    severity: int\n    resolved: bool = False\n\n    def close(self) -> None:\n        self.resolved = True",
+            "Model a Course with title, chapters and progress. Add methods that prevent progress below zero or above 100.",
+            "Creating classes with no meaningful behaviour, exposing invalid state, sharing mutable class attributes accidentally, or using inheritance only to reuse a few lines.",
+            "Describe the invariant of your Course class and how its methods preserve it.",
+        ),
+        "JSON and HTTP APIs": (
+            "JSON represents objects, arrays, strings, numbers, booleans and null for data exchange. An HTTP API exposes resources through requests and responses with methods, URLs, headers, status codes and bodies.",
+            "Set timeouts, check status codes, validate the response shape and handle rate limits. Treat remote data as untrusted and never place secrets in source code or log them with request details.",
+            "import json\nfrom urllib.request import urlopen\n\nwith urlopen(\"https://example.com/api/status\", timeout=5) as response:\n    if response.status != 200:\n        raise RuntimeError(f\"HTTP {response.status}\")\n    data = json.load(response)\nprint(data.get(\"status\", \"unknown\"))",
+            "Against a local mock or approved public sample API, request JSON, validate required fields and display a short result with a friendly error path.",
+            "No timeout, assuming every 2xx body has the expected schema, retrying destructive requests blindly, embedding API keys, or exposing raw server errors to users.",
+            "Trace a request from URL through status validation, JSON parsing and field validation.",
+        ),
+        "Automation with Standard Libraries": (
+            "Python's standard library supports paths, CSV, dates, subprocesses, archives, logging and many other automation tasks without extra packages. Reliable automation is repeatable, observable and safe to rerun.",
+            "Separate discovery from modification, provide a dry-run mode and use pathlib instead of manual path concatenation. When running another program, pass an argument list and avoid invoking a shell with untrusted text.",
+            "from pathlib import Path\n\nfor path in Path(\"reports\").glob(\"*.txt\"):\n    destination = path.with_suffix(\".reviewed.txt\")\n    if not destination.exists():\n        print(f\"Would create {destination.name}\")",
+            "Create a dry-run script that finds approved report files, proposes a safe rename and writes an operation log without altering files initially.",
+            "Running destructive work by default, following links outside the intended folder, constructing shell commands from text, or making an operation impossible to resume.",
+            "List the checks required before changing a file and explain how dry-run improves safety.",
+        ),
+        "Logging, Testing and Secure Secrets": (
+            "Logging records useful operational events, tests verify expected behaviour and secret management keeps credentials outside code and output. Together they make software safer to operate and change.",
+            "Log context without passwords, tokens or personal data. Test normal, boundary and failure cases. Read secrets from an approved environment or secret store, validate that they exist and rotate them if exposed.",
+            "import logging\nimport os\n\nlogging.basicConfig(level=logging.INFO)\napi_url = os.environ.get(\"APP_API_URL\")\nif not api_url:\n    raise RuntimeError(\"APP_API_URL is required\")\nlogging.info(\"Starting API client for configured endpoint\")",
+            "Add tests for one pure function, structured logs for success/failure, and configuration validation that never prints a secret value.",
+            "Logging complete request headers, committing .env files, writing tests that depend on live services, or testing only the successful path.",
+            "Name one secret-safe log message and three boundary or failure tests for your function.",
+        ),
+        "Build a Command-Line Utility": (
+            "A command-line utility turns reusable logic into a predictable interface for people and scripts. It should provide help, validate arguments, return meaningful exit codes and avoid surprising side effects.",
+            "Use argparse for options and subcommands, keep parsing separate from application logic, write results to standard output and errors to standard error, and provide a dry-run for changes.",
+            "import argparse\n\nparser = argparse.ArgumentParser(description=\"Summarise approved report files\")\nparser.add_argument(\"folder\")\nparser.add_argument(\"--dry-run\", action=\"store_true\")\nargs = parser.parse_args()\nprint(args.folder, args.dry_run)",
+            "Build a utility that summarises text files in a selected folder. Add --help, --dry-run and clear handling for a missing or inaccessible folder.",
+            "Mixing argument parsing with every operation, always returning exit code zero, overwriting output silently, or accepting an unrestricted path without validation.",
+            "Demonstrate help, successful use and one rejected invocation, including their exit behaviour.",
+        ),
+        "Create an API Data Dashboard": (
+            "An API dashboard retrieves structured data, validates it, transforms it into useful metrics and presents freshness and error state clearly. The data pipeline matters as much as the visual cards.",
+            "Design separate client, validation, service and presentation layers. Cache responsibly, show when data was last updated and keep a stable fallback when the upstream service is slow or unavailable.",
+            "def summarise(records):\n    valid = [r for r in records if isinstance(r.get(\"risk\"), (int, float))]\n    return {\n        \"count\": len(valid),\n        \"high\": sum(r[\"risk\"] >= 7 for r in valid),\n    }",
+            "Use a local JSON fixture first, build count and high-risk metrics, then connect an approved API with timeout, schema validation and visible last-updated time.",
+            "Rendering unvalidated remote HTML, hiding stale data, calling the API on every UI change, exposing keys to the browser, or showing zero when the request actually failed.",
+            "Explain how your dashboard distinguishes empty, loading, success, stale and failed states.",
+        ),
+        "Package and Document the Project": (
+            "Packaging defines how a project is installed and executed; documentation explains its purpose, setup, safe use and maintenance. A reproducible project lets another learner verify the result without guessing.",
+            "Use a pyproject file, a clear source layout, declared dependencies, tests and a README with setup and examples. Exclude secrets, virtual environments, caches and local data from version control.",
+            "project/\n├── pyproject.toml\n├── README.md\n├── src/alphax_tool/\n│   ├── __init__.py\n│   └── cli.py\n└── tests/\n    └── test_cli.py",
+            "Package one portfolio project, install it into a fresh virtual environment, run its tests and ask another person to follow the README without verbal help.",
+            "Undeclared dependencies, instructions that work only on the author's computer, committed credentials, missing license information, or publishing before testing the built artifact.",
+            "List every file and command a new learner needs to reproduce, test and safely remove the project.",
+        ),
+    },
+}
+
+
+COURSE_LESSON_CONTEXT = {
+    "JavaScript Web Development": (
+        "JavaScript runs in browsers and server runtimes, using an event-driven execution model to create interactive applications.",
+        "javascript",
+        "Work in a local practice page, inspect values in developer tools and verify behaviour with keyboard as well as pointer input.",
+    ),
+    "Modern PHP Development": (
+        "PHP handles web requests on the server and should validate input, encode output and keep application responsibilities separated.",
+        "php",
+        "Use a local PHP server, submit only test data and verify successful, invalid and unauthorised request paths.",
+    ),
+    "Cybersecurity Foundations": (
+        "Cybersecurity manages risk to people, information and services through prevention, detection, response and recovery.",
+        "text",
+        "Apply the concept to a fictional small business, identify one risk and document a proportionate defensive control.",
+    ),
+    "Network Security & Defense": (
+        "Network defence combines secure architecture, controlled access, visibility and tested incident response.",
+        "text",
+        "Use only a local simulator or authorised lab, draw the expected traffic flow and compare it with observed evidence.",
+    ),
+}
+
+
+TOPIC_KNOWLEDGE = (
+    (("variable", "type", "syntax", "operator"), "Variables name values while a language's type system defines the operations and representations those values support. Expressions combine values with operators; explicit conversion, clear precedence and boundary checks prevent subtle defects."),
+    (("condition", "control flow", "loop", "iteration"), "Control flow selects and repeats work through conditions, branches and loops. Reliable programs define a clear starting state, termination condition and boundary behaviour, then test every branch rather than only the common path."),
+    (("function", "scope", "recursion"), "Functions create reusable contracts from parameters, behaviour and return values. Scope determines where names are visible, while recursion repeatedly reduces a problem until a reachable base case stops further calls."),
+    (("array", "object", "collection", "data transformation"), "Collections organise related values for traversal, lookup and transformation. The developer must understand ordering, mutability, identity and missing-value behaviour before choosing an array, object, map or set."),
+    (("dom",), "The Document Object Model represents an HTML page as a tree of nodes that JavaScript can read and update. Safe DOM work selects a known element, validates data, changes the smallest required property and avoids interpreting untrusted text as HTML."),
+    (("event", "form"), "Browser events report user and system actions through an event object and propagation path. Forms require client-side usability checks plus authoritative server-side validation, because browser controls can be changed or bypassed."),
+    (("accessible",), "Accessible interfaces use semantic HTML, keyboard operation, visible focus, useful labels and understandable status messages. Accessibility is verified with keyboard testing and assistive-technology friendly structure, not colour or appearance alone."),
+    (("promise", "async", "await"), "A promise represents an asynchronous operation that may be pending, fulfilled or rejected. async and await make the control flow readable, but callers must still handle rejection, cancellation, timeouts and user-visible loading state."),
+    (("fetch", "http api", "rest api", "json api"), "An HTTP API exchanges requests and responses through methods, resource URLs, headers, status codes and structured bodies such as JSON. Clients need timeouts, status checks, schema validation and careful handling of authentication and rate limits."),
+    (("module", "package", "composer", "autoload"), "Modules and packages separate responsibilities and expose intentional public interfaces. Dependency tools make versions reproducible, but packages must come from trusted sources and be reviewed, updated and removed when no longer required."),
+    (("test", "debug", "error", "logging", "loading state"), "Quality work reproduces behaviour, captures useful evidence and distinguishes expected failure from unexpected defects. Focused tests, structured logs and a debugger help locate the cause while regression checks prove that the correction remains effective."),
+    (("safe dom", "dependency"), "Client-side security requires text-safe DOM APIs, maintained dependencies, restrictive browser policies and minimal exposure of secrets. Third-party code runs with the application's browser privileges, so its origin, version and necessity must be reviewed."),
+    (("php environment", "javascript setup", "language setup", "local php"), "A predictable development environment uses a supported runtime, isolated project folder, explicit dependency versions and repeatable run commands. Verification starts by recording the runtime version and executing a minimal program before adding frameworks."),
+    (("authentication", "password"), "Authentication proves an identity; authorisation decides what that identity may do. Password systems require strong hashing, rate limits, secure recovery and monitoring, while every protected action still needs a server-side permission check."),
+    (("multi-factor", "mfa"), "Multi-factor authentication combines independent evidence such as a possession factor and a knowledge or biometric factor. Phishing-resistant methods reduce credential theft risk, but enrolment, recovery and administrator accounts need equally strong protection."),
+    (("least privilege", "account review"), "Least privilege grants only the access needed for a defined role and period. Regular account reviews remove stale users, excessive roles and unused credentials while preserving evidence of ownership and approval."),
+    (("session", "cookie", "csrf"), "A web session links requests to an authenticated user, usually through a protected identifier stored in a cookie. Secure, HttpOnly and SameSite settings, rotation after login, expiry and anti-CSRF validation reduce session theft and unwanted authenticated actions."),
+    (("upload",), "File uploads cross a trust boundary and must be limited by size, content, extension and storage location. Applications should generate server-side names, keep files outside executable paths and scan or transform content before trusted use."),
+    (("pdo", "parameterized", "database"), "A database stores structured records with constraints that preserve consistency. Parameterised queries keep SQL structure separate from values, while transactions, least-privileged accounts, indexes and backups support safe and reliable operation."),
+    (("routing", "service layer"), "Routing maps an incoming request to an application action; a service layer keeps business rules independent from HTTP and storage details. This separation makes validation, authorisation, testing and error handling easier to apply consistently."),
+    (("output encoding",), "Output encoding converts untrusted data for the exact destination context such as HTML text, an attribute or a URL. It complements input validation and prevents the browser from treating displayed data as executable markup or script."),
+    (("threat", "vulnerabil", "risk"), "A threat is a possible cause of harm, a vulnerability is a weakness and risk combines likelihood with impact in a specific business context. Risk treatment chooses to reduce, avoid, transfer or knowingly accept exposure with an accountable owner."),
+    (("confidentiality", "integrity", "availability"), "Confidentiality limits disclosure, integrity protects accuracy and authorised change, and availability keeps services usable when needed. Security decisions balance all three according to the asset and business process."),
+    (("cybersecurity protect",), "Cybersecurity protects people, identities, devices, applications, information and essential services from misuse, disruption and loss. Asset ownership and business impact determine which controls and recovery targets matter most."),
+    (("endpoint",), "Endpoint protection combines supported software, secure configuration, least privilege, encryption, application control, monitoring and tested recovery. A central inventory allows teams to find unmanaged or outdated devices before they become blind spots."),
+    (("update", "configuration"), "Secure configuration establishes an approved baseline and detects drift, while updates remove known defects through a tested change process. Teams should inventory versions, prioritise exposure, test the change, deploy it and verify the final state."),
+    (("classification", "encryption", "backup", "privacy", "safe sharing"), "Data protection begins by classifying information and limiting collection, access, retention and sharing. Encryption protects appropriate data states, while isolated, tested backups provide recovery when prevention fails."),
+    (("incident", "triage", "alert"), "Incident handling prepares contacts and evidence sources before an event, then identifies, contains, eradicates and recovers through an agreed process. Triage validates alerts with asset, identity and business context before choosing a proportionate response."),
+    (("tcp/ip", "network layer"), "Layered network models separate application communication, transport, addressing and local delivery responsibilities. Understanding encapsulation and connection state helps defenders place controls and interpret packet, flow and log evidence."),
+    (("ip address", "subnet"), "IP addressing identifies network interfaces and subnetting defines which addresses share a local network. Address plans reserve space deliberately, separate trust zones and make routing, access rules and troubleshooting easier to understand."),
+    (("port", "protocol", "service"), "Ports identify transport endpoints while protocols define communication rules and services implement application behaviour. A defensive inventory compares expected listeners with observed exposure and restricts anything unnecessary."),
+    (("switch", "routing"), "Switching forwards frames within local networks and routing moves packets between networks. Secure designs protect management access, authenticate routing where appropriate and document intended paths before applying controls."),
+    (("segment", "security zone", "zero trust"), "Segmentation creates enforceable boundaries between systems with different trust or business roles. Zero trust continuously evaluates identity, device and context rather than treating network location alone as proof of trust."),
+    (("firewall", "access rule"), "A firewall evaluates traffic against ordered rules using source, destination, service, state and sometimes application context. Effective rules have a business owner, narrow scope, logging, expiry review and a tested rollback path."),
+    (("vpn", "remote access"), "A VPN protects traffic across an untrusted network but does not make the connected device or user automatically trustworthy. Strong identity, managed devices, limited routes, current cryptography and session monitoring remain necessary."),
+    (("wireless", "wi-fi"), "Wireless security combines modern encryption, protected administration, separate guest and device networks and monitoring for unknown access points. Shared credentials and weak management interfaces increase risk even when radio encryption is enabled."),
+    (("ids", "ips"), "An IDS observes traffic and raises detections; an IPS can also block matched activity. Signatures, protocol analysis and behavioural baselines need tuning against authorised traffic before prevention is enabled in a production path."),
+    (("traffic", "flow data", "network log"), "Packet data provides detailed content while flow records summarise communicating endpoints, ports, volume and timing. Baselines help analysts distinguish expected operations from unusual destinations, bursts or protocol behaviour."),
+    (("project", "design", "architecture", "deployment", "plan"), "A successful project begins with requirements, boundaries and acceptance criteria, then produces a small testable design. Delivery includes validation, documentation, ownership, rollback or recovery steps and a review of what should improve next."),
+)
+
+
+def _topic_explanation(lesson_title):
+    lowered = lesson_title.lower()
+    for keywords, explanation in TOPIC_KNOWLEDGE:
+        if any(keyword in lowered for keyword in keywords):
+            return explanation
+    return "The topic should be approached by defining its purpose, identifying inputs and trust boundaries, applying the smallest clear procedure and verifying the outcome with evidence. Assumptions and limitations must be recorded so another learner can reproduce the result."
+
+
+def _fallback_lesson_guide(course_title, lesson_title):
+    context, language, practice = COURSE_LESSON_CONTEXT.get(course_title, (
+        f"{course_title} develops the knowledge needed to understand and apply {lesson_title.lower()} responsibly.",
+        "text",
+        "Use a personal lab or organisation-approved learning environment and record the result in your course notes.",
+    ))
+    topic_explanation = _topic_explanation(lesson_title)
+    return (
+        f"{lesson_title} is a core part of {course_title}. {topic_explanation}",
+        f"{context} For {lesson_title.lower()}, begin with the expected outcome, identify the inputs and boundaries, follow the process step by step, and verify the result instead of assuming it worked. Connect the observation back to the principles in the lesson overview.",
+        f"Topic: {lesson_title}\nGoal: explain the concept, apply it safely, and verify the outcome.\nEvidence: notes, expected result, observed result, and next improvement.",
+        practice,
+        "Skipping prerequisites, copying an example without understanding its assumptions, testing outside the permitted environment, or recording no evidence of the result.",
+        f"Explain {lesson_title.lower()} in your own words, give one realistic use case and describe how you would verify it safely.",
+    )
+
+
+def _lesson_curriculum_lines(course_title, lesson_title):
+    guide = DETAILED_LESSON_GUIDES.get(course_title, {}).get(lesson_title)
+    overview, explanation, example, practice, mistakes, checkpoint = guide or _fallback_lesson_guide(course_title, lesson_title)
+    language = COURSE_LESSON_CONTEXT.get(course_title, ("", "text", ""))[1]
+    if course_title == "C Programming for Beginners":
+        language = "c"
+    elif course_title == "Python Programming Path":
+        language = "python" if not example.startswith(("python ", "project/")) else "text"
+    return (
+        f"### {lesson_title} || 12 min",
+        overview,
+        "- Define the topic using accurate vocabulary",
+        "- Follow the worked example and explain each important decision",
+        "- Complete the safe practice and verify the expected result",
+        "#### How it works",
+        explanation,
+        "#### Worked example",
+        f"~~~ {language}",
+        example,
+        "~~~",
+        "#### Guided practice",
+        practice,
+        "#### Common mistakes",
+        mistakes,
+        "#### Quick reference",
+        f"- Topic: {lesson_title}",
+        "- Process: understand, prepare, apply, verify, document",
+        "- Safety: use only your own or explicitly authorised environment",
+        "#### Checkpoint",
+        checkpoint,
+    )
+
+
 def _learning_path_curriculum(title):
     config = LEARNING_PATHS.get(title, {})
     sections = config.get("sections")
@@ -352,13 +769,7 @@ def _learning_path_curriculum(title):
     for section in sections:
         output.append(f"## {section[0]} || Self-paced")
         for lesson in section[1:]:
-            output.extend((
-                f"### {lesson} || 8 min",
-                f"Learn {lesson.lower()} through concise explanations, guided examples and a safe practical activity. The lesson ends with a checkpoint that helps you confirm the skill before moving forward.",
-                "- Understand the core concept and vocabulary",
-                "- Follow a guided example in your own learning environment",
-                "- Complete the checkpoint and record what you learned",
-            ))
+            output.extend(_lesson_curriculum_lines(title, lesson))
     return "\n".join(output)
 
 

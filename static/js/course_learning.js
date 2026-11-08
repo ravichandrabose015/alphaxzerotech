@@ -62,5 +62,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     refreshButton();
   }
+  document.querySelectorAll(".copy-lesson-code").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const code = button.closest(".lesson-code")?.querySelector("code")?.textContent || "";
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = "Copied ✓";
+        window.setTimeout(() => { button.textContent = "Copy"; }, 1600);
+      } catch {
+        button.textContent = "Select code";
+      }
+    });
+  });
   updateProgress();
 });
