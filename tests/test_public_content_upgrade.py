@@ -197,6 +197,44 @@ def test_content_library_uses_the_compact_search_control():
     assert "content_hub.css?v=20261108-2" in page
 
 
+def test_supplied_c_lessons_render_as_deep_documents():
+    application = create_app({"TESTING": True})
+    client = application.test_client()
+    expected = {
+        "introduction-to-c-programming/setting-up-the-development-environment": (
+            "Verify the compiler and debugger", "Troubleshooting checklist",
+        ),
+        "introduction-to-c-programming/writing-your-first-c-program": (
+            "The four stages of compilation", "Hands-on lab: personalised greeting",
+        ),
+        "core-concepts-in-c/data-types": (
+            "Hands-on exercise: create and use variables", "Data-types workflow",
+        ),
+        "core-concepts-in-c/operators": (
+            "Precedence, associativity and order of evaluation", "BMI calculator",
+        ),
+        "core-concepts-in-c/control-flow": (
+            "switch for discrete choices", "even/odd checker and repeater",
+        ),
+        "core-concepts-in-c/functions-and-recursion": (
+            "Recursion needs progress and a base case", "prime-number function",
+        ),
+        "best-practices-and-debugging/coding-standards": (
+            "Warnings, formatting and static analysis", "Style review checklist",
+        ),
+    }
+
+    for path, markers in expected.items():
+        response = client.get(
+            f"/training/c-programming-for-beginners/lesson/{path}"
+        )
+        assert response.status_code == 200
+        page = response.get_data(as_text=True)
+        assert len(page) > 17_000
+        assert markers[0] in page
+        assert markers[1] in page
+
+
 def test_course_map_uses_the_compact_tree_layout():
     application = create_app({"TESTING": True})
     page = application.test_client().get(

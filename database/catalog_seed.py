@@ -3,6 +3,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 
+from database.c_course_lessons import C_DEEP_LESSON_BLOCKS
 from database.content_hub import slugify
 from database.manual_store import next_id, update_store
 
@@ -923,6 +924,13 @@ CUSTOM_LESSON_BLOCKS.update({
     ),
 })
 
+# Rich lesson documents prepared from the course material supplied by the
+# owner. These override the shorter starter blocks above.
+CUSTOM_LESSON_BLOCKS.update({
+    ("C Programming for Beginners", title): blocks
+    for title, blocks in C_DEEP_LESSON_BLOCKS.items()
+})
+
 
 COURSE_LESSON_CONTEXT = {
     "JavaScript Web Development": (
@@ -1019,19 +1027,20 @@ def _fallback_lesson_guide(course_title, lesson_title):
 def _lesson_curriculum_lines(course_title, lesson_title):
     guide = DETAILED_LESSON_GUIDES.get(course_title, {}).get(lesson_title)
     overview, explanation, example, practice, mistakes, checkpoint = guide or _fallback_lesson_guide(course_title, lesson_title)
+    custom_blocks = CUSTOM_LESSON_BLOCKS.get((course_title, lesson_title))
+    duration = f"{max(12, len(custom_blocks) * 5)} min" if custom_blocks else "12 min"
     language = COURSE_LESSON_CONTEXT.get(course_title, ("", "text", ""))[1]
     if course_title == "C Programming for Beginners":
         language = "c"
     elif course_title == "Python Programming Path":
         language = "python" if not example.startswith(("python ", "project/")) else "text"
     lines = [
-        f"### {lesson_title} || 12 min",
+        f"### {lesson_title} || {duration}",
         overview,
         "- Define the topic using accurate vocabulary",
         "- Follow the worked example and explain each important decision",
         "- Complete the safe practice and verify the expected result",
     ]
-    custom_blocks = CUSTOM_LESSON_BLOCKS.get((course_title, lesson_title))
     if custom_blocks:
         for block in custom_blocks:
             lines.append(f"#### {block['title']}")
