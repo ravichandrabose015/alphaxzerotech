@@ -277,11 +277,11 @@ LEARNING_PATHS = {
     "C Programming for Beginners": {
         "icon": "C", "hours": "24 Hours", "accent": "#5965d8",
         "sections": (
-            ("Introduction to C Programming", "Getting Started with C", "Setting Up a Safe Development Environment", "Writing Your First C Program"),
-            ("Core Concepts in C", "Data Types and Variables", "Operators and Expressions", "Control Flow Statements", "Functions and Recursion"),
-            ("Working with Data and Memory", "Arrays and Strings", "Pointers and Memory Safety", "Structures and Unions", "File Input and Output"),
-            ("Quality and Debugging", "Coding Standards and Style", "Debugging Techniques", "Memory Management Best Practices"),
-            ("Practical Applications", "Build a Simple Calculator", "Develop a To-Do List", "Create a Text File Analyzer"),
+            ("Introduction to C Programming", "Getting Started with C", "Setting Up the Development Environment", "Writing Your First C Program"),
+            ("Core Concepts in C", "Data Types", "Operators", "Control Flow", "Functions and Recursion"),
+            ("Advanced Topics in C", "Arrays and Strings", "Pointers and Memory", "Structures and Unions", "File I/O Operations"),
+            ("Best Practices and Debugging", "Coding Standards", "Debugging Techniques", "Memory Management"),
+            ("Practical Applications", "Simple Calculator", "To-Do List App", "File Compression Tool"),
         ),
     },
     "Python Programming Path": {
@@ -358,7 +358,7 @@ DETAILED_LESSON_GUIDES = {
             "Treating source code as an executable, ignoring compiler warnings, or testing unknown C programs with administrator privileges.",
             "Explain the difference between source code, a compiler, a linker and the final executable.",
         ),
-        "Setting Up a Safe Development Environment": (
+        "Setting Up the Development Environment": (
             "A development environment combines an editor, compiler, terminal and debugger. A predictable workspace makes errors easier to reproduce and prevents practice files from mixing with production or personal data.",
             "Install a maintained compiler toolchain, confirm it from the terminal and enable strict warnings. Keep each exercise in its own folder, use version control for changes and run unfamiliar code only in a standard user account or disposable virtual machine.",
             "gcc --version\ngcc -std=c17 -Wall -Wextra -Wpedantic hello.c -o hello",
@@ -374,7 +374,7 @@ DETAILED_LESSON_GUIDES = {
             "Misspelling main, forgetting semicolons, using smart quotes copied from a document, or passing a value to printf that does not match the format specifier.",
             "Describe what #include, main, printf and return 0 each contribute to the program.",
         ),
-        "Data Types and Variables": (
+        "Data Types": (
             "A variable gives a typed name to a region of memory. C's common scalar types include char, integer types, floating-point types and _Bool; type choice affects range, precision, storage and permitted operations.",
             "Declare a variable before use and initialise it with a valid value. sizeof reports storage size in bytes, while limits from standard headers help code avoid assumptions about a platform. Constants express values that should not change after definition.",
             "#include <stdio.h>\n\nint main(void) {\n    const int audit_target = 25;\n    double completion = 72.5;\n    char grade = 'A';\n    printf(\"%d audits, %.1f%%, grade %c\\n\", audit_target, completion, grade);\n    return 0;\n}",
@@ -382,7 +382,7 @@ DETAILED_LESSON_GUIDES = {
             "Using an uninitialised variable, overflowing a small integer type, comparing floating-point values for exact equality, or mixing signed and unsigned values without checking.",
             "Choose suitable types for an age, a currency value, a single initial and a very large counter, and justify each choice.",
         ),
-        "Operators and Expressions": (
+        "Operators": (
             "Operators combine values into expressions. C provides arithmetic, comparison, logical, assignment, increment, bitwise and conditional operators, each with defined precedence and associativity rules.",
             "Parentheses make intent explicit and reduce precedence mistakes. Integer division discards the fractional part, comparison produces zero or one, and short-circuit logical operators may skip evaluation of their right-hand expression.",
             "#include <stdio.h>\n\nint main(void) {\n    int findings = 7, fixed = 5;\n    double rate = findings ? (100.0 * fixed / findings) : 0.0;\n    int ready = findings > 0 && fixed == findings;\n    printf(\"Remediation: %.1f%% | ready: %d\\n\", rate, ready);\n    return 0;\n}",
@@ -390,7 +390,7 @@ DETAILED_LESSON_GUIDES = {
             "Dividing integers when a decimal result is expected, using = instead of == in a condition, relying on difficult precedence, or incrementing a value multiple times in one expression.",
             "Predict the type and result of 5 / 2, 5.0 / 2, 3 > 2 && 0, and explain why.",
         ),
-        "Control Flow Statements": (
+        "Control Flow": (
             "Control flow decides which statements execute and how often. if/else selects between conditions, switch handles discrete choices, and for, while and do-while repeat work until a condition changes.",
             "A loop needs a clear initial state, continuation test and update. break exits the nearest loop or switch; continue skips to the next iteration. Small functions and early validation often make branching easier to read.",
             "#include <stdio.h>\n\nint main(void) {\n    for (int risk = 1; risk <= 5; ++risk) {\n        if (risk >= 4) printf(\"Risk %d: review now\\n\", risk);\n        else printf(\"Risk %d: monitor\\n\", risk);\n    }\n    return 0;\n}",
@@ -414,7 +414,7 @@ DETAILED_LESSON_GUIDES = {
             "Reading index count instead of count-1, using sizeof on a pointer as if it were an array, copying strings without capacity checks, or forgetting the null terminator.",
             "For an array of five elements, state the valid indices and explain how the element count expression works.",
         ),
-        "Pointers and Memory Safety": (
+        "Pointers and Memory": (
             "A pointer stores the address of another object. The address operator obtains an address and dereferencing accesses the pointed-to value. Pointers enable efficient data sharing but require precise lifetime and bounds management.",
             "Initialise pointers, check results before dereferencing, and never use an address after its object has ended or its allocation has been freed. Pointer arithmetic is valid only within the same array object or one position past it.",
             "#include <stdio.h>\n\nvoid set_score(int *target, int value) {\n    if (target != NULL) *target = value;\n}\n\nint main(void) {\n    int score = 0;\n    set_score(&score, 88);\n    printf(\"%d\\n\", score);\n    return 0;\n}",
@@ -430,7 +430,7 @@ DETAILED_LESSON_GUIDES = {
             "Copying text beyond a structure buffer, assuming structure padding is identical everywhere, reading an inactive union member, or exposing raw structure bytes as a portable file format.",
             "Explain the storage difference between a structure and a union and when a tagged union is appropriate.",
         ),
-        "File Input and Output": (
+        "File I/O Operations": (
             "C file I/O uses a FILE stream opened in a defined mode. Programs should validate the open result, handle read/write failures and close every successfully opened stream.",
             "Text functions such as fgets and fprintf work with formatted text; fread and fwrite work with bytes. Paths and data are untrusted input, so limit where files may be opened and avoid silently overwriting important data.",
             "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"notes.txt\", \"a\");\n    if (file == NULL) { perror(\"notes.txt\"); return 1; }\n    if (fprintf(file, \"Completed C file lesson\\n\") < 0) {\n        fclose(file); return 1;\n    }\n    return fclose(file) == 0 ? 0 : 1;\n}",
@@ -438,7 +438,7 @@ DETAILED_LESSON_GUIDES = {
             "Not checking fopen, using feof as the read condition, trusting a user-supplied path, mixing text and binary assumptions, or losing data by choosing the wrong open mode.",
             "Compare r, w and a modes and list every error check used by the example.",
         ),
-        "Coding Standards and Style": (
+        "Coding Standards": (
             "A coding standard makes programs easier to review, test and maintain. Consistent naming, indentation, function size, header organisation and error handling matter more than a personal formatting preference.",
             "Use compiler warnings, an automatic formatter and focused review rules. Names should describe intent, comments should explain decisions, and public function declarations should document parameters, ownership and return values.",
             "/* Returns 1 only when score is inside the accepted range. */\nint score_is_valid(int score) {\n    return score >= 0 && score <= 100;\n}",
@@ -454,7 +454,7 @@ DETAILED_LESSON_GUIDES = {
             "Changing many lines before retesting, debugging an outdated executable, ignoring the first diagnostic, relying only on print statements, or removing a failing check instead of fixing the cause.",
             "Describe a repeatable six-step debugging workflow from reproduction through regression test.",
         ),
-        "Memory Management Best Practices": (
+        "Memory Management": (
             "Dynamic memory lets a program request storage at runtime with malloc or calloc and return it with free. Correct code checks allocation, calculates sizes safely and defines exactly who owns each allocation.",
             "Allocate only what is needed, initialise data before use, free it once on every path and set an obsolete owner pointer to NULL when that reduces accidental reuse. Tools such as AddressSanitizer and Valgrind help detect leaks and invalid access.",
             "#include <stdlib.h>\n\nint *scores_create(size_t count) {\n    if (count == 0 || count > SIZE_MAX / sizeof(int)) return NULL;\n    return calloc(count, sizeof(int));\n}\n\n/* caller later uses free(scores); */",
@@ -462,7 +462,7 @@ DETAILED_LESSON_GUIDES = {
             "Integer overflow in allocation size, leaking on an early return, double free, use-after-free, freeing memory not obtained dynamically, or losing the only pointer after realloc fails.",
             "State the ownership rule for scores_create and explain how the size check prevents an unsafe allocation.",
         ),
-        "Build a Simple Calculator": (
+        "Simple Calculator": (
             "This project combines validated input, operators, branching and functions. The goal is not only to produce answers but to handle unsupported operations and invalid values predictably.",
             "Separate input, calculation and display. Represent the selected operation clearly, reject division by zero, check input conversion and keep each arithmetic operation testable on its own.",
             "double calculate(double a, char op, double b, int *ok) {\n    *ok = 1;\n    if (op == '+') return a + b;\n    if (op == '-') return a - b;\n    if (op == '*') return a * b;\n    if (op == '/' && b != 0.0) return a / b;\n    *ok = 0; return 0.0;\n}",
@@ -470,7 +470,7 @@ DETAILED_LESSON_GUIDES = {
             "Assuming scanf always succeeds, performing division before checking zero, mixing parsing with arithmetic, or returning a plausible result after invalid input.",
             "Demonstrate five test cases and explain how the program reports an invalid operation.",
         ),
-        "Develop a To-Do List": (
+        "To-Do List App": (
             "A to-do list project models records, arrays, state changes and file persistence. Each task needs a stable identifier, bounded title and completion state.",
             "Design operations to add, list, complete and remove tasks. Validate capacity and identifiers, save only known fields in a documented format and write changes through a temporary file when protecting existing data matters.",
             "typedef struct {\n    unsigned id;\n    char title[80];\n    int complete;\n} Task;\n\nint task_complete(Task *task) {\n    if (task == NULL) return 0;\n    task->complete = 1;\n    return 1;\n}",
@@ -478,13 +478,13 @@ DETAILED_LESSON_GUIDES = {
             "Using the array index as a permanent identifier, overflowing title storage, rewriting a file before validation succeeds, or deleting items while iterating incorrectly.",
             "Draw the data model and describe how add, complete, save and load preserve consistent task state.",
         ),
-        "Create a Text File Analyzer": (
-            "A text analyzer reads a stream and produces counts such as lines, words and characters. It practises file handling, state machines, character classification and testing against edge cases.",
-            "Read one character at a time or process bounded lines. Track whether the previous character was inside a word, cast safely when using ctype functions and distinguish an empty file from an I/O error.",
-            "#include <ctype.h>\n\nsize_t count_words(FILE *file) {\n    size_t words = 0; int ch, in_word = 0;\n    while ((ch = fgetc(file)) != EOF) {\n        int space = isspace((unsigned char)ch);\n        if (!space && !in_word) ++words;\n        in_word = !space;\n    }\n    return words;\n}",
-            "Report lines, words and characters for an empty file, one line, multiple spaces and a file without a final newline. Compare results with a trusted editor.",
-            "Storing fgetc in char instead of int, calling ctype with a negative signed char, counting repeated spaces as words, or failing to distinguish EOF from a read error.",
-            "Explain the in_word state and predict the count for a line containing leading and repeated spaces.",
+        "File Compression Tool": (
+            "A small compression project combines files, buffers, loops and careful bounds handling. Run-length encoding is a learning algorithm that replaces repeated bytes with a count and value; it is easy to inspect, although it is not a replacement for production compression formats.",
+            "Read bounded chunks or validated input, count only consecutive equal bytes and write an unambiguous encoded representation. Keep the original file untouched, reject oversized counts and verify decompression before reporting success.",
+            "#include <stddef.h>\n\nsize_t rle_encode(const unsigned char *input, size_t length,\n                  unsigned char *output, size_t capacity) {\n    size_t read = 0, written = 0;\n    while (read < length) {\n        unsigned char value = input[read];\n        unsigned char count = 1;\n        while (read + count < length &&\n               input[read + count] == value && count < 255) {\n            ++count;\n        }\n        if (written + 2 > capacity) return 0;\n        output[written++] = count;\n        output[written++] = value;\n        read += count;\n    }\n    return written;\n}",
+            "Encode a small byte array, write a matching decoder and verify that decoding produces the exact original bytes. Test empty input, no repetition, long repetition and an output buffer that is too small.",
+            "Assuming compressed output is always smaller, writing beyond output capacity, using a count that can overflow, replacing the source before verification, or designing an encoded format that cannot represent every input.",
+            "Explain how each count/value pair is produced and prove the decoder restores the original test data byte for byte.",
         ),
     },
     "Python Programming Path": {
@@ -635,6 +635,115 @@ DETAILED_LESSON_GUIDES = {
 }
 
 
+CUSTOM_LESSON_BLOCKS = {
+    ("C Programming for Beginners", "Getting Started with C"): (
+        {
+            "title": "What is C programming?",
+            "paragraphs": (
+                "C is a general-purpose compiled language created at Bell Labs in the early 1970s. It became a foundation for operating systems, compilers, embedded software and many later programming languages because it combines portability with direct control over memory and system resources.",
+                "A C program is translated into machine instructions before it runs. That compilation step makes C suitable for software where predictable performance and a small runtime footprint matter.",
+            ),
+        },
+        {
+            "title": "Why learn C as a beginner?",
+            "paragraphs": (
+                "C makes programming fundamentals visible. Variables have explicit types, functions have clear interfaces and arrays and pointers reveal how data is represented in memory. Learning these ideas makes it easier to understand C++, Java, Python extensions, operating systems and network software.",
+                "The goal is not to memorise syntax. It is to develop a disciplined workflow: write a small change, compile with warnings, run a controlled test, inspect the result and correct the cause of any error.",
+            ),
+        },
+        {
+            "title": "Prepare your development environment",
+            "paragraphs": ("Use a maintained C compiler and a normal user account. Confirm the toolchain first, then create a separate folder so every exercise and executable stays inside the course workspace.",),
+            "code": "gcc --version\nmkdir c-learning\ncd c-learning",
+            "language": "shell",
+            "points": ("Windows learners may use GCC through MSYS2/MinGW or a supported IDE.", "Linux learners can use GCC or Clang from the distribution package manager.", "Always compile practice code with warnings enabled."),
+        },
+        {
+            "title": "Write your first C program",
+            "paragraphs": ("Create a file named hello.c. The program below includes the standard input/output declarations, starts execution in main, writes one line and returns a successful status.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, AlphaX!\\n\");\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Understand every line",
+            "paragraphs": ("Read the program from the outside in: the header supplies a function declaration, main defines the entry point, printf performs output and the return value reports completion to the operating system.",),
+            "points": ("#include <stdio.h> makes the printf declaration available.", "int main(void) defines a main function that accepts no arguments and returns an integer status.", "printf writes formatted text; \\n adds a line break.", "return 0 reports successful completion."),
+        },
+        {
+            "title": "Compile and run the program",
+            "paragraphs": ("Compilation checks syntax and types, translates the source and links the required library code. Run the executable only after the compiler finishes successfully.",),
+            "code": "gcc -std=c17 -Wall -Wextra -Wpedantic hello.c -o hello\n./hello",
+            "language": "shell",
+            "points": ("hello.c is the source file.", "-o hello selects the executable name.", "-Wall -Wextra -Wpedantic enable useful diagnostics.", "Expected output: Hello, AlphaX!"),
+        },
+        {
+            "title": "The C compilation process",
+            "paragraphs": ("A build normally passes through preprocessing, compilation, assembly and linking. The preprocessor expands directives; the compiler validates and translates C; the assembler creates object code; and the linker resolves library and project references into the final executable.",),
+            "points": ("Source: human-readable .c file.", "Object code: translated instructions not yet combined into a complete program.", "Executable: linked program that the operating system can launch.", "Diagnostic: a warning or error that points to a possible defect."),
+        },
+        {
+            "title": "Basic structure of a C program",
+            "paragraphs": ("Most beginner programs contain preprocessor directives, function declarations or definitions, statements inside main and an exit status. Larger projects move reusable declarations into header files and implementations into separate source files.",),
+            "code": "#include <stdio.h>       /* library declaration */\n\nint main(void) {         /* program entry point */\n    /* statements belong inside this block */\n    return 0;            /* successful exit status */\n}",
+            "language": "c",
+        },
+        {
+            "title": "Print more than one line",
+            "paragraphs": ("Each printf call can write text and formatted values. Escape sequences begin with a backslash; \\n creates a newline and \\t inserts a horizontal tab.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Welcome to C programming!\\n\");\n    printf(\"Course:\\tAlphaX Foundations\\n\");\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Add useful comments",
+            "paragraphs": ("Comments are ignored by the compiler and should explain purpose, constraints or decisions that are not already obvious from the code. Use // for a line comment and /* ... */ for a block comment.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    // Keep the first example deliberately small.\n    printf(\"Welcome to C!\\n\");\n\n    /* Return success so scripts and the operating\n       system know the program completed normally. */\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Store values with variables",
+            "paragraphs": ("A variable has a name, a type and a value. The type controls storage and valid operations. Initialise a variable when it is declared so the program never reads an indeterminate value.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    int completed_lessons = 1;\n    double progress = 5.9;\n    char grade = 'A';\n\n    printf(\"Lessons: %d\\n\", completed_lessons);\n    printf(\"Progress: %.1f%%\\n\", progress);\n    printf(\"Grade: %c\\n\", grade);\n    return 0;\n}",
+            "language": "c",
+            "points": ("%d formats an int.", "%.1f formats a floating-point value with one decimal place.", "%c formats a single character.", "The value type must match the format specifier."),
+        },
+        {
+            "title": "Read safe user input",
+            "paragraphs": ("Input must be bounded and validated. The field width in %29s prevents scanf from writing more characters than the 30-byte array can hold, leaving room for the terminating null character.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    char name[30];\n\n    printf(\"Enter your name: \" );\n    if (scanf(\"%29s\", name) != 1) {\n        fprintf(stderr, \"Input was not valid.\\n\");\n        return 1;\n    }\n\n    printf(\"Hello, %s!\\n\", name);\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Common compiler errors",
+            "paragraphs": ("Compiler messages usually include a filename, line number and description. Start with the first reported error because later messages may be consequences of the same missing token or declaration.",),
+            "points": ("Expected ';': check the end of the previous statement.", "Undeclared identifier: declare the variable and check spelling and scope.", "Implicit declaration: include the correct header and use the right function name.", "Format warning: make the printf or scanf specifier match the argument type.", "Recompile after saving the edited source file."),
+        },
+        {
+            "title": "Hands-on exercise: add two numbers",
+            "paragraphs": ("Create calculator.c, read two integers, add them and display the result. The input checks prevent the program from continuing with uninitialised values.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    int first, second;\n\n    printf(\"Enter two integers: \" );\n    if (scanf(\"%d %d\", &first, &second) != 2) {\n        fprintf(stderr, \"Please enter two valid integers.\\n\");\n        return 1;\n    }\n\n    printf(\"Sum: %d\\n\", first + second);\n    return 0;\n}",
+            "language": "c",
+            "points": ("Compile: gcc -std=c17 -Wall -Wextra calculator.c -o calculator", "Run: ./calculator", "Test valid values, negative values and invalid text.", "Write down expected and observed output for every test."),
+        },
+        {
+            "title": "Your repeatable C workflow",
+            "paragraphs": ("Use the same short loop for every chapter. Small, verified changes are easier to understand and debug than a large program written in one attempt.",),
+            "points": ("Create or open one .c source file.", "Make one focused change.", "Save the file and compile with warnings.", "Fix the first diagnostic and rebuild.", "Run with a known test input.", "Compare expected and observed output.", "Record the result, then continue."),
+        },
+        {
+            "title": "Need help?",
+            "paragraphs": ("When a program fails, do not change random lines. Reduce the problem to the smallest reproducible example and use the compiler or debugger to inspect evidence.",),
+            "points": ("Confirm the correct file was saved and compiled.", "Read the first compiler message completely.", "Check semicolons, braces, quotes and spelling.", "Add -g and use a debugger when the program compiles but behaves incorrectly.", "Ask for help with the exact command, message and minimal code—not a screenshot alone."),
+        },
+        {
+            "title": "Quick command reference",
+            "paragraphs": ("These commands cover the basic edit, build and run cycle used in the first module.",),
+            "code": "# Check the compiler\ngcc --version\n\n# Build with useful warnings\ngcc -std=c17 -Wall -Wextra -Wpedantic filename.c -o filename\n\n# Run the executable\n./filename\n\n# Inspect the source\ncat filename.c",
+            "language": "shell",
+        },
+    ),
+}
+
+
 COURSE_LESSON_CONTEXT = {
     "JavaScript Web Development": (
         "JavaScript runs in browsers and server runtimes, using an event-driven execution model to create interactive applications.",
@@ -735,29 +844,34 @@ def _lesson_curriculum_lines(course_title, lesson_title):
         language = "c"
     elif course_title == "Python Programming Path":
         language = "python" if not example.startswith(("python ", "project/")) else "text"
-    return (
+    lines = [
         f"### {lesson_title} || 12 min",
         overview,
         "- Define the topic using accurate vocabulary",
         "- Follow the worked example and explain each important decision",
         "- Complete the safe practice and verify the expected result",
-        "#### How it works",
-        explanation,
-        "#### Worked example",
-        f"~~~ {language}",
-        example,
-        "~~~",
-        "#### Guided practice",
-        practice,
-        "#### Common mistakes",
-        mistakes,
-        "#### Quick reference",
-        f"- Topic: {lesson_title}",
+    ]
+    custom_blocks = CUSTOM_LESSON_BLOCKS.get((course_title, lesson_title))
+    if custom_blocks:
+        for block in custom_blocks:
+            lines.append(f"#### {block['title']}")
+            lines.extend(block.get("paragraphs", ()))
+            if block.get("code"):
+                lines.extend((f"~~~ {block.get('language', 'text')}", block["code"], "~~~"))
+            lines.extend(f"- {point}" for point in block.get("points", ()))
+        lines.extend(("#### Checkpoint", checkpoint))
+        return tuple(lines)
+    lines.extend((
+        "#### How it works", explanation,
+        "#### Worked example", f"~~~ {language}", example, "~~~",
+        "#### Guided practice", practice,
+        "#### Common mistakes", mistakes,
+        "#### Quick reference", f"- Topic: {lesson_title}",
         "- Process: understand, prepare, apply, verify, document",
         "- Safety: use only your own or explicitly authorised environment",
-        "#### Checkpoint",
-        checkpoint,
-    )
+        "#### Checkpoint", checkpoint,
+    ))
+    return tuple(lines)
 
 
 def _learning_path_curriculum(title):

@@ -1,33 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}{{ lesson.title }} | {{ item.title }}{% endblock %}
 {% block page_name %}training{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=20261108-1">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=20261108-2">{% endblock %}
 {% block content %}
-<main class="lesson-page" data-course="{{ item.slug }}" data-current-lesson="{{ section.slug }}/{{ lesson.slug }}" style="--course-accent:{{ item.metadata.get('accent_color','#198f37') }}">
+<main class="lesson-page lesson-reader-page" data-course="{{ item.slug }}" data-current-lesson="{{ section.slug }}/{{ lesson.slug }}" style="--course-accent:{{ item.metadata.get('accent_color','#198f37') }}">
   <header class="lesson-breadcrumb-bar"><div class="container"><a href="{{ url_for('content_hub.training') }}">Learning paths</a><span>/</span><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">{{ item.title }}</a><span>/</span><b>{{ lesson.title }}</b></div></header>
   <div class="container lesson-workspace">
     <aside class="lesson-course-panel">
-      <div class="lesson-course-head"><div><span>{{ item.metadata.get('course_icon','AX') }}</span><div><h2>{{ item.title }}</h2><small>{{ item.difficulty|title }}</small></div></div><div class="lesson-progress-line"><span><i></i></span><b class="lesson-progress-percent">0%</b></div><div class="lesson-switches"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#outline">☷ Outline</a><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#map">⌘ Map</a></div></div>
+      <div class="lesson-course-head"><div class="lesson-panel-title"><div><h2>{{ item.title }}</h2><small>{{ item.difficulty|title }}</small></div><span aria-hidden="true">♡</span></div><div class="lesson-panel-controls"><div class="lesson-mini-progress"><b class="lesson-progress-percent">0%</b><small>Completed</small></div><div class="lesson-switches"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#outline">☷ Outline</a><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#map">⌘ Map</a></div></div><div class="lesson-progress-line"><span><i></i></span></div></div>
       <nav class="lesson-module-list">{% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span>{{ loop.index }}</span><b>{{ group.title }}</b><i>⌄</i></summary><div>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}" data-outline-lesson="{{ group.slug }}/{{ entry.slug }}"><span>✓</span><b>{{ loop.index }}. {{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</div></details>{% endfor %}</nav>
       <div class="lesson-required-lab"><b>Required Lab</b><p>Use an isolated or authorised learning environment.</p></div>
     </aside>
-    <article class="lesson-content-card">
-      <div class="lesson-number">Lesson {{ position }} of {{ lesson_total }}</div><h1>{{ lesson.title }}</h1><p class="lesson-time">{{ lesson.duration or 'Self-paced' }} · Guided lesson · Checkpoint</p>
-      <section class="lesson-copy"><h2>Lesson overview</h2>{% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
-      {% if lesson.points %}<section class="lesson-objectives"><h2>Learning objectives</h2><ul>{% for point in lesson.points %}<li><span>✓</span>{{ point }}</li>{% endfor %}</ul></section>{% endif %}
+    <article class="lesson-content-card lesson-document">
+      <header class="lesson-document-header"><div><span>{{ item.title }}</span><small>{{ item.difficulty|title }} · Lesson {{ position }} of {{ lesson_total }}</small></div><button class="mark-lesson-complete lesson-header-complete" type="button" aria-label="Mark lesson complete">○</button></header>
+      <h1>{{ lesson.title }}</h1>
+      <section class="lesson-copy">{% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
       {% for block in lesson.blocks %}
       <section class="lesson-rich-block lesson-block-{{ block.slug }}">
-        <div class="lesson-block-heading"><span>{{ '%02d'|format(loop.index) }}</span><h2>{{ block.title }}</h2></div>
+        <div class="lesson-block-heading"><h2>{{ block.title }}</h2></div>
         {% for paragraph in block.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
         {% if block.code %}<div class="lesson-code"><div><b>{{ block.language|upper if block.language else 'EXAMPLE' }}</b><button type="button" class="copy-lesson-code">Copy</button></div><pre><code>{{ block.code }}</code></pre></div>{% endif %}
         {% if block.points %}<ul>{% for point in block.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
       </section>
       {% endfor %}
       {% if not lesson.blocks %}<section class="lesson-practice"><div><span>LAB</span><div><h2>Guided practice</h2><p>Apply this topic in your own safe learning environment. Record the steps you followed, the result you observed and one improvement you would make.</p></div></div><ol><li>Review the concept and identify the expected outcome.</li><li>Complete a small example without using production systems or third-party assets.</li><li>Write a short note explaining what worked and what you verified.</li></ol></section>{% endif %}
-      <section class="lesson-checkpoint"><div><span>CHECKPOINT</span><h2>Lesson complete?</h2><p>Finish the guided practice and checkpoint above, then save your progress for this learning path.</p></div><button class="mark-lesson-complete" type="button">Mark lesson complete ✓</button></section>
+      <section class="lesson-checkpoint"><div><span>CHECKPOINT</span><h2>Lesson complete?</h2><p>Finish the practical steps and checkpoint, then save your progress.</p></div><button class="mark-lesson-complete" type="button">Mark lesson complete ✓</button></section>
       <nav class="lesson-navigation">{% if previous_lesson %}<a href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=previous_lesson[0].slug,lesson_slug=previous_lesson[1].slug) }}"><small>Previous lesson</small><b>← {{ previous_lesson[1].title }}</b></a>{% else %}<span></span>{% endif %}{% if next_lesson %}<a class="next" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=next_lesson[0].slug,lesson_slug=next_lesson[1].slug) }}"><small>Next lesson</small><b>{{ next_lesson[1].title }} →</b></a>{% endif %}</nav>
     </article>
   </div>
 </main>
-<script src="{{ url_for('static',filename='js/course_learning.js') }}?v=20261108-1" defer></script>
+<script src="{{ url_for('static',filename='js/course_learning.js') }}?v=20261108-2" defer></script>
 {% endblock %}

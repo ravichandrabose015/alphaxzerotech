@@ -151,11 +151,12 @@ def test_c_and_python_lessons_contain_full_learning_content():
         "/training/c-programming-for-beginners/lesson/"
         "introduction-to-c-programming/getting-started-with-c"
     ).get_data(as_text=True)
-    assert "How it works" in c_page
-    assert "Worked example" in c_page
+    assert "What is C programming?" in c_page
+    assert "Write your first C program" in c_page
     assert "Hello, AlphaX!" in c_page
-    assert "Common mistakes" in c_page
-    assert "Quick reference" in c_page
+    assert "Compile and run the program" in c_page
+    assert "Your repeatable C workflow" in c_page
+    assert "Quick command reference" in c_page
     assert "Checkpoint" in c_page
 
     python_page = client.get(
@@ -165,3 +166,15 @@ def test_c_and_python_lessons_contain_full_learning_content():
     assert "names bound to objects" in python_page
     assert "device_count = 24" in python_page
     assert "Guided practice" in python_page
+
+
+def test_course_map_uses_the_compact_tree_layout():
+    application = create_app({"TESTING": True})
+    page = application.test_client().get(
+        "/training/c-programming-for-beginners#map"
+    ).get_data(as_text=True)
+
+    assert "course-roadmap-tree" in page
+    assert "roadmap-tree-center" in page
+    assert "Introduction to C Programming" in page
+    assert "Getting Started with C" in page

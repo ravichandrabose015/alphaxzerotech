@@ -46,19 +46,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const next = chapterNodes.find((node) => !completed.has(node.dataset.lessonKey));
     next?.closest("a")?.click();
   });
-  const completeButton = document.querySelector(".mark-lesson-complete");
-  if (completeButton && lessonPage) {
+  const completeButtons = [...document.querySelectorAll(".mark-lesson-complete")];
+  if (completeButtons.length && lessonPage) {
     const current = lessonPage.dataset.currentLesson;
     const refreshButton = () => {
       const done = completed.has(current);
-      completeButton.classList.toggle("complete", done);
-      completeButton.textContent = done ? "Lesson completed ✓" : "Mark lesson complete ✓";
+      completeButtons.forEach((button) => {
+        button.classList.toggle("complete", done);
+        button.textContent = button.classList.contains("lesson-header-complete")
+          ? (done ? "✓" : "○")
+          : (done ? "Lesson completed ✓" : "Mark lesson complete ✓");
+      });
     };
-    completeButton.addEventListener("click", () => {
-      if (completed.has(current)) completed.delete(current); else completed.add(current);
-      localStorage.setItem(storageKey, JSON.stringify([...completed]));
-      refreshButton();
-      updateProgress();
+    completeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (completed.has(current)) completed.delete(current); else completed.add(current);
+        localStorage.setItem(storageKey, JSON.stringify([...completed]));
+        refreshButton();
+        updateProgress();
+      });
     });
     refreshButton();
   }
