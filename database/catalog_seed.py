@@ -292,6 +292,9 @@ LEARNING_PATHS = {
             ("Collections", "Lists and Tuples", "Dictionaries and Sets", "Comprehensions and Data Transformation"),
             ("Reliable Python", "Modules and Packages", "Files and Exceptions", "Object-Oriented Programming"),
             ("Automation and APIs", "JSON and HTTP APIs", "Automation with Standard Libraries", "Logging, Testing and Secure Secrets"),
+            ("Advanced Python", "Iterators and Generators", "Decorators and Context Managers", "Type Hints and Dataclasses"),
+            ("Data and Concurrency", "SQL and SQLite", "CSV JSON and Data Validation", "Async IO and Concurrency"),
+            ("Web Data and AI Foundations", "Build Web APIs", "NumPy and Pandas Foundations", "Machine Learning and Responsible AI"),
             ("Portfolio Projects", "Build a Command-Line Utility", "Create an API Data Dashboard", "Package and Document the Project"),
         ),
     },
@@ -742,6 +745,183 @@ CUSTOM_LESSON_BLOCKS = {
         },
     ),
 }
+
+# The topics below are intentionally full lesson documents rather than short
+# glossary cards.  Each one teaches the concept, shows safe code, explains the
+# common failure modes and ends with a practical task that can be verified.
+CUSTOM_LESSON_BLOCKS.update({
+    ("C Programming for Beginners", "Data Types"): (
+        {
+            "title": "Why C needs data types",
+            "paragraphs": (
+                "A data type tells the compiler how a value is represented, how much storage it needs and which operations are meaningful. Choosing a type is therefore a design decision: it affects range, precision, portability and the diagnostics the compiler can provide.",
+                "C has character, signed and unsigned integer, floating-point, Boolean, enumeration, pointer, array, structure and union types. Begin with the type that models the value, then check its platform limits instead of guessing its size.",
+            ),
+        },
+        {
+            "title": "Integer, character and Boolean values",
+            "paragraphs": ("char stores one character-sized integer unit; short, int, long and long long provide integer ranges; signed and unsigned change how the bit pattern is interpreted. Include stdbool.h when true and false make an intent clearer.",),
+            "code": "#include <stdbool.h>\n#include <stdio.h>\n\nint main(void) {\n    unsigned int device_count = 42U;\n    char severity = 'H';\n    bool encrypted = true;\n    printf(\"devices=%u severity=%c encrypted=%s\\n\",\n           device_count, severity, encrypted ? \"yes\" : \"no\");\n    return 0;\n}",
+            "language": "c",
+            "points": ("Use %u for unsigned int and %c for char.", "Do not use a plain char buffer as if it were automatically a complete string.", "Check limits.h when a numeric boundary matters."),
+        },
+        {
+            "title": "Floating-point values and precision",
+            "paragraphs": ("float, double and long double represent approximate real numbers. They are useful for measurements and rates, but many decimal values cannot be represented exactly in binary, so equality tests need a tolerance chosen for the problem.",),
+            "code": "#include <math.h>\n#include <stdio.h>\n\nint main(void) {\n    double expected = 0.3;\n    double calculated = 0.1 + 0.2;\n    if (fabs(expected - calculated) < 1e-9)\n        puts(\"Values are close enough\");\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Constants, conversions and format safety",
+            "paragraphs": ("const prevents accidental modification through that name. Explicit casts make a deliberate conversion visible, but they do not magically make an out-of-range value safe. printf and scanf format specifiers must match the real argument types.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    const int completed = 7;\n    const int total = 9;\n    double percent = total == 0 ? 0.0 : 100.0 * completed / total;\n    printf(\"Progress: %.1f%%\\n\", percent);\n    return 0;\n}",
+            "language": "c",
+            "points": ("Initialise every variable before reading it.", "Enable conversion warnings.", "Use stdint.h types when an exact-width interface requires them.", "Use size_t for object sizes and array counts."),
+        },
+        {
+            "title": "Lab: model a security finding",
+            "paragraphs": ("Create variables for a finding identifier, severity score, confidence percentage, status letter and resolved flag. Print a labelled report, then test zero, maximum and invalid input boundaries.",),
+            "points": ("Write the expected output before running the program.", "Compile with -Wall -Wextra -Wconversion.", "Explain why each chosen type matches the represented value."),
+        },
+    ),
+    ("C Programming for Beginners", "Arrays and Strings"): (
+        {
+            "title": "Arrays and contiguous memory",
+            "paragraphs": ("An array is a fixed-size sequence of elements with one element type. Its elements occupy contiguous memory and are addressed by zero-based indices. For an array with count elements, the only valid indices are 0 through count - 1.",),
+            "code": "#include <stdio.h>\n\nint main(void) {\n    int scores[] = {72, 81, 90, 65, 88};\n    size_t count = sizeof scores / sizeof scores[0];\n    int total = 0;\n    for (size_t i = 0; i < count; ++i) total += scores[i];\n    printf(\"Average: %.1f\\n\", (double) total / count);\n    return 0;\n}",
+            "language": "c",
+            "points": ("The element-count expression works only while scores is an actual array in that scope.", "An out-of-bounds access is undefined behaviour.", "Track capacity and used length separately."),
+        },
+        {
+            "title": "Two-dimensional arrays",
+            "paragraphs": ("A two-dimensional array stores rows of fixed-length arrays. Nested loops traverse it, and a function parameter must know every dimension except the first so it can calculate an element address.",),
+            "code": "int grid[2][3] = {{1, 0, 1}, {0, 1, 0}};\nfor (size_t row = 0; row < 2; ++row) {\n    for (size_t column = 0; column < 3; ++column)\n        printf(\"%d%c\", grid[row][column], column == 2 ? '\\n' : ' ');\n}",
+            "language": "c",
+        },
+        {
+            "title": "How C strings work",
+            "paragraphs": ("A C string is a char array whose useful text ends at the first null character, written \\0. A buffer holding five visible characters therefore needs at least six bytes. String functions rely on that terminator and cannot discover a missing one safely.",),
+            "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char name[32];\n    printf(\"Name: \" );\n    if (fgets(name, sizeof name, stdin) == NULL) return 1;\n    name[strcspn(name, \"\\n\")] = '\\0';\n    printf(\"Hello, %s (%zu characters)\\n\", name, strlen(name));\n    return 0;\n}",
+            "language": "c",
+            "points": ("Prefer fgets for a bounded line of input.", "strlen counts visible characters before the terminator, not buffer capacity.", "Never copy untrusted text without checking the destination size."),
+        },
+        {
+            "title": "Compare, copy and search safely",
+            "paragraphs": ("strcmp compares string contents; == compares array-decayed addresses and is not a text comparison. Library copy and concatenation operations still require the programmer to prove that the destination has enough room.",),
+            "points": ("Use strcmp(a, b) == 0 for equal text.", "Calculate the required output length before combining strings.", "Treat user text as data when printing: printf(\"%s\", text), never printf(text)."),
+        },
+        {
+            "title": "Lab: analyse a list of names",
+            "paragraphs": ("Store up to ten bounded names, reject empty input, sort them alphabetically and report the shortest and longest name. Test maximum-length input and document how truncation is handled.",),
+        },
+    ),
+    ("C Programming for Beginners", "Pointers and Memory"): (
+        {
+            "title": "Addresses, pointers and dereferencing",
+            "paragraphs": ("A pointer is a typed value that can hold an object's address. The & operator obtains an address and * dereferences a valid pointer to access the object. A pointer's type tells the compiler how to interpret the referenced bytes and how pointer arithmetic advances.",),
+            "code": "#include <stdio.h>\n\nvoid apply_score(int *destination, int score) {\n    if (destination != NULL) *destination = score;\n}\n\nint main(void) {\n    int result = 0;\n    apply_score(&result, 88);\n    printf(\"%d\\n\", result);\n    return 0;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Pointers, arrays and function parameters",
+            "paragraphs": ("In most expressions an array name converts to a pointer to its first element, but the array and pointer remain different types of objects. A function receiving a pointer must also receive a length or another reliable boundary.",),
+            "code": "int sum(const int *values, size_t count) {\n    int total = 0;\n    for (size_t i = 0; i < count; ++i) total += values[i];\n    return total;\n}",
+            "language": "c",
+            "points": ("const communicates that the function will not modify elements.", "Pointer arithmetic is valid only within the same array object or one past its end.", "Never infer an array length from a pointer with sizeof."),
+        },
+        {
+            "title": "Lifetime and ownership",
+            "paragraphs": ("Automatic objects normally live until their block ends. Dynamically allocated objects live until free is called. A program needs an ownership rule explaining who allocates, who may borrow and who performs exactly one final release.",),
+            "points": ("Never return the address of an expired local variable.", "Set or invalidate aliases after freeing shared state.", "Check allocation-size arithmetic for overflow.", "Test failure paths as carefully as success paths."),
+        },
+        {
+            "title": "Lab: dynamic integer list",
+            "paragraphs": ("Allocate space for a requested number of integers, reject impossible sizes, fill the list, calculate summary values and release the allocation on every exit path. Run the program under a memory checker or compiler sanitizer.",),
+        },
+    ),
+    ("C Programming for Beginners", "Structures and Unions"): (
+        {
+            "title": "Why structures are needed",
+            "paragraphs": ("Separate arrays for names, scores and statuses are easy to put out of sync. A structure keeps the fields for one real-world record together, gives the model a meaningful type and allows functions to accept or return the whole record deliberately.",),
+        },
+        {
+            "title": "Define, initialise and access a structure",
+            "code": "#include <stdio.h>\n\ntypedef struct {\n    unsigned int id;\n    char title[40];\n    double score;\n    int resolved;\n} Finding;\n\nint main(void) {\n    Finding item = {.id = 101U, .title = \"Missing MFA\",\n                    .score = 8.2, .resolved = 0};\n    printf(\"#%u %s %.1f\\n\", item.id, item.title, item.score);\n    return 0;\n}",
+            "language": "c",
+            "points": ("Designated initialisers show which value belongs to each field.", "Use object.member for an object and pointer->member through a valid pointer.", "Structure assignment copies every member, including fixed arrays."),
+        },
+        {
+            "title": "Arrays, nested structures and functions",
+            "paragraphs": ("Structures can contain arrays and other structures, and arrays can contain structures. Pass a pointer when a function should update the original record; pass a const pointer when it only reads the record.",),
+            "code": "void close_finding(Finding *item) {\n    if (item != NULL) item->resolved = 1;\n}\n\nvoid print_finding(const Finding *item) {\n    if (item != NULL)\n        printf(\"%u: %s\\n\", item->id, item->title);\n}",
+            "language": "c",
+        },
+        {
+            "title": "Padding and portable storage",
+            "paragraphs": ("A compiler may insert padding between members to satisfy alignment requirements. Member order can therefore affect sizeof, and raw structure bytes are not a portable file or network format. Serialise fields explicitly with defined sizes and byte order.",),
+        },
+        {
+            "title": "How unions differ from structures",
+            "paragraphs": ("A structure reserves storage for all of its members. A union overlays all members on the same storage, so its size is sufficient for its largest member but only the currently selected interpretation is meaningful.",),
+            "code": "typedef enum { VALUE_COUNT, VALUE_SCORE } ValueKind;\n\ntypedef struct {\n    ValueKind kind;\n    union {\n        int count;\n        double score;\n    } value;\n} Metric;",
+            "language": "c",
+        },
+        {
+            "title": "Tagged unions prevent ambiguity",
+            "paragraphs": ("Store an enum tag beside a union and check the tag before reading a member. This pattern models one-of-several alternatives without guessing which bytes are active.",),
+            "code": "void print_metric(const Metric *metric) {\n    if (metric == NULL) return;\n    if (metric->kind == VALUE_COUNT)\n        printf(\"count=%d\\n\", metric->value.count);\n    else if (metric->kind == VALUE_SCORE)\n        printf(\"score=%.2f\\n\", metric->value.score);\n}",
+            "language": "c",
+            "points": ("Never read an inactive union member.", "Validate an external tag before selecting a union member.", "Do not use raw union bytes as a portable interchange format."),
+        },
+        {
+            "title": "Lab: security findings register",
+            "paragraphs": ("Create an array of Finding records, add validated records, list open critical findings and close one by id. Add a tagged Metric to represent either a finding count or an average score, then test both alternatives.",),
+        },
+    ),
+    ("C Programming for Beginners", "File I/O Operations"): (
+        {
+            "title": "Streams and open modes",
+            "paragraphs": ("The C library represents an open stream with FILE. fopen returns NULL on failure. Mode r reads an existing file, w creates or truncates, a appends, and a plus sign allows both reading and writing; binary data adds b where the platform distinguishes it.",),
+            "points": ("Choose a mode that cannot destroy data unnecessarily.", "Treat paths as untrusted input.", "Close every successfully opened stream."),
+        },
+        {
+            "title": "Write and read text safely",
+            "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *out = fopen(\"findings.txt\", \"a\");\n    if (out == NULL) { perror(\"findings.txt\"); return 1; }\n    if (fprintf(out, \"%d,%s\\n\", 101, \"Missing MFA\") < 0) {\n        fclose(out); return 1;\n    }\n    if (fclose(out) != 0) return 1;\n\n    FILE *in = fopen(\"findings.txt\", \"r\");\n    if (in == NULL) { perror(\"findings.txt\"); return 1; }\n    char line[128];\n    while (fgets(line, sizeof line, in) != NULL) fputs(line, stdout);\n    if (ferror(in)) { fclose(in); return 1; }\n    return fclose(in) == 0 ? 0 : 1;\n}",
+            "language": "c",
+        },
+        {
+            "title": "Text parsing, binary files and portability",
+            "paragraphs": ("Text is easier to inspect but still needs strict parsing and length limits. fread and fwrite transfer bytes; they do not create a portable format automatically because integer sizes, byte order and structure padding can differ. Define a format and encode fields explicitly.",),
+            "points": ("Do not use while (!feof(file)) as a read loop.", "Check the return value of every read and write.", "Write to a temporary file and rename after success when replacing important data.", "Never deserialize pointers or trust record lengths without validation."),
+        },
+        {
+            "title": "Lab: persistent findings register",
+            "paragraphs": ("Extend the structures lab so records are saved in a documented text format and loaded at startup. Reject malformed lines, preserve the previous file if saving fails and test missing, empty, truncated and oversized files.",),
+        },
+    ),
+    ("C Programming for Beginners", "Memory Management"): (
+        {
+            "title": "Stack, static storage and dynamic storage",
+            "paragraphs": ("C objects have storage duration. Automatic local objects usually live for a block, static objects live for the program and allocated objects live from a successful allocation until free. Bugs appear when code accesses an object outside that lifetime.",),
+        },
+        {
+            "title": "Allocate, resize and release",
+            "code": "#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 20;\n    if (count > SIZE_MAX / sizeof(int)) return 1;\n    int *values = calloc(count, sizeof *values);\n    if (values == NULL) return 1;\n    values[0] = 42;\n    printf(\"%d\\n\", values[0]);\n    free(values);\n    values = NULL;\n    return 0;\n}",
+            "language": "c",
+            "points": ("malloc leaves bytes uninitialised; calloc zero-initialises allocated bytes.", "Keep the original pointer until realloc succeeds.", "free exactly once for each successful owned allocation.", "A NULL check does not repair a dangling non-NULL pointer."),
+        },
+        {
+            "title": "Leaks, use-after-free and ownership",
+            "paragraphs": ("A leak loses the final pointer to a live allocation. A use-after-free accesses storage after its lifetime. A double free releases the same allocation twice. Clear ownership and one cleanup path make all three defects easier to prevent.",),
+        },
+        {
+            "title": "Verification with tools",
+            "paragraphs": ("Compile a debug build with sanitizers where supported, exercise success and failure paths and use a memory checker to confirm that every allocation is released and no invalid access occurs.",),
+            "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -g \\\n    -fsanitize=address,undefined program.c -o program\n./program",
+            "language": "shell",
+        },
+    ),
+})
 
 
 COURSE_LESSON_CONTEXT = {

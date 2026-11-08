@@ -167,6 +167,35 @@ def test_c_and_python_lessons_contain_full_learning_content():
     assert "device_count = 24" in python_page
     assert "Guided practice" in python_page
 
+    structures_page = client.get(
+        "/training/c-programming-for-beginners/lesson/"
+        "advanced-topics-in-c/structures-and-unions"
+    ).get_data(as_text=True)
+    assert "Why structures are needed" in structures_page
+    assert "How unions differ from structures" in structures_page
+    assert "Tagged unions prevent ambiguity" in structures_page
+    assert "Lab: security findings register" in structures_page
+
+
+def test_python_path_extends_from_fundamentals_to_ai_foundations():
+    application = create_app({"TESTING": True})
+    page = application.test_client().get(
+        "/training/python-programming-path"
+    ).get_data(as_text=True)
+
+    assert "Advanced Python" in page
+    assert "Iterators and Generators" in page
+    assert "SQL and SQLite" in page
+    assert "Machine Learning and Responsible AI" in page
+
+
+def test_content_library_uses_the_compact_search_control():
+    application = create_app({"TESTING": True})
+    page = application.test_client().get("/research").get_data(as_text=True)
+
+    assert "hub-filters hub-search-only" in page
+    assert "content_hub.css?v=20261108-2" in page
+
 
 def test_course_map_uses_the_compact_tree_layout():
     application = create_app({"TESTING": True})
