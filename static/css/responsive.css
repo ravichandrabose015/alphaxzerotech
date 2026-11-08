@@ -121,3 +121,21 @@ body :is(.market-orbit,.hub-shield) > .ax-dimensional-art { position:relative; z
 @media(prefers-reduced-motion:reduce) { body :is(.market-orbit,.hub-shield) > .ax-dimensional-art { animation:none; transform:none; } }
 
 body .market-hero p { color:#c5d3cb; }
+
+/* Final density pass: remove stretched cards and excessive inter-section gaps. */
+body :is(.section,.hub-library,.search-page){padding-block:52px}
+body.ax-home .about-grid{align-items:start}
+body.ax-home .about-card{align-self:start}
+body.ax-home :is(.section-heading,.split-heading){margin-bottom:24px}
+body.ax-home .marketplace-home{padding-block:48px}
+body .hub-hero{min-height:0;padding-block:50px}
+body .hub-library{padding-block:46px 58px}
+body .market-content{padding-block:40px 58px}
+body .market-hero{min-height:330px;padding-block:48px}
+body .product-layout{padding-block:44px}
+body .product-section{margin-top:28px;padding-top:24px}
+body .detail-layout{padding-block:40px 54px}
+body .detail-main section{margin-bottom:18px;padding-bottom:18px}
+.ax-site-header .ax-dropdown-menu a{padding:8px 10px!important;font-size:12.5px!important}
+.ax-site-header .ax-dropdown-menu a span{width:25px;height:25px}
+@media(max-width:760px){body :is(.section,.hub-library,.search-page){padding-block:38px}body .hub-hero{padding-block:40px}body .market-content{padding-block:34px 44px}}

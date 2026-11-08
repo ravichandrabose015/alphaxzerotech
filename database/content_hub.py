@@ -32,6 +32,58 @@ def slugify(value: str) -> str:
     return slug[:220] or "content"
 
 
+def parse_course_curriculum(value):
+    """Parse the simple, administrator-editable course curriculum format.
+
+    Sections start with ``##`` and lessons start with ``###``. A duration can
+    follow either title after ``||``. The remaining lines become lesson copy;
+    lines beginning with ``-`` are rendered as learning points.
+    """
+    if not isinstance(value, str) or not value.strip():
+        return []
+    sections, current_section, current_lesson = [], None, None
+
+    def title_duration(text):
+        title, separator, duration = text.partition("||")
+        return title.strip(), duration.strip() if separator else ""
+
+    for raw_line in value.splitlines():
+        line = raw_line.strip()
+        if line.startswith("## "):
+            title, duration = title_duration(line[3:])
+            current_section = {
+                "title": title, "slug": slugify(title), "duration": duration, "lessons": [],
+            }
+            sections.append(current_section)
+            current_lesson = None
+        elif line.startswith("### "):
+            if current_section is None:
+                current_section = {"title": "Course Content", "slug": "course-content", "duration": "", "lessons": []}
+                sections.append(current_section)
+            title, duration = title_duration(line[4:])
+            current_lesson = {
+                "title": title, "slug": slugify(title), "duration": duration,
+                "paragraphs": [], "points": [],
+            }
+            current_section["lessons"].append(current_lesson)
+        elif line and current_lesson:
+            if line.startswith("- "):
+                current_lesson["points"].append(line[2:].strip())
+            else:
+                current_lesson["paragraphs"].append(line)
+    return [section for section in sections if section["lessons"]]
+
+
+def find_course_lesson(curriculum, section_slug, lesson_slug):
+    for section in curriculum:
+        if section["slug"] != section_slug:
+            continue
+        for lesson in section["lessons"]:
+            if lesson["slug"] == lesson_slug:
+                return section, lesson
+    return None, None
+
+
 def _hydrate(row):
     if not row:
         return None

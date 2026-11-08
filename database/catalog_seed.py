@@ -75,6 +75,200 @@ COURSES = (
 )
 
 
+ETHICAL_HACKING_CURRICULUM = """## Section 1: Cybersecurity & Ethical Hacking Foundations || 24 min
+### Why Cybersecurity Matters || 8 min
+Cybersecurity protects people, services and information from misuse, disruption and loss. This lesson connects everyday digital activity to confidentiality, integrity and availability.
+- Identify the assets a business must protect
+- Distinguish threats, vulnerabilities and risk
+- Explain security in clear business language
+### Ethical Hacking and Authorisation || 8 min
+Ethical testing begins with written permission, a defined scope and a safe plan. Learners practise how to recognise boundaries before any technical activity starts.
+- Confirm ownership and permission
+- Define in-scope systems and test windows
+- Stop and report when unexpected data appears
+### Security Principles and Hacker Types || 8 min
+This lesson compares defensive professionals, authorised researchers and malicious actors without teaching misuse. It introduces least privilege, defence in depth and responsible disclosure.
+- Apply least privilege and separation of duties
+- Recognise common attacker motivations
+- Follow a responsible reporting path
+## Section 2: Safe Virtual Lab & Learning Rules || 22 min
+### Isolated Lab Design || 7 min
+A safe lab keeps training traffic away from production and third-party systems. Learners map a simple isolated environment before installing tools.
+- Use intentionally vulnerable practice targets
+- Separate lab and business networks
+- Keep a written asset inventory
+### Virtual Machines and Snapshots || 8 min
+Virtual machines provide repeatable systems for defensive practice. Snapshots, updates and resource limits make exercises easier to reset and review.
+- Create a clean baseline snapshot
+- Patch the host operating system
+- Record changes after each exercise
+### Legal Scope and Evidence Handling || 7 min
+Evidence must be collected carefully and only within the approved scope. This lesson introduces timestamps, notes, secure storage and escalation.
+- Capture only necessary evidence
+- Protect sensitive screenshots and logs
+- Document who approved the activity
+## Section 3: Computer Networking & Privacy || 28 min
+### How Network Data Travels || 9 min
+Devices communicate through layered protocols, addresses and routing decisions. Learners follow a defensive request from endpoint to service.
+- Describe packets, frames and sessions
+- Identify common network devices
+- Relate layers to troubleshooting evidence
+### IP, Ports and Protocols || 10 min
+IP addresses identify network locations while ports and protocols identify services. The focus is service inventory and exposure reduction.
+- Compare private and public addressing
+- Match common services to their protocols
+- Close or restrict unnecessary exposure
+### VPN, Proxy and Tor: Defensive Privacy || 9 min
+Privacy tools change how traffic is routed but do not automatically make activity safe or lawful. Learners compare their legitimate defensive uses and limits.
+- Explain VPN and proxy trust boundaries
+- Recognise logging and DNS considerations
+- Follow organisational privacy policy
+## Section 4: Information Gathering || 27 min
+### Passive vs Active Discovery || 8 min
+Passive discovery uses public information, while active discovery interacts with a target. Authorisation determines which approach is appropriate.
+- Classify passive and active methods
+- Minimise unnecessary interaction
+- Record sources and collection dates
+### Domain and Technology Intelligence || 9 min
+Public registration, DNS and technology information can support asset ownership and exposure reviews. Results must be verified before action.
+- Review domain and DNS ownership clues
+- Identify externally visible technologies
+- Separate confirmed facts from assumptions
+### Safe Network Mapping || 10 min
+Network mapping supports inventory and monitoring when performed inside an approved environment. Learners document hosts, services and owners without attempting exploitation.
+- Define a narrow approved range
+- Compare results with the asset register
+- Escalate unknown or exposed services
+## Section 5: VAPT & OWASP || 29 min
+### Vulnerabilities, Risk and VAPT || 9 min
+Vulnerability assessment finds and prioritises weaknesses; penetration testing safely validates selected risk. Both require scope, evidence and remediation ownership.
+- Explain assessment and validation differences
+- Prioritise by likelihood and impact
+- Assign findings to accountable owners
+### OWASP Web Risks || 10 min
+OWASP categories provide a shared language for common application risks. Learners connect each category to secure design and verification questions.
+- Review access control and input handling
+- Consider authentication and configuration
+- Use OWASP as guidance, not a checklist alone
+### Vulnerability Lifecycle || 10 min
+A finding is useful only when it moves from discovery through remediation and retesting. This lesson builds a repeatable lifecycle.
+- Record evidence and business impact
+- Recommend practical remediation
+- Retest and document closure
+## Section 6: Web Application Security || 27 min
+### Input Validation || 9 min
+Applications should validate data at trust boundaries and use safe APIs. Learners review defensive patterns for validation, encoding and parameter handling.
+- Validate type, length and format
+- Prefer parameterised data access
+- Log rejected input safely
+### Authentication and Session Security || 9 min
+Strong identity controls protect accounts throughout login, recovery and active sessions. The lesson focuses on MFA, secure cookies and session expiry.
+- Protect credential and recovery flows
+- Set secure session attributes
+- Detect unusual authentication activity
+### Business Logic and Secure Remediation || 9 min
+Business logic flaws occur when a valid workflow can be abused. Learners model expected behaviour, abuse cases and remediation tests.
+- Define allowed workflow states
+- Add server-side authorisation checks
+- Verify the fix with clear acceptance criteria
+## Section 7: Passwords, Cryptography & Steganography || 25 min
+### Password Attacks and Defenses || 8 min
+Password risk grows through reuse, weak storage and exposed credentials. The defensive response combines strong hashing, rate limits and monitoring.
+- Enforce long unique passphrases
+- Use modern password hashing
+- Detect repeated failed access
+### Password Managers and MFA || 8 min
+Password managers and multi-factor authentication reduce the impact of reused or stolen credentials when deployed with recovery controls.
+- Choose phishing-resistant MFA where possible
+- Protect recovery and administrator accounts
+- Review device and session lists
+### Steganography in Defensive Investigations || 9 min
+Steganography hides information inside other media. Analysts should understand the concept for awareness and evidence review without sharing concealment recipes.
+- Preserve original evidence files
+- Compare metadata and file structure
+- Escalate suspicious media through approved forensics
+## Section 8: Malware Defense || 26 min
+### Malware Types and Delivery || 8 min
+Malware may arrive through email, websites, software supply chains or removable media. Recognising delivery patterns improves prevention.
+- Identify common malware categories
+- Map likely delivery paths
+- Reduce script and macro exposure
+### Detection and Containment || 9 min
+Containment limits harm while preserving evidence. Learners coordinate endpoint, identity and network actions through an incident playbook.
+- Isolate affected systems safely
+- Preserve logs and volatile evidence
+- Reset credentials from a trusted device
+### Recovery and Prevention || 9 min
+Recovery restores trusted services and closes the path used by the incident. Validation and lessons learned prevent repeat events.
+- Rebuild from known-good sources
+- Patch the root cause
+- Monitor closely after restoration
+## Section 9: Social Engineering Defense || 24 min
+### Human-Focused Attack Patterns || 8 min
+Social engineering uses urgency, trust and authority to influence decisions. Awareness should make verification easy instead of blaming users.
+- Recognise urgency and unusual requests
+- Verify through a second channel
+- Protect help-desk and payment workflows
+### Phishing and Identity Protection || 8 min
+Phishing defence combines email controls, browser protection, identity hardening and fast reporting.
+- Inspect sender and destination carefully
+- Use MFA and conditional access
+- Report suspicious messages promptly
+### Awareness and Reporting || 8 min
+Effective awareness is short, relevant and connected to a clear reporting path. Teams learn from reports and improve controls.
+- Provide a simple report button or contact
+- Acknowledge reporters without blame
+- Measure response and repeat patterns
+## Section 10: Mobile & Wi-Fi Security || 28 min
+### Mobile Platform Risks || 9 min
+Mobile security depends on device configuration, application trust, data storage and network use. Learners build a practical protection baseline.
+- Keep devices and apps updated
+- Limit permissions and sideloading
+- Enable encryption and remote recovery
+### Secure Wireless Architecture || 9 min
+Wireless networks should separate trusted, guest and device traffic. Ownership, logging and coverage planning reduce unmanaged access.
+- Use separate guest and business networks
+- Protect management interfaces
+- Monitor for unknown access points
+### WPA2/WPA3, Guest Networks and Monitoring || 10 min
+Modern encryption, strong administration and continuous visibility work together. Learners review safe configuration and response steps.
+- Prefer WPA3 or well-configured WPA2
+- Rotate shared credentials when required
+- Review authentication and controller logs
+## Section 11: AI & Future of Cybersecurity || 24 min
+### AI-Assisted Threat Detection || 8 min
+AI can help analysts find unusual patterns in large data sets, but results require context and validation.
+- Define the detection goal and data quality
+- Review false positives and bias
+- Keep human approval for high-impact decisions
+### Automation and Incident Response || 8 min
+Automation accelerates repetitive enrichment and containment steps when guardrails are clear. Playbooks should be observable and reversible.
+- Automate low-risk repeatable tasks first
+- Require approval for disruptive actions
+- Log every automated decision
+### Ethics, Limits and Human Oversight || 8 min
+Security teams must protect privacy, explain decisions and avoid over-reliance on generated results. Human accountability remains essential.
+- Minimise sensitive data exposure
+- Verify generated guidance against trusted sources
+- Document limitations and ownership
+"""
+
+
+def _curriculum_from_syllabus(title, syllabus):
+    lines = [line.strip() for line in (syllabus or "").splitlines() if line.strip()]
+    output = [f"## {title} Roadmap || Self-paced"]
+    for line in lines:
+        lesson = line.split(":", 1)[-1].strip() if line.lower().startswith("chapter") else line
+        output.extend((
+            f"### {lesson} || 8 min",
+            f"This lesson introduces {lesson.lower()} through a defensive, authorised workflow. Learners connect the concept to practical controls, evidence and clear reporting.",
+            "- Understand the core concept and terminology",
+            "- Apply the idea safely in an isolated or approved environment",
+            "- Record observations and recommended defensive action",
+        ))
+    return "\n".join(output)
+
+
 def _paragraphs(*parts):
     return "\n\n".join(part.strip() for part in parts if part and part.strip())
 
@@ -92,6 +286,10 @@ def _enrich_starter_content(row):
 
     if module == "training":
         syllabus = metadata.get("syllabus", "")
+        curriculum = metadata.get("course_curriculum") or (
+            ETHICAL_HACKING_CURRICULUM if title == "Ethical Hacking & Web Security"
+            else _curriculum_from_syllabus(title, syllabus)
+        )
         row["full_description"] = _paragraphs(
             f"{title} is a practical, defensive learning path designed for students, IT teams and early-career security professionals. It explains the core ideas before moving into guided exercises, documentation and safe validation.",
             "Every activity must be completed in a personal lab or an environment where written permission has been granted. The course does not encourage testing third-party systems, bypassing controls or handling data outside the agreed scope.",
@@ -103,6 +301,7 @@ def _enrich_starter_content(row):
             "prerequisites": metadata.get("prerequisites") or "Basic computer use, a willingness to learn and access to an isolated practice environment.",
             "syllabus": syllabus,
             "modules": syllabus,
+            "course_curriculum": curriculum,
             "lessons": "Each chapter includes a concept briefing, defensive example, safe lab task, review questions and a short reporting exercise.",
             "assignments": "Create a lab checklist, document one defensive control, analyse a sample finding and prepare a one-page remediation report.",
             "labs": "Use only local virtual machines, intentionally vulnerable training applications or organisation-approved sandbox systems.",

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from app import create_app
 from database.catalog_seed import seed_starter_catalog
-from database.content_hub import list_public_items
+from database.content_hub import list_public_items, parse_course_curriculum
 from database.manual_store import load_store
 from routes import content_hub
 
@@ -104,3 +104,24 @@ def test_news_detail_links_to_verified_source():
 
     assert "Recommended Actions" in detail
     assert "Open verified source" in detail
+
+
+def test_training_curriculum_and_lesson_pages_are_connected():
+    application = create_app({"TESTING": True})
+    client = application.test_client()
+    course = next(row for row in list_public_items("training") if row["slug"] == "ethical-hacking-web-security")
+    curriculum = parse_course_curriculum(course["metadata"]["course_curriculum"])
+
+    assert len(curriculum) == 11
+    assert sum(len(section["lessons"]) for section in curriculum) == 33
+    detail = client.get(f"/training/{course['slug']}")
+    assert detail.status_code == 200
+    assert b"Course content" in detail.data
+
+    section, lesson = curriculum[0], curriculum[0]["lessons"][0]
+    lesson_page = client.get(
+        f"/training/{course['slug']}/lesson/{section['slug']}/{lesson['slug']}"
+    )
+    assert lesson_page.status_code == 200
+    assert lesson["title"].encode() in lesson_page.data
+    assert b"Practise safely" in lesson_page.data

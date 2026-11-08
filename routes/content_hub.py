@@ -4,7 +4,8 @@ from pathlib import Path
 from flask import Blueprint, abort, current_app, redirect, render_template, request, send_file, url_for
 
 from database.content_hub import (
-    get_public_item, global_search, increment_download, list_public_items, public_taxonomy, related_items,
+    find_course_lesson, get_public_item, global_search, increment_download, list_public_items,
+    parse_course_curriculum, public_taxonomy, related_items,
 )
 from database.marketplace_database import MarketplaceUnavailable
 from services.content_storage import resolve_upload
@@ -155,7 +156,10 @@ def _detail(module, slug):
         item, related = None, []
     if item is None:
         return render_template("404.html"), 404
-    return render_template("content_detail.html", item=item, related=related, module_config=MODULES[module])
+    curriculum = parse_course_curriculum((item.get("metadata") or {}).get("course_curriculum", "")) if module == "training" else []
+    return render_template(
+        "content_detail.html", item=item, related=related, module_config=MODULES[module], curriculum=curriculum,
+    )
 
 
 @content_hub_blueprint.get("/threat-intelligence/<slug>")
@@ -171,6 +175,29 @@ def resource_detail(slug):
 @content_hub_blueprint.get("/training/<slug>")
 def training_detail(slug):
     return _detail("training", slug[:240])
+
+
+@content_hub_blueprint.get("/training/<slug>/lesson/<section_slug>/<lesson_slug>")
+def training_lesson(slug, section_slug, lesson_slug):
+    try:
+        item = get_public_item("training", slug[:240])
+    except MarketplaceUnavailable:
+        item = None
+    if not item:
+        abort(404)
+    curriculum = parse_course_curriculum((item.get("metadata") or {}).get("course_curriculum", ""))
+    section, lesson = find_course_lesson(curriculum, section_slug[:220], lesson_slug[:220])
+    if not lesson:
+        abort(404)
+    sequence = [(group, entry) for group in curriculum for entry in group["lessons"]]
+    position = next(index for index, (_, entry) in enumerate(sequence) if entry is lesson)
+    previous_lesson = sequence[position - 1] if position else None
+    next_lesson = sequence[position + 1] if position + 1 < len(sequence) else None
+    return render_template(
+        "course_lesson.html", item=item, curriculum=curriculum, section=section, lesson=lesson,
+        previous_lesson=previous_lesson, next_lesson=next_lesson, position=position + 1,
+        lesson_total=len(sequence),
+    )
 
 
 @content_hub_blueprint.get("/content/media/<path:relative_path>")

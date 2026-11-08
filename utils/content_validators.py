@@ -21,6 +21,7 @@ MODULE_METADATA_FIELDS = {
     "training": (
         "instructor", "course_category", "duration", "level", "discount_price", "course_overview", "learning_objectives",
         "prerequisites", "syllabus", "modules", "lessons", "assignments", "labs", "certificate",
+        "course_curriculum",
         "course_language", "total_videos", "total_hours", "course_access", "enrollment", "seo_title",
         "seo_description",
     ),

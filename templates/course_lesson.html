@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} | {{ item.title }}{% endblock %}
+{% block page_name %}training{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/content_hub.css') }}?v=20261108-2">{% endblock %}
+{% block content %}
+<main class="lesson-page">
+  <header class="lesson-topbar"><div class="container"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">&larr; {{ item.title }}</a><span>Lesson {{ position }} of {{ lesson_total }}</span></div></header>
+  <div class="container lesson-layout">
+    <aside class="lesson-sidebar" aria-label="Course content">
+      <div class="lesson-sidebar-title"><span class="hub-kicker">Course content</span><h2>{{ item.title }}</h2></div>
+      {% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span><b>{{ group.title }}</b><small>{{ group.lessons|length }} lessons{% if group.duration %} · {{ group.duration }}{% endif %}</small></span><i>⌄</i></summary><nav>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}"><span>✓</span><b>{{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</nav></details>{% endfor %}
+    </aside>
+    <article class="lesson-article">
+      <div class="lesson-breadcrumb">{{ section.title }} <span>›</span> Lesson {{ position }}</div>
+      <h1>{{ lesson.title }}</h1>
+      <p class="lesson-meta">{{ lesson.duration or 'Self-paced' }} · Defensive learning · Authorised environments only</p>
+      {% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      {% if lesson.points %}<section class="lesson-points"><h2>What you will learn</h2><ul>{% for point in lesson.points %}<li>{{ point }}</li>{% endfor %}</ul></section>{% endif %}
+      <aside class="lesson-safety"><b>Practise safely</b><p>Use only your own isolated lab or a system covered by written permission. Keep evidence minimal, protect sensitive information and stop if the activity moves outside the approved scope.</p></aside>
+      <nav class="lesson-navigation">
+        {% if previous_lesson %}<a href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=previous_lesson[0].slug,lesson_slug=previous_lesson[1].slug) }}"><small>Previous lesson</small><b>&larr; {{ previous_lesson[1].title }}</b></a>{% else %}<span></span>{% endif %}
+        {% if next_lesson %}<a class="next" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=next_lesson[0].slug,lesson_slug=next_lesson[1].slug) }}"><small>Next lesson</small><b>{{ next_lesson[1].title }} &rarr;</b></a>{% endif %}
+      </nav>
+    </article>
+  </div>
+</main>
+{% endblock %}
