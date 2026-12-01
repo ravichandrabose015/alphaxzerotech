@@ -3,11 +3,39 @@ cd E:\Alphax\AlphaX_ZeroTech
 
 uv run --no-project --python 3.12 --with-requirements requirements.txt uv run --python 3.12 --with-requirements requirements.txt app.py
 
+## Upload changes to GitHub
+
+Run these commands in PowerShell from the project folder. Review the files first
+and stage only the changes you want to publish:
+
+```powershell
+git status --short
+git add <file-or-folder>
+git status --short
+git commit -m "Describe your changes"
+git push origin HEAD:main
+```
+
+```
+git add README.md
+git status --short
+git commit -m "Document GitHub upload steps"
+git push origin HEAD:main
+```
+
+Replace `<file-or-folder>` with a changed file or folder, such as `README.md`
+or `templates/`, and repeat `git add` for other changes you want to include.
+Check the second `git status --short` before committing. Do not stage `.env`,
+database files, or logs. The push uploads commits to the GitHub `main` branch;
+uncommitted changes are not uploaded.
+
 ## Manual content control
 
 Training, its managed media, the Security Tools directory, the Threat Intelligence
-Center and LIVE Updates use the existing SQLite database. Research, blogs, case
-studies, news, legacy threat reports and resource downloads use `data/manual_catalog.json`.
+Center and LIVE Updates use the existing SQLite database. Security Research, Blog &
+Articles and Case Studies use dedicated editorial modules. Legacy threat reports
+remain in `data/manual_catalog.json`. The public Resources, News and Downloads
+sections have been retired.
 
 1. Open `/admin/setup` once to create the first administrator.
 2. Sign in at `/admin/login`.
