@@ -1,0 +1,20 @@
+{% macro input(name,label,limit=200,type='text',default='',required=false,list='') %}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" value="{{ item.get(name,default) }}"
+ {% if type=='text' %}maxlength="{{ limit }}"{% endif %}{% if type=='number' %} min="0" max="{{ 240 if name=='minutes' else 99999 }}"{% endif %}{% if required %} required{% endif %}{% if list %} list="{{ list }}"{% endif %}></label>
+{% endmacro %}
+{% macro area(name,label,limit=2000) %}
+<label>{{ label }}<textarea name="{{ name }}" maxlength="{{ limit }}" rows="{{ 6 if limit>3000 else 3 }}">{{ item.get(name,'') }}</textarea></label>
+{% endmacro %}
+{% macro field_choices(name,label,choices,current='') %}
+<label>{{ label }}<select name="{{ name }}">{% for option in choices %}<option value="{{ option }}"{% if option==current %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% macro media(name,label,mime='') %}
+<label>{{ label }}<select name="{{ name }}" data-media-field data-preview-base="{{ url_for('admin_' ~ model.KEY ~ '.media_preview',asset_id=0) }}">
+  <option value="0">None</option>
+  {% for option in media_options if not mime or option.mime.startswith(mime) %}<option value="{{ option.id }}" data-mime="{{ option.mime }}"{% if item.get(name)==option.id %} selected{% endif %}>{{ option.name }}{% if not option.published_version %} (draft){% endif %}</option>{% endfor %}
+</select><a data-media-preview target="_blank" rel="noopener" hidden>Preview media</a>
+ {% if item.get(name) and can_media('view') %}<a href="{{ url_for('admin_media.edit',asset_id=item.get(name)) }}" target="_blank" rel="noopener">Edit or approve saved media</a>{% endif %}
+ </label>
+{% endmacro %}
+{% macro check(name,label) %}<label class="ed-check"><input type="checkbox" name="{{ name }}" {% if item.get(name) %}checked{% endif %}> {{ label }}</label>{% endmacro %}
+{% macro datalist(name,kind) %}<datalist id="{{ name }}">{% for term in terms if term.kind==kind %}<option value="{{ term.name }}">{% endfor %}</datalist>{% endmacro %}

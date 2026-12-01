@@ -55,6 +55,15 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 
 CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_logs(created_at DESC);
 
+CREATE TABLE IF NOT EXISTS service_catalog (
+    slug TEXT PRIMARY KEY,
+    content TEXT NOT NULL,
+    display_order INTEGER NOT NULL DEFAULT 100 CHECK (display_order BETWEEN 0 AND 9999),
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'active', 'inactive', 'deleted')),
+    image_path TEXT NOT NULL DEFAULT '',
+    revision INTEGER NOT NULL DEFAULT 1
+);
+
 CREATE TABLE IF NOT EXISTS website_content (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     page_name TEXT NOT NULL,
@@ -67,4 +76,26 @@ CREATE TABLE IF NOT EXISTS website_content (
     UNIQUE(page_name, content_key),
     FOREIGN KEY (updated_by) REFERENCES admin_users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS security_tools_content (
+    id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('tool', 'category', 'development', 'solution', 'technology', 'process')),
+    slug TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL DEFAULT '{}',
+    icon TEXT NOT NULL DEFAULT 'shield',
+    image_path TEXT NOT NULL DEFAULT '',
+    category_id INTEGER REFERENCES security_tools_content(id),
+    display_order INTEGER NOT NULL DEFAULT 100 CHECK (display_order BETWEEN 0 AND 9999),
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived', 'deleted')),
+    revision INTEGER NOT NULL DEFAULT 1,
+    UNIQUE (kind, slug),
+    CHECK ((kind = 'tool' AND category_id IS NOT NULL) OR (kind <> 'tool' AND category_id IS NULL))
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_tools_listing
+    ON security_tools_content(kind, status, display_order, name);
+CREATE INDEX IF NOT EXISTS idx_security_tools_category
+    ON security_tools_content(category_id, status, name);
 """

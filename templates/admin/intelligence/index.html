@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Threat Intelligence Center{% endblock %}
+{% block heading %}Threat Intelligence Center{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <p>Review source items and publish verified intelligence. Changes to a published record are held in draft until reviewed and published.</p>
+  <div class="admin-actions">
+    <a href="{{ url_for('admin_intelligence.edit') }}">Add record</a> ·
+    <a href="{{ url_for('admin_intelligence.transfer') }}">Export JSON</a> ·
+    <a href="{{ url_for('content_hub.threats') }}">Public center</a>
+    {% if current_admin().role=='super_admin' %} · <a href="{{ url_for('admin_intelligence.settings') }}">Feed and display settings</a>{% endif %}
+    {% if can_media('view') %} · <a href="{{ url_for('admin_media.index') }}">Media Library</a>{% endif %}
+  </div>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('admin_intelligence.transfer') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Import JSON or CSV drafts <input name="file" type="file" accept=".json,.csv" required></label>
+    <button type="submit">Import</button>
+  </form>
+</section>
+<section class="admin-panel">
+  <form method="get">
+    <label>Search <input type="search" name="q" value="{{ q }}" maxlength="100"></label>
+    <label>State <select name="state">
+      {% for key,label in [('','All active records'),('queue','Review queue'),('public','Published'),('archived','Archived')] %}
+      <option value="{{ key }}"{% if key==state %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <button>Filter</button>
+  </form>
+  <p>{{ count }} results · Page {{ page }} of {{ pages }}</p>
+  {% if rows %}
+  <form method="post" action="{{ url_for('admin_intelligence.bulk') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if state!='archived' %}<p><button name="operation" value="review">Review selected</button> <button name="operation" value="publish">Publish reviewed</button></p>{% endif %}
+    <div class="admin-table-wrap"><table class="admin-table">
+      <thead><tr><th scope="col">Select</th><th scope="col">Record</th><th scope="col">Source</th><th scope="col">Date</th><th scope="col">State</th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <td>{% if not row.archived and not row.incoming %}<input name="records" type="checkbox" value="{{ row.id }}:{{ row.version }}" aria-label="Select {{ row.item.title }}">{% endif %}</td>
+        <td><a href="{{ url_for('admin_intelligence.edit',identifier=row.id) }}">{{ row.item.title }}</a></td>
+        <td>{{ row.item.source }}</td><td>{{ row.item.date }}</td>
+        <td>{% if row.archived %}Archived{% elif row.incoming %}New source revision{% elif row.published==row.draft %}Published{% elif row.reviewed_version==row.version %}Reviewed draft{% else %}Needs review{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </form>
+  {% endif %}
+  {% if page>1 %}<a href="{{ url_for('admin_intelligence.index',page=page-1,q=q,state=state) }}">Previous</a>{% endif %}
+  {% if page<pages %}<a href="{{ url_for('admin_intelligence.index',page=page+1,q=q,state=state) }}">Next</a>{% endif %}
+</section>
+<section class="admin-panel">
+  <h2>Recent editorial activity</h2>
+  <ul>{% for event in events %}<li>{{ event.created_at }} · {{ event.actor }} · {{ event.action }}{% if event.record_id %} · <a href="{{ url_for('admin_intelligence.edit',identifier=event.record_id) }}">Record {{ event.record_id }}</a>{% endif %}</li>{% else %}<li>No activity yet.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

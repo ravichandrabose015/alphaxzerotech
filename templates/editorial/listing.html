@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "editorial/components.html" import card, visual, content, breadcrumbs %}
+{% block title %}{{ settings.seo_title or model.LABEL }} | AlphaX ZeroTech{% endblock %}
+{% block description %}{{ settings.seo_description or settings.hero_description }}{% endblock %}
+{% block page_name %}{{ model.KEY }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/content_hub.css',v='20261108-2') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/editorial_public.css',v=3) }}">
+{% include "editorial/seo.html" %}
+{% endblock %}
+{% macro section(block) %}
+  {% if block.entries is defined %}
+    {% if block.entries %}<section class="insights-band">
+      <h2>{{ block.heading }}</h2>
+      {% if block.asset %}<div class="insights-section-media">{{ visual(block.asset,block.alt) }}</div>{% endif %}
+      <ul class="insights-directory{% if block.kind=='Technology directory' %} insights-technologies{% endif %}">
+      {% for name,description,href,icon in block.entries %}
+        <li>{% if href %}<a href="{{ href }}">{% else %}<div>{% endif %}
+          {% if icon and icon.mime.startswith('image/') %}<img src="{{ icon.src }}" loading="lazy" alt="">
+          {% elif name in logos %}<img src="{{ url_for('static',filename='images/security-tool-logos/' ~ logos[name] ~ '.svg') }}" loading="lazy" alt="">
+          {% else %}<span class="insights-directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s7-4 7-10V5l-7-3-7 3v7c0 6 7 10 7 10zM9 12l2 2 4-5"/></svg></span>{% endif %}
+          <strong>{{ name }}</strong>{% if description %}<p>{{ description }}</p>{% endif %}
+          {% if model.KEY=='research' and href and href.startswith('/research?') %}<small>{{ dict(categories).get(name,0) }} published</small>{% endif %}
+        {% if href %}</a>{% else %}</div>{% endif %}</li>
+      {% endfor %}</ul>
+    </section>{% endif %}
+  {% else %}
+    <section class="insights-band editorial-rich{% if block.kind=='Call to action' %} insights-cta{% endif %}">
+      {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+      {{ content(block,format_text,table_rows,chart_rows) }}
+    </section>
+  {% endif %}
+{% endmacro %}
+{% macro grid(cards) %}
+  <div class="insights-grid{% if settings.layout=='list' %} editorial-list{% endif %}">{% for entry in cards %}{{ card(entry) }}{% endfor %}</div>
+{% endmacro %}
+{% macro select_filter(name,label,values) %}
+<label>{{ label }}<select name="{{ name }}"><option value="">All</option>
+ {% for value in values %}<option value="{{ value }}"{% if filters[name]==value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+{% block content %}
+<div class="insights-shell insights-{{ model.KEY }}">
+{% if private %}<p class="editorial-preview">Private page preview. Draft and scheduled records are shown only here.</p>{% endif %}
+{{ breadcrumbs(seo.crumbs,model.LABEL) }}
+<section class="insights-hero">
+ <div class="insights-hero-copy">
+  {% if settings.hero_label %}<span class="hub-kicker">{{ settings.hero_label }}</span>{% endif %}
+  <h1>{{ settings.hero_title }}</h1>{% if settings.hero_description %}<p>{{ settings.hero_description }}</p>{% endif %}
+ </div>
+ {% if hero %}
+ <div class="insights-hero-media">{{ visual(hero,settings.hero_alt,'eager') }}{% if not hero.mime.startswith('video/') %}<span aria-hidden="true"></span>{% endif %}</div>
+ {% endif %}
+ {% if settings.primary_label and settings.primary_url or settings.secondary_label and settings.secondary_url %}
+ <div class="insights-hero-actions">
+  {% if settings.primary_label and settings.primary_url %}<a class="hub-button" href="{{ settings.primary_url }}">{{ settings.primary_label }}</a>{% endif %}
+  {% if settings.secondary_label and settings.secondary_url %}<a class="hub-button insights-outline" href="{{ settings.secondary_url }}">{{ settings.secondary_label }}</a>{% endif %}
+ </div>{% endif %}
+</section>
+{% for block in sections if block.kind in ('Text section','Directory') %}{{ section(block) }}{% endfor %}
+{% if featured %}
+<section class="insights-band insights-featured{% if model.KEY=='blog' %} insights-featured-article{% endif %}">
+ <h2>{{ featured_block.heading or ('Featured Article' if model.KEY=='blog' else 'Featured Research' if model.KEY=='research' else 'Featured Projects') }}</h2>
+ {{ grid(featured) }}
+</section>
+{% endif %}
+<section class="insights-band" id="content-library">
+ <div class="insights-heading"><div><h2>{{ settings.library_title or model.LABEL }}</h2>{% if settings.library_description %}<p>{{ settings.library_description }}</p>{% endif %}</div></div>
+ <form class="hub-filters hub-search-only insights-filters" method="get" action="#content-library" role="search">
+  <label class="hub-search"><span>Search {{ 'articles' if model.KEY=='blog' else 'projects' if model.KEY=='projects' else 'research' }}</span>
+   <input name="q" value="{{ filters.q }}" type="search" placeholder="Search by title or topic" maxlength="120"></label>
+  {{ select_filter('category','Category',categories|map(attribute=0)|list) }}
+  {% if options.stage %}{{ select_filter('stage','Status',options.stage) }}{% endif %}
+  {% if options.technology %}{{ select_filter('technology','Technology',options.technology) }}{% endif %}
+  {% if model.KEY=='projects' and options.type %}{{ select_filter('type','Project type',options.type) }}{% endif %}
+  {% if model.KEY=='blog' and options.author %}{{ select_filter('author','Author',options.author) }}{% endif %}
+  {% if options.tag %}{{ select_filter('tag','Tag',options.tag) }}{% endif %}
+  <label>Sort<select name="sort"><option value="">Display order</option><option value="latest"{% if filters.sort=='latest' %} selected{% endif %}>Latest</option><option value="oldest"{% if filters.sort=='oldest' %} selected{% endif %}>Oldest</option></select></label>
+  <button>Apply filters</button>
+ </form>
+ {% if model.KEY=='blog' and categories %}<nav class="hub-category-links insights-chips" aria-label="Article categories">
+   <a class="{% if not filters.category %}active{% endif %}" href="{{ filter_url(category='') }}">All Articles</a>
+   {% for group,count in categories %}<a class="{% if filters.category==group %}active{% endif %}" href="{{ filter_url(category=group) }}">{{ group }}</a>{% endfor %}
+ </nav>{% endif %}
+ <div class="insights-results"><p>{{ total }} {{ 'record' if total==1 else 'records' }}</p><a href="{{ request.path }}#content-library">Clear filters</a></div>
+ {% if groups %}
+  {% for title,cards in groups %}<div class="insights-group"><h3>{{ title }}</h3>{{ grid(cards) }}</div>{% endfor %}
+ {% elif items %}{{ grid(items) }}
+ {% elif not featured %}<div class="insights-empty"><h3>No records match</h3><p>Try a different term or clear the filters.</p></div>{% endif %}
+ {% if pages>1 %}<nav class="hub-pagination" aria-label="Content pages">{% for href,page in pager %}<a class="{% if page==current %}active{% endif %}" {% if page==current %}aria-current="page"{% endif %} href="{{ href }}">{{ page }}</a>{% endfor %}</nav>{% endif %}
+</section>
+{% for block in sections if block.kind in ('Directory after collection','Technology directory','Call to action') %}{{ section(block) }}{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+/* Home-only illustration, icons and technology strip. */
+.ax-home .home-tech { margin-block: 26px 0; }
+.ax-home .home-tech > h2 { margin: 0; font-size: 1rem; }
+.ax-home .home-tech .partner-strip { margin-top: 10px; }
+.ax-home .home-tech .partner-track { animation-play-state: paused; }
+.ax-home .home-tech[data-motion="playing"] .partner-track { animation-play-state: running; }
+.ax-home .home-tech[data-motion="playing"] .partner-strip:is(:hover, :focus-within) .partner-track { animation-play-state: paused; }
+.ax-home .home-tech .partner-logo { width: clamp(132px, 15vw, 178px); min-width: 0; flex: 0 0 auto; padding: 0 18px; height: 65px; }
+.ax-home .home-tech .partner-logo img { width: 100%; height: 34px; object-fit: contain; }
+.ax-home .home-tech .partner-logo img[hidden],
+.ax-home .home-tech .partner-name[hidden] { display: none; }
+.ax-home .home-tech .partner-name { white-space: normal; text-align: center; }
+.ax-home .home-tech[data-motion="paused"] .partner-strip { overflow-x: auto; }
+.ax-home .home-tech[data-motion="paused"] .partner-track { animation: none; }
+.ax-home .home-tech[data-motion="paused"] .partner-logo[aria-hidden="true"] { display: none; }
+.ax-home .home-motion-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ax-home .home-motion-button {
+  border: 1px solid #adccbc;
+  border-radius: 999px;
+  padding: 5px 13px;
+  background: #fff;
+  color: #075132;
+  font: inherit;
+  min-height: 36px;
+  font-size: .75rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.ax-home .home-motion-button:focus-visible { outline: 3px solid #16804d; outline-offset: 3px; }
+
+.ax-home .home-defence-scene {
+  position: relative;
+  margin: 22px 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #cfe3d4;
+  border-radius: 16px;
+  background: #eaf7ee;
+  aspect-ratio: 3 / 2;
+}
+.ax-home .home-defence-scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ax-home .home-defence-scene::before,
+.ax-home .home-defence-scene::after {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  content: "";
+  animation-play-state: paused;
+}
+.ax-home .home-defence-scene::before {
+  background: linear-gradient(125deg, transparent 43%, #99ffac40 50%, transparent 57%);
+  animation-name: ax-defence-sweep;
+  animation-duration: 7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.ax-home .home-defence-scene::after {
+  background: radial-gradient(ellipse at 44% 50%, #69f98429, transparent 57%);
+  animation-name: ax-defence-pulse;
+  animation-duration: 4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.ax-home .home-defence-scene[data-motion="playing"]::before,
+.ax-home .home-defence-scene[data-motion="playing"]::after { animation-play-state: running; }
+.ax-home .home-defence-scene .home-motion-button { position: absolute; bottom: 10px; right: 10px; z-index: 1; }
+@keyframes ax-defence-sweep {
+  0%, 7% { transform: translateX(-105%); }
+  54%, 100% { transform: translateX(105%); }
+}
+@keyframes ax-defence-pulse {
+  0%, 100% { opacity: .2; }
+  50% { opacity: .85; }
+}
+
+.ax-home .why-card .card-icon,
+.ax-home .service-card .service-mark {
+  border: 1px solid #b7dfc2;
+  color: #0c6a3f;
+  background: linear-gradient(145deg, #fcfffc, #d7f2df);
+  box-shadow: inset 0 1px 1px #fff, 0 5px 12px #157c3b16;
+}
+.ax-home .why-card .card-icon { width: 48px; height: 48px; }
+.ax-home .service-card .service-mark { width: 60px; height: 60px; border-radius: 15px; }
+.ax-home .why-card .card-icon svg { width: 26px; height: 26px; }
+.ax-home .service-card .service-mark svg { width: 34px; height: 34px; }
+.ax-home .why-card:hover .card-icon,
+.ax-home .service-card:hover .service-mark { color: #fff; background: #137645; }
+@media (prefers-reduced-motion: reduce) {
+  .ax-home .home-tech .partner-track { animation: none; }
+  .ax-home .home-tech .partner-strip { overflow-x: auto; }
+  .ax-home .home-tech .partner-logo[aria-hidden="true"] { display: none; }
+  .ax-home .home-defence-scene::before,
+  .ax-home .home-defence-scene::after { animation: none; }
+  .ax-home [data-home-motion-button] { display: none; }
+}
+
+.ax-home .home-tech .partner-logo img[data-icon-only] { width: 34px; height: 27px; }
+
+@media (max-width: 480px) {
+  .ax-home .home-motion-bar { flex-wrap: wrap; }
+}

@@ -1,0 +1,29 @@
+.media-panel { margin-block: 16px; }
+.media-panel form, .media-panel h2 { margin-bottom: 14px; }
+.media-panel fieldset { border: 1px solid #c6d9cc; border-radius: 12px; min-width: 0; }
+.media-panel summary { cursor: pointer; font-weight: 700; margin-block: 9px; }
+.media-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block: 10px; }
+.media-toolbar a, .media-toolbar button { font-weight: 700; }
+.media-toolbar button:not(.primary-link) { padding: 7px 12px; border-radius: 8px; border: 1px solid #aec8b7; color: #173b2a; background: #f4fbf5; cursor: pointer; }
+.media-toolbar label { display: inline-flex; align-items: center; gap: 7px; }
+.media-panel input[type="checkbox"] { width: auto; min-height: auto; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,235px),1fr)); gap: 14px; }
+.media-list { display: grid; gap: 10px; }
+.media-card { border: 1px solid #cfdfd4; border-radius: 12px; overflow: hidden; background: #fff; }
+.media-card > div { padding: 12px; }
+.media-card h3 { margin: 0 0 7px; font-size: 1rem; }
+.media-card p { margin: 4px 0; overflow-wrap: anywhere; }
+.media-card :is(img,video) { width: 100%; height: 118px; object-fit: contain; background: #17372d; }
+.media-list .media-card { display: flex; }
+.media-list .media-card :is(img,video) { max-width: 100px; }
+.media-preview { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-block: 15px; }
+.media-preview figure { min-width: 0; margin: 0; border: 1px solid #cfdfd4; border-radius: 10px; overflow: hidden; }
+.media-preview figcaption { padding: 8px 12px; font-weight: 700; }
+.media-preview :is(img,video) { width: 100%; height: clamp(125px,26vw,300px); object-fit: contain; background: #17372d; }
+.media-slot-preview { width: 100%; max-width: 240px; height: 125px; object-fit: contain; border-radius: 6px; background: #17372d; }
+.training-admin-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.training-admin-nav a { padding: 6px 9px; border: 1px solid #ccdcd2; border-radius: 7px; }
+.training-admin-nav [aria-current="page"] { background: #dcf0e3; font-weight: 800; }
+.media-enquiry-data { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 4px 12px; }
+.media-enquiry-data dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+@media (max-width: 640px) { .media-preview { grid-template-columns: 1fr; } .media-list .media-card { display: block; } }

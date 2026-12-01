@@ -1,0 +1,18 @@
+{% extends "admin/editorial/base.html" %}
+{% block screen %}{{ model.TERMS[kind] }}{% endblock %}
+{% block workspace %}
+{% macro term(record) %}
+<form method="post" class="admin-panel ed-form">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ {% if record %}<input type="hidden" name="term_id" value="{{ record.id }}">{% endif %}
+ <label>{{ 'Name' if kind in ('researcher','author') else 'Label' }}<input name="name" maxlength="160" value="{{ record.name if record else '' }}" required></label>
+ <label>{{ 'Biography' if kind in ('researcher','author') else 'Description or reference notes' }}<textarea name="profile" maxlength="3000">{{ record.profile if record else '' }}</textarea></label>
+ <label>Optional media<select name="profile_image"><option value="0">None</option>{% for medium in media_options %}<option value="{{ medium.id }}" {% if record and record.image==medium.id %}selected{% endif %}>{{ medium.name }}</option>{% endfor %}</select></label>
+ <div class="ed-actions"><button name="action" value="save">{{ 'Save changes' if record else 'Add entry' }}</button>
+ {% if record %}<button name="action" value="delete">Remove from collection</button>{% endif %}</div>
+</form>
+{% endmacro %}
+<p>Changes to a collection do not change existing published snapshots.</p>
+{{ term(none) }}
+{% for record in rows %}{{ term(record) }}{% endfor %}
+{% endblock %}

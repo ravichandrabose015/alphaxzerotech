@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% block title %}LIVE Updates{% endblock %}
+{% block heading %}LIVE Updates{% endblock %}
+{% block admin_head %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/live_updates.css') }}">
+<script defer src="{{ url_for('static',filename='js/live_updates.js') }}"></script>
+<script defer src="{{ url_for('static',filename='js/admin_live.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <h2>Ticker preview</h2>
+  {% if not settings.visible %}<p>The public ticker is hidden.</p>{% endif %}
+  {% with ticker=preview, ticker_preview=true %}{% include "live_ticker.html" %}{% endwith %}
+  <p><a class="primary-link" href="{{ url_for('admin_live.edit') }}">Add LIVE update</a></p>
+</section>
+<section class="admin-panel">
+  <h2>Announcements</h2>
+  <p>Threat Intelligence is a permanent link. Pinned items and priority are applied before manual ordering.</p>
+  <form method="get" class="editor-grid">
+    <label>Search<input name="q" value="{{ q }}"></label>
+    <label>Category<input name="category" value="{{ category }}"></label>
+    <label>Publication<select name="state"><option value="">All</option>{% for item in ['draft','published','archived'] %}<option {% if item==state %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <button>Filter</button>
+  </form>
+  <form method="post" data-live-order>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="order">
+    <ol data-live-list>{% for row in rows %}
+      <li {% if not q and not state and not category %}draggable="true"{% endif %} data-live-id="{{ row.id }}">
+        <label><input type="checkbox" name="selected" value="{{ row.id }}"> Select</label>
+        <a href="{{ url_for('admin_live.edit',identifier=row.id) }}">{{ row.display }}</a>
+        <small>{{ row.display_category }} · {{ row.state }} · {{ 'enabled' if row.enabled else 'disabled' }} · priority {{ row.priority }}{% if row.pinned %} · pinned{% endif %}</small>
+        {% if not q and not state and not category %}<button type="button" data-move="-1" aria-label="Move up">↑</button> <button type="button" data-move="1" aria-label="Move down">↓</button>{% endif %}
+      </li>
+    {% else %}<li>No announcements match.</li>{% endfor %}</ol>
+    {% if rows %}
+      {% for item in ['publish','unpublish','enable','disable','archive','restore','delete'] %}<button name="action" value="{{ item }}">{{ item|title }} selected</button> {% endfor %}
+      <label><input type="checkbox" name="confirm"> Confirm removal of selected LIVE announcements</label>
+      {% if not q and not state and not category %}<button name="action" value="reorder">Save display order</button>{% endif %}
+    {% endif %}
+  </form>
+</section>
+{% if auto_rows and not q and not state and not category %}
+<section class="admin-panel">
+  <h2>Automatic announcements</h2>
+  <ul>{% for source, item in auto_rows.items() %}<li>{{ item[0] }} · {{ item[1] }}
+    <a href="{{ url_for('admin_live.edit',content=source) }}">Configure</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="admin-panel">
+  <h2>Appearance and publishing</h2>
+  <form method="post" class="editor-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>LIVE label<input name="label" maxlength="16" value="{{ settings.label }}" required></label>
+    {% for name,label in [('background','Background'),('text','Text'),('indicator','Status indicator')] %}<label>{{ label }}<input type="color" name="{{ name }}" value="{{ settings[name] }}"></label>{% endfor %}
+    <label>Loop duration (seconds)<input type="number" name="seconds" min="8" max="120" value="{{ settings.seconds }}" required></label>
+    <label>Font size (px)<input type="number" name="font" min="12" max="24" value="{{ settings.font }}" required></label>
+    <label>Maximum announcements<input type="number" name="maximum" min="1" max="30" value="{{ settings.maximum }}" required></label>
+    <label>Direction<select name="direction">{% for value in ['left','right'] %}<option {% if value==settings.direction %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label>Separator<select name="separator">{% for value in ['•','│','◆','✦'] %}<option {% if value==settings.separator %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    {% for name,label in [('visible','Display the ticker'),('automatic','Automatically include eligible published content'),('hover','Pause on hover'),('icons','Show announcement icons')] %}<label><input type="checkbox" name="{{ name }}" {% if settings[name] %}checked{% endif %}> {{ label }}</label>{% endfor %}
+    <button name="action" value="settings">Save settings</button>
+  </form>
+</section>
+<section class="admin-panel"><h2>Recent activity</h2>
+  <ul>{% for event in events %}<li>{{ event.created }} UTC · {{ event.actor }} · {{ event.action }}{% if event.update_id %} #{{ event.update_id }}{% endif %}</li>{% else %}<li>No changes yet.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

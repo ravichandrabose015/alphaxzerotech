@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block heading %}Training Enquiry {{ item.id }}{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_training.enquiries') }}">&larr; Training Enquiries</a>
+<section class="admin-panel media-panel">
+  <h2>{{ item.name }}</h2><dl class="media-enquiry-data">
+    <dt>Category</dt><dd>{{ categories[item.category] }}</dd><dt>Email</dt><dd>{{ item.email }}</dd><dt>Phone</dt><dd>{{ item.phone }}</dd>
+    <dt>Requirements</dt><dd>{{ item.requirements }}</dd><dt>Submitted and consented</dt><dd>{{ item.consent_at }}</dd>
+    {% for key,value in fields.items() if value %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}
+  </dl>
+  {% if item.resume_name %}<a href="{{ url_for('admin_training.resume',reference=item.id) }}">Download resume ({{ item.resume_name }})</a>{% endif %}
+</section>
+<section class="admin-panel media-panel">
+  <form method="post" class="editor-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Status<select name="status">{% for state in statuses %}<option {% if state==item.status %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
+    <label>Assigned administrator<select name="assigned_to"><option value="">Unassigned</option>{% for user in staff %}<option value="{{ user.id }}" {% if user.id==item.assigned_to %}selected{% endif %}>{{ user.username }}</option>{% endfor %}</select></label>
+    <label class="editor-wide">Internal notes<textarea name="notes" rows="5">{{ item.internal_notes }}</textarea></label>
+    <div class="media-toolbar editor-wide"><button class="primary-link" name="operation" value="save">Save</button>
+      {% if item.archived %}<button name="operation" value="restore">Restore</button>{% endif %}
+      <label><input type="checkbox" name="confirm" value="1">Confirm {{ 'permanent deletion' if item.archived else 'archiving' }}</label>
+      <button name="operation" value="{{ 'purge' if item.archived else 'archive' }}">{{ 'Permanently delete' if item.archived else 'Archive enquiry' }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

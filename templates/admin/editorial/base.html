@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ model.LABEL }}{% endblock %}
+{% block heading %}{{ model.LABEL }} · {% block screen %}Management{% endblock %}{% endblock %}
+{% block admin_head %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/editorial_admin.css',v=1) }}">
+<script defer src="{{ url_for('static',filename='js/editorial_admin.js',v=1) }}"></script>
+{% endblock %}
+{% block content %}
+{% set root='admin_' ~ model.KEY %}
+<nav class="ed-tabs" aria-label="{{ model.LABEL }} management">
+  <a href="{{ url_for(root ~ '.index') }}">Dashboard</a>
+  <a href="{{ url_for(root ~ '.index',area='all') }}">{{ 'All Research Records' if model.KEY=='research' else 'All Articles' if model.KEY=='blog' else 'All Case Studies' }}</a>
+  <a href="{{ url_for(root ~ '.edit') }}">{{ 'Add New Research' if model.KEY=='research' else 'Add New Article' if model.KEY=='blog' else 'Add New Case Study' }}</a>
+  {% for kind,label in model.TERMS.items() %}<a href="{{ url_for(root ~ '.manage',kind=kind) }}">{{ label }}</a>{% endfor %}
+  {% if model.KEY=='blog' %}<a href="{{ url_for(root ~ '.index', area='featured') }}">Featured Articles</a>{% endif %}
+  <a href="{{ url_for(root ~ '.media') }}">Media</a>
+  <a href="{{ url_for(root ~ '.settings') }}">Page Settings</a>
+  <a href="{{ url_for(root ~ '.index',area='archived') }}">Archive</a>
+  <a href="{{ url_for(root ~ '.index',area='trash') }}">Trash</a>
+</nav>
+{% if error %}<p class="ed-error" role="alert">{{ error }}</p>{% endif %}
+{% block workspace %}{% endblock %}
+{% endblock %}

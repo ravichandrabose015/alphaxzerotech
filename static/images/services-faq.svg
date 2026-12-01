@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#d3f4dc"/><stop offset="1" stop-color="#d3f4dc" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#31754c" stop-opacity=".36"/><stop offset="1" stop-color="#31754c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jade" x2="1" y2="1"><stop stop-color="#b6f3cd"/><stop offset=".6" stop-color="#48b576"/><stop offset="1" stop-color="#227347"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#eaf8ee"/><stop offset="1" stop-color="#aadbc1"/></linearGradient>
+    <linearGradient id="bubble" x2="1" y2="1"><stop stop-color="#effcf3" stop-opacity=".96"/><stop offset="1" stop-color="#a6e7bc" stop-opacity=".72"/></linearGradient>
+    <path id="question" d="M240 127C250 74 290 48 347 48C411 48 450 85 450 139C450 183 427 205 399 226C377 243 363 255 361 283L360 294Q360 305 348 305H307Q295 305 295 293V280C295 236 316 210 346 187C369 169 380 158 380 139C380 120 365 106 344 106C322 106 308 118 301 138Q298 150 287 150H251Q237 150 240 127Z"/>
+    <path id="chat" d="M20 0h106a18 18 0 0 1 18 18v29a18 18 0 0 1-18 18H30L8 73q-7 2-3-5l7-13A17 17 0 0 1 2 39V18A18 18 0 0 1 20 0Z"/>
+  </defs>
+  <ellipse cx="288" cy="230" rx="270" ry="209" fill="url(#glow)"/>
+  <ellipse cx="298" cy="407" rx="220" ry="22" fill="url(#shadow)"/>
+  <g stroke="#8ccea3" stroke-opacity=".65">
+    <g transform="translate(48 132)"><use href="#chat" fill="url(#bubble)"/><path d="M28 24h79m-79 17h42" fill="none" stroke="#51a970" stroke-width="7" stroke-linecap="round"/></g>
+    <g transform="translate(76 205)"><use href="#chat" fill="url(#bubble)"/><path d="M28 24h79m-79 17h42" fill="none" stroke="#51a970" stroke-width="7" stroke-linecap="round"/></g>
+    <g transform="translate(43 278)"><use href="#chat" fill="url(#bubble)"/><path d="M28 24h79m-79 17h42" fill="none" stroke="#51a970" stroke-width="7" stroke-linecap="round"/></g>
+  </g>
+  <use href="#question" transform="translate(18 -5)" fill="url(#jade)" stroke="#4bb978" stroke-width="2"/>
+  <use href="#question" fill="url(#glass)" stroke="#8ed7a7" stroke-width="2"/>
+  <circle cx="347" cy="360" r="40" fill="url(#jade)" stroke="#4bb978" stroke-width="2"/>
+  <circle cx="333" cy="364" r="38" fill="url(#glass)" stroke="#8ed7a7" stroke-width="2"/>
+  <path d="M238 280c17 14 36 20 51 23v37c0 31-20 51-51 66-31-15-51-35-51-66v-37c15-3 34-9 51-23Z" fill="url(#jade)" stroke="#80d99e" stroke-width="3"/>
+  <path d="M238 290c14 11 28 16 42 20v29c0 26-16 43-42 57-26-14-42-31-42-57v-29c14-4 28-9 42-20Z" fill="#248b51" fill-opacity=".58" stroke="#a7f4bc" stroke-opacity=".75"/>
+  <path d="m215 342 15 16 31-34" fill="none" stroke="#f3fff5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

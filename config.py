@@ -24,6 +24,8 @@ class Config:
     DATABASE = os.getenv("ALPHAX_DATABASE") or str(BASE_DIR / "database" / "alphax.db")
     MARKETPLACE_UPLOAD_ROOT = os.getenv("ALPHAX_TOOL_UPLOAD_ROOT") or str(BASE_DIR / "uploads" / "security_tools")
     CONTENT_HUB_UPLOAD_ROOT = os.getenv("ALPHAX_CONTENT_UPLOAD_ROOT") or str(BASE_DIR / "uploads" / "content_hub")
+    MEDIA_FFPROBE = os.getenv("ALPHAX_FFPROBE")
+    MEDIA_SCANNER = os.getenv("ALPHAX_MEDIA_SCANNER")
     MAX_CONTENT_LENGTH = int(os.getenv("ALPHAX_MAX_UPLOAD_MB", "512")) * 1024 * 1024
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

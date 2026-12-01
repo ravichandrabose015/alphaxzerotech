@@ -1,0 +1,22 @@
+{% set config = live_config or {} %}
+{% set posted = request.method=='POST' %}
+{% if not standalone %}<input type="hidden" name="live_form" value="1">
+{% set mode = request.form.get('live_mode') if posted else ('automatic' if not config else ('hide' if config.get('state')=='deleted' or (config.get('state')=='draft' and not config.get('enabled')) else 'show')) %}
+<label>Show in LIVE Updates<select name="live_mode">
+  <option value="automatic"{% if mode=='automatic' %} selected{% endif %}>{{ live_automatic_label or 'Use automatic setting' }}</option>
+  <option value="show"{% if mode=='show' %} selected{% endif %}>Customize this announcement</option>
+  <option value="hide"{% if mode=='hide' %} selected{% endif %}>Hide this announcement</option>
+</select></label>{% endif %}
+<div class="editor-grid live-fields">
+  <label>LIVE display title<input name="live_title" maxlength="100" value="{{ request.form.get('live_title',config.get('title','')) }}"></label>
+  <label>Announcement category<input name="live_category" maxlength="70" list="live-categories" value="{{ request.form.get('live_category',config.get('category','')) }}"></label>
+  <datalist id="live-categories">{% for category in live_categories %}<option value="{{ category }}">{% endfor %}</datalist>
+  <label>Public destination override<input name="live_destination" maxlength="500" value="{{ request.form.get('live_destination',config.get('destination','')) }}" placeholder="/training or https://…"></label>
+  <label>Display icon<select name="live_icon">{% for value,label in live_icons.items() %}<option value="{{ value }}" {% if request.form.get('live_icon',config.get('icon',''))==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Published Media Library icon<select name="live_media"><option value="">Use display icon</option>{% for asset in live_media_choices() %}<option value="{{ asset.id }}" {% if request.form.get('live_media',config.get('media') or 0)|int==asset.id %}selected{% endif %}>{{ asset.name }}</option>{% endfor %}</select></label>
+  <label>Priority<input type="number" name="live_priority" min="-100" max="100" value="{{ request.form.get('live_priority',config.get('priority',0)) }}"></label>
+  <label>Starts (UTC)<input type="datetime-local" name="live_starts" value="{{ request.form.get('live_starts',config.get('starts','')) }}"></label>
+  <label>Expires (UTC)<input type="datetime-local" name="live_expires" value="{{ request.form.get('live_expires',config.get('expires','')) }}"></label>
+  <label><input type="checkbox" name="live_pinned" {% if (request.form.get('live_pinned') if posted else config.get('pinned')) %}checked{% endif %}> Pin announcement</label>
+  <label><input type="checkbox" name="live_enabled" {% if (request.form.get('live_enabled') if posted else config.get('enabled',1)) %}checked{% endif %}> Enabled</label>
+</div>

@@ -1,0 +1,52 @@
+{% macro visual(asset,alt='',loading='lazy') %}
+{% if asset %}
+  {% if asset.mime.startswith('video/') %}<video src="{{ asset.src }}" controls preload="metadata" playsinline aria-label="{{ alt or 'Video' }}"></video>
+  {% else %}<img src="{{ asset.src }}" alt="{{ alt }}" loading="{{ loading }}">{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro breadcrumbs(crumbs,label,parent="") %}
+<nav class="insights-breadcrumb" aria-label="Breadcrumb"><ol>
+{% for crumb in crumbs %}<li>{% if loop.last %}<span aria-current="page">{{ label }}</span>
+{% else %}<a href="{{ url_for('home.index') if loop.first else (parent or crumb.item) }}">{{ crumb.name }}</a>{% endif %}</li>{% endfor %}
+</ol></nav>
+{% endmacro %}
+{% macro card(item) %}
+<article class="insights-card">
+  {% if item.cover_view %}<a class="insights-card-media" href="{{ item.href }}" tabindex="-1" aria-hidden="true">{{ visual(item.cover_view,item.cover_alt or item.title) }}</a>{% endif %}
+  <div class="insights-card-body">
+    <div class="insights-meta">
+      {% for label in [item.category,item.project_type,item.stage] if label %}<span>{{ label }}</span>{% endfor %}
+      {% if item.draft_preview %}<span>Private preview</span>{% endif %}
+    </div>
+    <h3><a href="{{ item.href }}">{{ item.title }}</a></h3>
+    {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+    {% if item.technologies %}<ul class="insights-card-tags">{% for technology in item.technologies[:4] %}<li>{{ technology }}</li>{% endfor %}</ul>{% endif %}
+    <div class="insights-card-foot">
+      {% if item.kind!='blog' and item.code %}<span>{{ item.code }}</span>{% endif %}
+      {% if item.contributor %}<span>{{ item.contributor }}</span>{% endif %}
+      {% if item.date_label %}<time datetime="{{ item.date_label }}">{{ item.date_label }}</time>{% endif %}
+      {% if item.reading_time %}<span>{{ item.reading_time }} min read</span>{% endif %}
+    </div>
+    <a class="insights-card-open" href="{{ item.href }}">{{ 'Preview' if item.draft_preview else 'View Research' if item.kind=='research' else 'Read Full Article' if item.kind=='blog' else 'View Case Study' if item.stage=='Completed' else 'View Project' }} <span aria-hidden="true">→</span></a>
+  </div>
+</article>
+{% endmacro %}
+{% macro content(block, format_text, table_rows, chart_rows) %}
+ {% if block.body %}
+  {% if block.format=='code' %}<pre><code>{{ block.body }}</code></pre>
+  {% elif block.format=='table' %}
+   {% set matrix=table_rows(block.body) %}{% if matrix %}<div class="editorial-table"><table><thead><tr>{% for cell in matrix[0] %}<th scope="col">{{ cell }}</th>{% endfor %}</tr></thead>
+   <tbody>{% for line in matrix[1:] %}<tr>{% for cell in line %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% elif block.format=='chart' %}
+   {% set bars, maximum=chart_rows(block.body) %}{% if bars %}<dl class="editorial-chart">{% for label,value in bars %}
+    <dt>{{ label }}</dt><dd><meter min="0" max="{{ maximum }}" value="{{ value }}">{{ value }}</meter> {{ value }}</dd>
+   {% endfor %}</dl>{% endif %}
+  {% else %}{{ format_text(block.body) }}{% endif %}
+ {% endif %}
+ {% if block.asset %}
+ <figure>{% if block.asset.mime.startswith('image/') %}<a class="insights-expand" href="{{ block.asset.src }}" target="_blank" rel="noopener" aria-label="{{ 'Open image' if not block.alt else 'Open image: ' ~ block.alt }}">{{ visual(block.asset,block.alt) }}</a>
+ {% else %}{{ visual(block.asset,block.alt) }}{% endif %}
+ {% if block.caption or block.credit %}<figcaption>{{ block.caption }}{% if block.credit %} {{ block.credit }}{% endif %}</figcaption>{% endif %}
+ </figure>
+ {% endif %}
+{% endmacro %}

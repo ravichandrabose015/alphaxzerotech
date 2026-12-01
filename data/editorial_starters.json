@@ -1,0 +1,26 @@
+{
+  "research": [
+    ["HTTP Security Header Analysis", "Web Application Security", "Plan a defensive review of browser security headers on authorized test deployments."],
+    ["Intelligent Network Security Gateway", "Network Security", "Design a gateway study covering network visibility, access policy and defensive monitoring."],
+    ["AI-Powered Threat Detection", "AI Security", "Define an evaluation plan for identifying suspicious events in labeled or synthetic logs."],
+    ["API Authentication Security Analysis", "API Security", "Plan a review of identity and token handling on locally controlled applications."],
+    ["Smart Contract Security Research", "Blockchain Security", "Define a review plan for authorization and auditing in sample contracts."],
+    ["Automated Phishing Detection Research", "Threat Detection", "Plan a study of warning signals in a labeled, non-production dataset."]
+  ],
+  "blog": [
+    ["Why Cybersecurity Matters for Modern Businesses", "Cybersecurity", "Cybersecurity protects the services customers depend on. Start by identifying critical data and systems, assigning owners, and practicing recovery."],
+    ["The Role of AI in Modern Cybersecurity", "AI and Security", "AI can help group alerts and summarize routine evidence. Verify its output, limit access to sensitive data, and keep people responsible for consequential decisions."],
+    ["Understanding HTTP Security Headers", "Web Security", "Security headers tell browsers how to handle a website. Document what each policy protects, test changes in staging, and review configuration regularly."],
+    ["How to Identify Phishing and Online Scams", "Cyber Awareness", "Pause when a message creates urgency, requests credentials or asks for a payment change. Verify the request through a trusted channel."],
+    ["Firewall, VPN and Network Security Explained", "Network Security", "A firewall filters traffic while a VPN provides a protected connection. Use both with strong identity controls, updates, and network segmentation."],
+    ["Understanding Blockchain and Web3 Security", "Blockchain Security", "Review wallet permissions, confirm transaction details, and keep recovery material offline. Verify software and service providers before granting access."]
+  ],
+  "projects": [
+    ["ALPHAX ZEROTECH Cybersecurity Platform", "Internal Platform", "Internal website and administration platform for AlphaX ZeroTech services, training and research."],
+    ["Centralized Threat Intelligence System", "Threat Intelligence", "Project concept for a source-attributed incident archive and visual dashboard."],
+    ["Intelligent Network Security Gateway", "Network Security", "Project concept for defensive network visibility and policy management in authorized environments."],
+    ["Custom Web Security Analyzer", "Application Security", "Project concept for reviewing agreed web security configuration and presenting defensive guidance."],
+    ["AI Security Monitoring and Automation", "Security Operations", "Project concept for grouping alerts and assisting security analysts with routine triage."],
+    ["AlphaX Training Management Platform", "Training Systems", "Internal concept for organizing learning materials, training programs and administrative publishing."]
+  ]
+}

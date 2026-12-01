@@ -1,0 +1,390 @@
+{
+  "research": [
+    {
+      "alt": "Illustration of a browser security policy console",
+      "tags": [
+        "HTTP",
+        "OWASP"
+      ],
+      "sections": [
+        [
+          "Technical background",
+          "Response headers communicate browser security policy. A review should separate headers that limit content execution, enforce transport security, or control embedding."
+        ],
+        [
+          "Research methodology",
+          "On authorized staging fixtures, record configured response headers, compare them with the intended policies, and check representative success, redirect and error responses. Evaluate compatibility in current browsers."
+        ],
+        [
+          "Research limitations",
+          "A header inventory cannot establish application security or replace verification of authorization and data handling."
+        ],
+        [
+          "References and official documentation",
+          "[MDN HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers)"
+        ]
+      ]
+    },
+    {
+      "alt": "Illustrated gateway linking cloud and office networks",
+      "tags": [
+        "Linux",
+        "Docker"
+      ],
+      "sections": [
+        [
+          "Technical background",
+          "A gateway combines policy enforcement and visibility across network boundaries."
+        ],
+        [
+          "Research methodology",
+          "Model device groups on an isolated network, document allowed paths, and check that allowed and denied traffic generate useful logs. Compare policy clarity and recovery after a configuration rollback."
+        ],
+        [
+          "References and official documentation",
+          "[NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)"
+        ]
+      ]
+    },
+    {
+      "alt": "Concept illustration of AI event monitoring",
+      "tags": [
+        "Python",
+        "AI"
+      ],
+      "sections": [
+        [
+          "Research methodology",
+          "Compare a rule-based alert baseline with an AI-assisted classifier on sanitized, labeled logs. Hold out examples for evaluation and track missed events, alert volume and reviewer time."
+        ],
+        [
+          "Research limitations",
+          "Synthetic logs can test workflow behavior but cannot establish production accuracy. Record any data drift and reviewer disagreement."
+        ],
+        [
+          "References and official documentation",
+          "[NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)"
+        ]
+      ]
+    },
+    {
+      "alt": "Identity verification shield connecting API components",
+      "tags": [
+        "FastAPI",
+        "OAuth"
+      ],
+      "sections": [
+        [
+          "Research methodology",
+          "Define expected access by role in a local API, then verify token expiration, account separation and actions across permitted test roles. Document mismatches as candidates for review."
+        ],
+        [
+          "Research limitations",
+          "The scope is locally controlled applications and documented credentials. External endpoints are outside the test plan."
+        ],
+        [
+          "References and official documentation",
+          "[OWASP API Security Project](https://owasp.org/www-project-api-security/)"
+        ]
+      ]
+    },
+    {
+      "alt": "Three linked blocks representing a smart contract ledger",
+      "tags": [
+        "Ethereum",
+        "Web3"
+      ],
+      "sections": [
+        [
+          "Research methodology",
+          "Review sample contracts on a local chain. Compare intended permissions with behavior in unit tests and review which operations should pause when dependencies fail."
+        ],
+        [
+          "Research limitations",
+          "This plan assesses a limited fixture set. It does not certify a production smart contract or provide investment advice."
+        ],
+        [
+          "References and official documentation",
+          "[Ethereum smart contract security](https://ethereum.org/en/developers/docs/smart-contracts/security/)"
+        ]
+      ]
+    },
+    {
+      "alt": "Concept inbox highlighting a suspicious message",
+      "tags": [
+        "Python",
+        "Email security"
+      ],
+      "sections": [
+        [
+          "Research methodology",
+          "Create labeled message examples with synthetic identities. Compare a human checklist with a classifier and evaluate whether explanations help reviewers catch false alarms."
+        ],
+        [
+          "Research limitations",
+          "A benchmark based on synthetic messages may miss language and writing styles found in production."
+        ],
+        [
+          "References and official documentation",
+          "[CISA Secure Our World](https://www.cisa.gov/secure-our-world)"
+        ]
+      ]
+    }
+  ],
+  "blog": [
+    {
+      "alt": "Illustration of a shield protecting a small business office",
+      "tags": [
+        "Business security",
+        "Cybersecurity Fundamentals"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## Start with the work your business depends on\n\nList critical services such as email, payroll and customer records. Identify the people who own them, where copies are held and what happens if access is lost. Prioritize protection by the effect an outage or disclosure would have on clients."
+        ],
+        [
+          "Security tips",
+          "- Require multifactor authentication for email, remote access and administrator accounts.\n- Keep software supported and use a predictable patching schedule.\n- Verify backups by restoring a representative file or workflow, and limit who can modify backup copies."
+        ],
+        [
+          "Conclusion",
+          "Give every critical service an owner and schedule a short recovery exercise. Record what worked and what must improve before the next exercise."
+        ],
+        [
+          "References",
+          "[NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)"
+        ]
+      ]
+    },
+    {
+      "alt": "Security analyst reviewing alerts with an AI assistant",
+      "tags": [
+        "AI",
+        "Security operations"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## Use AI where a human can check its work\n\nAI can summarize batches of alerts, suggest similar events or extract entities for a reviewer. Treat the output as a suggestion. Confirm critical claims against the original logs and keep a record of what the analyst approved."
+        ],
+        [
+          "Security tips",
+          "Start with sanitized, representative cases. Compare error patterns and review time with your current workflow. Restrict the data an AI tool can read and require approval before it can change a system or contact someone."
+        ],
+        [
+          "Conclusion",
+          "Expand use only where the tool demonstrably helps reviewers without hiding uncertainty. Measure missed incidents as well as faster handling."
+        ],
+        [
+          "References",
+          "[NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)"
+        ]
+      ]
+    },
+    {
+      "alt": "Browser window with layered security shields",
+      "tags": [
+        "HTTP",
+        "Web Application Security"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## What browsers learn from response headers\n\nA Content Security Policy can restrict the sources from which pages load content. Strict-Transport-Security tells supporting browsers to use HTTPS for future connections within its configured scope. The policies complement access checks performed by the application."
+        ],
+        [
+          "Security tips",
+          "Inventory representative routes and watch how redirects, error pages and cached responses behave. Test policy changes on staging and use a report-only policy where suitable before enforcing a new Content Security Policy."
+        ],
+        [
+          "Conclusion",
+          "Document why each policy is present and who can approve changes. Recheck after updates to hosting, caching or third-party scripts."
+        ],
+        [
+          "References",
+          "[MDN HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers)"
+        ]
+      ]
+    },
+    {
+      "alt": "Envelope with a warning symbol representing phishing",
+      "tags": [
+        "Phishing",
+        "Cybersecurity Awareness"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## Pause before taking action\n\nPhishing often relies on urgency, authority or familiarity. An unexpected request for a login, new bank details or a file attachment deserves a check, even when the sender looks familiar."
+        ],
+        [
+          "Security tips",
+          "- Open the organization's site from a bookmark or trusted address.\n- Verify payment or account changes through a known contact channel.\n- Use your organization's reporting tool. If you submitted credentials, tell IT promptly and follow its account recovery instructions."
+        ],
+        [
+          "Conclusion",
+          "Early reporting helps teams warn others and check whether accounts or devices were affected."
+        ],
+        [
+          "References",
+          "[CISA Secure Our World](https://www.cisa.gov/secure-our-world)"
+        ]
+      ]
+    },
+    {
+      "alt": "Illustration of a firewall and encrypted network connection",
+      "tags": [
+        "VPN",
+        "Network Security"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## Two controls with different responsibilities\n\nA firewall allows or blocks connections using policy. A virtual private network provides a protected connection between endpoints. A system using a VPN still needs identity checks, patched devices and access restrictions appropriate to its role."
+        ],
+        [
+          "Security tips",
+          "Keep remote access limited to staff who need it. Review firewall rules that allow broad access and remove obsolete entries after checking dependencies. Log important connections and restrict management interfaces."
+        ],
+        [
+          "Conclusion",
+          "Draw the main connection paths, assign each rule an owner and verify that the policy matches the business need."
+        ],
+        [
+          "References",
+          "[NIST Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)"
+        ]
+      ]
+    },
+    {
+      "alt": "Digital wallet and blockchain-themed security illustration",
+      "tags": [
+        "Blockchain",
+        "Web3"
+      ],
+      "sections": [
+        [
+          "Article content",
+          "## Know what a transaction authorizes\n\nA wallet signature can approve more than a single transfer. Review the destination, network, requested permission and scope before signing. Compare the information with the official app and verify high-impact transfers independently."
+        ],
+        [
+          "Security tips",
+          "Keep recovery material offline and private. Review permissions you granted to applications and separate everyday accounts from holdings used for long-term storage. Stop if a site requests recovery words."
+        ],
+        [
+          "Conclusion",
+          "Choose a routine that makes mistakes easier to catch. Understand the permission, verify the service and keep backups under your control."
+        ],
+        [
+          "References",
+          "[Ethereum security and scam prevention](https://ethereum.org/en/security/)"
+        ]
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "alt": "Concept illustration of a cybersecurity services website on a laptop",
+      "tags": [
+        "Flask",
+        "SQLite"
+      ],
+      "sections": [
+        [
+          "Project objectives",
+          "Bring services, training and research into one public site with independent editorial workflows."
+        ],
+        [
+          "Development process",
+          "Use reusable templates and preserve private drafts, per-page settings and audited publication transitions."
+        ]
+      ]
+    },
+    {
+      "alt": "Illustrated incident dashboard and world map concept",
+      "tags": [
+        "Python",
+        "SQLite"
+      ],
+      "sections": [
+        [
+          "Project objectives",
+          "Organize source-attributed incidents and advisories for browsing."
+        ],
+        [
+          "Proposed solution",
+          "Keep dated records and original source links together. Show reported affected locations and label the coverage of historical datasets."
+        ]
+      ]
+    },
+    {
+      "alt": "Concept illustration of a secure gateway connecting network components",
+      "tags": [
+        "Linux",
+        "Docker"
+      ],
+      "sections": [
+        [
+          "Problem statement",
+          "Smaller teams need a clear view of which network paths are allowed and why."
+        ],
+        [
+          "Proposed solution",
+          "Prototype locally controlled traffic policies, concise logging and a reversible approval process for rules."
+        ]
+      ]
+    },
+    {
+      "alt": "Concept illustration of a web configuration review console",
+      "tags": [
+        "Python",
+        "HTTP"
+      ],
+      "sections": [
+        [
+          "Project objectives",
+          "Give authorized operators a repeatable way to review defensive web configuration."
+        ],
+        [
+          "Proposed solution",
+          "Summarize observed settings alongside their intended policy and record the authorized test scope with each review."
+        ]
+      ]
+    },
+    {
+      "alt": "Illustration of a security operations monitoring console",
+      "tags": [
+        "Python",
+        "AI"
+      ],
+      "sections": [
+        [
+          "Project objectives",
+          "Reduce manual triage by grouping alerts and summarizing references to supporting evidence."
+        ],
+        [
+          "Proposed solution",
+          "Require analysts to verify conclusions and approve any automation that would affect another system."
+        ]
+      ]
+    },
+    {
+      "alt": "Concept illustration of a cybersecurity learning dashboard",
+      "tags": [
+        "Flask",
+        "SQLite"
+      ],
+      "sections": [
+        [
+          "Project objectives",
+          "Support structured lessons and training enquiries alongside a public program catalogue."
+        ],
+        [
+          "Proposed solution",
+          "Separate course material, public program descriptions and administrator-managed publication settings."
+        ]
+      ]
+    }
+  ]
+}

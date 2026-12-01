@@ -7,6 +7,13 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/system.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_content.css') }}?v=20260828-1">
+  <style>
+    fieldset:has(select[name="live_mode"] option:checked:not([value="show"])) .live-fields { display: none; }
+    .live-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: 12px; margin-top: 12px; }
+    [data-live-list] li { margin-block: 8px; }
+    [data-live-list] li[draggable="true"] { cursor: grab; }
+  </style>
+  {% block admin_head %}{% endblock %}
   {% include 'brand_head.html' %}
 </head>
 <body class="admin-system">
@@ -14,18 +21,37 @@
     <a class="system-brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='images/logo-transparent.png') }}" alt="AlphaX ZeroTech"><span><b>AlphaX</b> ZeroTech<small>Administrator Panel</small></span></a>
     <nav>
       <span>Workspace</span>
+      {% if current_admin()['role'] in ['super_admin','admin'] %}
       <a class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Overview</a>
       <a class="{% if request.endpoint in ['admin.enquiries','admin.enquiry_details'] %}active{% endif %}" href="{{ url_for('admin.enquiries') }}">Enquiries</a>
       <a class="{% if request.endpoint == 'admin.website_management' %}active{% endif %}" href="{{ url_for('admin.website_management') }}">Home, Services & Company</a>
+      <a href="{{ url_for('admin_home_footer.manage') }}" {% if request.blueprint == 'admin_home_footer' %}class="active" aria-current="page"{% endif %}>Home Footer</a>
+      <a href="{{ url_for('admin_about.manage') }}" {% if request.blueprint == 'admin_about' %}class="active" aria-current="page"{% endif %}>About Page</a>
+      <a href="{{ url_for('admin_training.index') }}">Training Management</a>
+      <a href="{{ url_for('admin_live.index') }}">LIVE Updates</a>
+      {% for key,label in [('research','Security Research Management'),('blog','Blog & Articles Management'),('projects','Case Studies Management')] %}
+        <a class="{% if request.blueprint=='admin_' ~ key %}active{% endif %}" href="{{ url_for('admin_' ~ key ~ '.index') }}">{{ label }}</a>
+      {% endfor %}
+      <a class="{% if request.blueprint == 'admin_intelligence' %}active{% endif %}" href="{{ url_for('admin_intelligence.index') }}">Threat Intelligence Center</a>
+      {% endif %}
+      {% if can_media('view') %}<a href="{{ url_for('admin_media.index') }}">Media Library</a>{% endif %}
+      {% if can_media('audit') %}<a href="{{ url_for('admin_media.audit') }}">Media Audit</a>{% endif %}
+      {% if can_media('permissions') %}<a href="{{ url_for('admin_media.permissions') }}">Media Permissions</a>{% endif %}
       {% if current_admin()['role'] == 'super_admin' %}
       <span>Publishing Studio</span>
+      <a class="{% if request.blueprint == 'admin_services' %}active{% endif %}" href="{{ url_for('admin_services.index') }}">Service Management</a>
       <a class="{% if request.blueprint == 'admin_tools' %}active{% endif %}" href="{{ url_for('admin_tools.index') }}">Security Tools</a>
-      <a class="{% if request.blueprint=='admin_content' and request.view_args.get('module')=='training' %}active{% endif %}" href="{{ url_for('admin_content.index',module='training') }}">Courses</a>
-      <a class="{% if request.blueprint=='admin_content' and request.view_args.get('module')=='threat' %}active{% endif %}" href="{{ url_for('admin_content.index',module='threat') }}">Threat Intelligence</a>
-      <a href="{{ url_for('admin_content.index',module='resource',category='Research') }}">Research</a>
-      <a href="{{ url_for('admin_content.index',module='resource',category='Blog') }}">Blog</a>
-      <a href="{{ url_for('admin_content.index',module='resource',category='Case Studies') }}">Case Studies</a>
-      <a href="{{ url_for('admin_content.index',module='resource',category='News') }}">News & Ticker</a>
+      {% if request.blueprint == 'admin_tools' %}
+      <a href="{{ url_for('admin_tools.index') }}">Knowledge Directory</a>
+      <a href="{{ url_for('admin_tools.create') }}">Add New Tool</a>
+      <a href="{{ url_for('admin_tools.index', kind='category') }}">Manage Tool Categories</a>
+      <a href="{{ url_for('admin_tools.index', kind='development') }}">Development Categories</a>
+      <a href="{{ url_for('admin_tools.index', kind='solution') }}">Software Solutions</a>
+      <a href="{{ url_for('admin_tools.index', kind='technology') }}">Technologies</a>
+      <a href="{{ url_for('admin_tools.index', kind='process') }}">Development Process</a>
+      {% endif %}
+      <a class="{% if request.blueprint=='admin_content' and request.view_args.get('module')=='threat' %}active{% endif %}" href="{{ url_for('admin_content.index',module='threat') }}">Existing Threat Reports</a>
+      <a href="{{ url_for('admin_content.index',module='resource',category='News') }}">News archive</a>
       <a href="{{ url_for('admin_content.index',module='resource',category='Downloads') }}">Downloads</a>
       <a class="{% if request.blueprint=='admin_content' and request.view_args.get('module')=='resource' and not request.args.get('category') %}active{% endif %}" href="{{ url_for('admin_content.index',module='resource') }}">All Resources</a>
       {% endif %}

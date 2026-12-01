@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% from "training_media.html" import media_visual %}
+{% block heading %}Training Draft Preview{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/training_portal.css') }}">{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_training.edit',record_id=item.id) }}">&larr; Return to editor</a>
+<article class="tp-page tp-card">
+  {{ media_visual(item,'visual',true,'tp-featured-art') }}
+  {{ media_visual(item,'icon',true,'tp-icon') }}
+  <h2>{{ item.name }}</h2><p>{{ item.description }}</p>
+  <dl>{% for key,value in item.settings.items() if value and not key.endswith('_link') %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+</article>
+{% endblock %}

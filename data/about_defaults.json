@@ -1,0 +1,170 @@
+{
+  "seo": {
+    "title": "About Us | AlphaX ZeroTech",
+    "description": "Meet Ravichandran B, Founder and Owner of AlphaX ZeroTech."
+  },
+  "hero": {
+    "visible": true,
+    "kicker": "About Us",
+    "title": "Building a Safer Digital Future",
+    "description": "AlphaX ZeroTech helps organisations understand risk, strengthen security and respond with confidence.",
+    "primary_label": "Contact Me",
+    "primary_url": "/contact",
+    "secondary_label": "My Services",
+    "secondary_url": "/services",
+    "email": "alphaxzerotech@gmail.com",
+    "email_label": "Email AlphaX ZeroTech"
+  },
+  "founder": {
+    "visible": true,
+    "kicker": "Founder & Owner",
+    "name": "Ravichandran B",
+    "role": "Cybersecurity Analyst | Ethical Hacker | VAPT Specialist",
+    "location": "Rajapalayam, Tamil Nadu, India",
+    "email": "alphaxzerotech@gmail.com",
+    "bio_title": "About Me",
+    "bio": "Cybersecurity enthusiast with hands-on experience in penetration testing, vulnerability assessment, web application security and network security. I am passionate about learning, solving real-world security challenges and contributing to a safer digital ecosystem."
+  },
+  "services": {
+    "visible": true,
+    "kicker": "What I Do",
+    "title": "Securing Businesses, Protecting Digital Future",
+    "cards": [
+      {
+        "icon": "shield",
+        "title": "Security Assessments",
+        "description": "Identify security weaknesses and assess risk in your systems and infrastructure."
+      },
+      {
+        "icon": "target",
+        "title": "Penetration Testing",
+        "description": "Simulate real-world attacks to find vulnerabilities before attackers do."
+      },
+      {
+        "icon": "search",
+        "title": "Vulnerability Scanning",
+        "description": "Automated scanning to detect and prioritize security vulnerabilities."
+      },
+      {
+        "icon": "code",
+        "title": "Secure Code Review",
+        "description": "Review code for security flaws and ensure secure development practices."
+      },
+      {
+        "icon": "consult",
+        "title": "Security Consulting",
+        "description": "Strategic security guidance to strengthen your overall security posture."
+      },
+      {
+        "icon": "alert",
+        "title": "Incident Response",
+        "description": "Detect, respond and mitigate security incidents quickly and effectively."
+      }
+    ]
+  },
+  "expertise": {
+    "visible": true,
+    "kicker": "My Expertise",
+    "title": "Skills. Tools. Technologies.",
+    "cards": [
+      {
+        "icon": "shield",
+        "title": "Penetration Testing",
+        "description": "Kali Linux, Metasploit, Nmap, Nessus, SQLMap, Hydra, Nikto, Aircrack-ng"
+      },
+      {
+        "icon": "globe",
+        "title": "Web Application Security",
+        "description": "OWASP Top 10, Burp Suite, ZAP, XSS, SQLi, CSRF, IDOR, API Testing"
+      },
+      {
+        "icon": "network",
+        "title": "Network Security",
+        "description": "Wireshark, Firewalls, IDS/IPS, TCP/IP, DNS, HTTP/HTTPS, VPN, OSI Model"
+      },
+      {
+        "icon": "monitor",
+        "title": "SIEM & Monitoring",
+        "description": "Splunk, Log Analysis, Alert Monitoring, Incident Detection, Dashboards"
+      },
+      {
+        "icon": "bot",
+        "title": "Security Automation",
+        "description": "Python Scripting, Bash, Automation Tools, Custom Security Solutions"
+      },
+      {
+        "icon": "cloud",
+        "title": "Linux & Cloud",
+        "description": "Linux (Kali, Ubuntu), AWS EC2, Windows, Server Administration"
+      }
+    ]
+  },
+  "why": {
+    "visible": true,
+    "kicker": "Why Choose AlphaX ZeroTech",
+    "title": "Your Security is My Priority",
+    "cards": [
+      {
+        "icon": "user",
+        "title": "Personalized Approach",
+        "description": "Direct and personal attention for every client."
+      },
+      {
+        "icon": "message",
+        "title": "Transparent Process",
+        "description": "Clear communication and transparent methodologies."
+      },
+      {
+        "icon": "shield",
+        "title": "Fast Response",
+        "description": "Quick turnaround and fast incident response."
+      },
+      {
+        "icon": "code",
+        "title": "Modern Techniques",
+        "description": "Using latest tools and industry best practices."
+      },
+      {
+        "icon": "lock",
+        "title": "Confidential & Trusted",
+        "description": "Your data and privacy are always protected."
+      },
+      {
+        "icon": "support",
+        "title": "Continuous Support",
+        "description": "Support even after the engagement is complete."
+      }
+    ]
+  },
+  "mission": {
+    "visible": true,
+    "title": "My Mission",
+    "description": "To help organizations strengthen their digital security by identifying vulnerabilities, assessing risks and providing practical security solutions. I am committed to building a secure digital world through knowledge, innovation and continuous learning."
+  },
+  "vision": {
+    "visible": true,
+    "title": "My Vision",
+    "description": "To become a trusted cybersecurity expert and a leading force in cybersecurity services, helping businesses of all sizes stay secure in an evolving digital landscape through ethical practices and advanced security solutions."
+  },
+  "cta": {
+    "visible": true,
+    "title": "Ready to Secure Your Business?",
+    "description": "Let’s work together to protect your digital assets and build a stronger, safer and more secure future.",
+    "primary_label": "Request Consultation",
+    "primary_url": "/contact",
+    "secondary_label": "Contact Me",
+    "secondary_url": "/contact"
+  },
+  "footer": {
+    "copyright": "AlphaX ZeroTech. All rights reserved.",
+    "privacy_label": "Privacy Policy",
+    "privacy_url": "#",
+    "terms_label": "Terms of Service",
+    "terms_url": "#"
+  },
+  "portrait": {
+    "mode": "original",
+    "asset": null,
+    "alt": "Ravichandran B, Founder and Owner of AlphaX ZeroTech"
+  }
+}

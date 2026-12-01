@@ -1,138 +1,307 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from datetime import date
+from pathlib import PurePosixPath
+import re
+from sqlite3 import Error as DatabaseError, IntegrityError
+from urllib.parse import unquote, urlsplit
 
-from database.marketplace_database import MarketplaceUnavailable, is_configured
-from database.security_tools import (
-    admin_categories, create_tool, get_tool, list_admin_tools, marketplace_counts,
-    tool_action, update_tool,
+from flask import (
+    Blueprint, abort, current_app, flash, make_response, redirect, render_template, request, url_for,
+)
+
+from database.database import get_db
+from database.security_tools_content import (
+    change_status, get_entry, insert_content, list_categories, list_entries, update_content,
 )
 from routes.admin import audit
-from security.auth import current_admin, super_admin_required
+from routes.security_tools import serve_tool_image
+from security.auth import super_admin_required
 from security.csrf import validate_csrf
-from services.tool_storage import save_multiple, save_upload
-from utils.tool_validators import validate_tool_form
+from services.tool_storage import resolve_upload, save_tool_image
 
 
 admin_tools_blueprint = Blueprint("admin_tools", __name__, url_prefix="/admin/security-tools")
 
+SECTIONS = {
+    "tool": ("Knowledge Directory", "Tool"),
+    "category": ("Manage Tool Categories", "Tool Category"),
+    "development": ("Development Categories", "Development Category"),
+    "solution": ("Software Solutions", "Software Solution"),
+    "technology": ("Technologies", "Technology"),
+    "process": ("Development Process", "Process Step"),
+}
+FIELDS = {
+    "tool": (
+        ("tool_type", "Tool Type", 100), ("overview", "Technical Overview", 8000),
+        ("features", "Key Features (one per line)", 4000), ("use_cases", "Primary Use Cases (one per line)", 4000),
+        ("platforms", "Supported Platforms", 300), ("developer", "Developer or Organization", 200),
+        ("license", "License", 300), ("maintenance", "Maintenance Status", 100),
+        ("website", "Official Website URL", 1200), ("documentation", "Official Documentation URL", 1200),
+        ("reviewed", "Last Reviewed Date", 10), ("technical", "Additional Technical Information", 8000),
+    ),
+    "category": (),
+    "development": (("detail", "Detailed Description", 4000), ("examples", "Example Solutions (one per line)", 4000)),
+    "solution": (("platforms", "Supported Platforms", 300), ("examples", "Example Use Cases (one per line)", 4000)),
+    "technology": (),
+    "process": (("step_number", "Step Number", 3),),
+}
+ICONS = ("shield", "network", "browser", "automation", "ai", "monitor", "dashboard", "cloud",
+         "code", "desktop", "mail", "investigate", "document", "database")
+IMAGE_KINDS = {"tool", "solution", "technology"}
+STATUSES = ("draft", "published", "archived")
+ACTIONS = {"publish": "published", "unpublish": "draft", "archive": "archived",
+           "delete": "deleted", "restore": "draft"}
+SOFTWARE_SUFFIXES = {".zip", ".7z", ".tar", ".gz", ".tgz", ".msi", ".exe", ".deb",
+                     ".rpm", ".dmg", ".pkg", ".apk", ".jar", ".whl"}
 
-def _save_form_files(creating=False):
-    thumbnail = save_upload(request.files.get("thumbnail"), "thumbnail")
-    banner = save_upload(request.files.get("banner"), "banner")
-    tool_file = save_upload(request.files.get("tool_file"), "tool_file")
-    documentation = save_upload(request.files.get("documentation"), "documentation")
-    gallery = save_multiple(request.files.getlist("gallery_images"), "gallery")
-    screenshots = save_multiple(request.files.getlist("screenshots"), "screenshots")
-    return {
-        "thumbnail": thumbnail["path"] if thumbnail else ("/static/images/tools/default.svg" if creating else None),
-        "banner": banner["path"] if banner else ("/static/images/tools/default.svg" if creating else None),
-        "gallery": gallery,
-        "tool_file": tool_file["path"] if tool_file else ("" if creating else None),
-        "tool_file_name": tool_file["name"] if tool_file else ("" if creating else None),
-        "tool_file_sha256": tool_file["sha256"] if tool_file else ("" if creating else None),
-        "documentation": documentation["path"] if documentation else ("" if creating else None),
-        "screenshots": screenshots,
+
+def _section():
+    kind = request.args.get("kind", "tool")
+    if kind not in SECTIONS:
+        abort(404)
+    return kind
+
+
+def _valid_url(value):
+    if not value or any(character.isspace() or ord(character) < 32 for character in value) or "\\" in value:
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme in {"https", "http"} and bool(parsed.hostname) and parsed.username is None
+            and PurePosixPath(unquote(parsed.path)).suffix.lower() not in SOFTWARE_SUFFIXES
+        )
+    except ValueError:
+        return False
+
+
+def _publish_error(kind, values, category):
+    if not values["description"] and kind != "category":
+        return "Enter a description before publishing."
+    if kind != "tool":
+        return None
+    if category["status"] != "published":
+        return "Publish the tool category first."
+    required = {"tool_type", "overview", "features", "use_cases", "platforms", "developer",
+                "license", "maintenance", "website", "documentation", "reviewed"}
+    if any(not values["content"].get(key) for key in required):
+        return "Complete the technical information, official links and review date before publishing."
+    return None
+
+
+def _form_values(kind):
+    values = {key: request.form.get(key, "").strip() for key in ("slug", "name", "description", "icon", "status")}
+    values["display_order"] = request.form.get("display_order", type=int)
+    values["category_id"] = request.form.get("category_id", type=int)
+    values["content"] = {key: request.form.get(key, "").strip() for key, _, _ in FIELDS[kind]}
+    errors = []
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", values["slug"]) or len(values["slug"]) > 190:
+        errors.append("Enter a unique slug of up to 190 lowercase letters, digits and single dashes.")
+    if not 0 < len(values["name"]) <= 160:
+        errors.append("Enter a name of up to 160 characters.")
+    if len(values["description"]) > 450:
+        errors.append("The description must be at most 450 characters.")
+    if values["status"] not in STATUSES or values["icon"] not in ICONS:
+        errors.append("Choose a valid status and icon.")
+    if values["display_order"] is None or not 0 <= values["display_order"] <= 9999:
+        errors.append("Display order must be a whole number from 0 to 9999.")
+    for key, label, limit in FIELDS[kind]:
+        if len(values["content"][key]) > limit:
+            errors.append(f"{label} must be at most {limit} characters.")
+    if kind == "tool":
+        for key in ("website", "documentation"):
+            if values["content"][key] and not _valid_url(values["content"][key]):
+                errors.append("Use official HTTP or HTTPS pages without credentials or direct software files.")
+        reviewed = values["content"]["reviewed"]
+        if reviewed:
+            try:
+                if date.fromisoformat(reviewed).isoformat() != reviewed or date.fromisoformat(reviewed) > date.today():
+                    raise ValueError
+            except ValueError:
+                errors.append("Enter a review date in YYYY-MM-DD format on or before today.")
+    if kind == "process":
+        step = values["content"]["step_number"]
+        if not re.fullmatch(r"[0-9]{1,3}", step) or int(step) < 1:
+            errors.append("Enter a step number from 1 to 999.")
+    return values, errors
+
+
+def _category(values):
+    category = get_entry(values["category_id"])
+    return category if category and category["kind"] == "category" else None
+
+
+def _redirect_to_list(kind):
+    return redirect(url_for("admin_tools.index", kind=kind if kind != "tool" else None), code=303)
+
+
+def _no_store(template, **context):
+    response = make_response(render_template(template, **context))
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+def _manage(kind, entry=None):
+    values = dict(entry) if entry else {
+        "icon": "shield", "display_order": 100, "status": "draft", "content": {},
     }
+    revision = entry["revision"] if entry else None
+    errors = []
+    if request.method == "POST":
+        validate_csrf()
+        values, errors = _form_values(kind)
+        revision = request.form.get("revision", type=int)
+        operation = request.form.get("operation", "save")
+        if operation not in {"save", "draft", "preview"}:
+            abort(400)
+        if operation == "draft":
+            values["status"] = "draft"
+        if operation == "preview" and kind != "tool":
+            abort(400)
+        if set(request.files) - {"image"} or ("image" in request.files and kind not in IMAGE_KINDS):
+            errors.append("Only a logo or illustration image can be uploaded.")
+        if entry and revision != entry["revision"]:
+            errors.append("This record changed after you opened it. Reopen it before saving.")
+        if not errors:
+            db = get_db()
+            saved_image = None
+            saved = False
+            try:
+                with db:
+                    db.execute("BEGIN IMMEDIATE")
+                    category = _category(values) if kind == "tool" else None
+                    if kind == "tool" and not category:
+                        raise ValueError("Choose an existing tool category.")
+                    if operation == "preview":
+                        return _no_store(
+                            "security_tool_detail.html", preview=True,
+                            tool={**values, "category_name": category["name"],
+                                  "image_path": entry["image_path"] if entry else "",
+                                  "id": entry["id"] if entry else None},
+                        )
+                    error = _publish_error(kind, values, category) if values["status"] == "published" else None
+                    if error:
+                        raise ValueError(error)
+                    saved_image = save_tool_image(request.files.get("image"))
+                    image_path = saved_image if saved_image else ("" if request.form.get("remove_image") else None)
+                    if entry:
+                        entry_id = entry["id"]
+                        if not update_content(entry_id, revision, values, category["id"] if category else None, image_path):
+                            raise ValueError("This record changed while saving. Reopen it before retrying.")
+                    else:
+                        entry_id = insert_content(kind, values, category["id"] if category else None, image_path or "")
+                saved = True
+            except IntegrityError:
+                errors.append("This slug is already in use in this section.")
+            except ValueError as error:
+                errors.append(str(error))
+            except (DatabaseError, OSError):
+                current_app.logger.exception("Could not save Security Tools content")
+                errors.append("The record could not be saved. Try again.")
+            finally:
+                if saved_image and not saved:
+                    try:
+                        resolve_upload(saved_image).unlink(missing_ok=True)
+                    except OSError:
+                        current_app.logger.warning("Could not remove an unused tool image", exc_info=True)
+            if saved:
+                audit("security_tools_updated" if entry else "security_tools_created", kind, str(entry_id), values["name"])
+                flash("Content saved.", "success")
+                return _redirect_to_list(kind)
+    return render_template(
+        "admin/tools/form.html", kind=kind, section=SECTIONS[kind], entry=entry, values=values,
+        icons=ICONS, fields=FIELDS[kind], statuses=STATUSES, categories=list_categories() if kind == "tool" else [],
+        errors=errors, revision=revision, supports_image=kind in IMAGE_KINDS,
+    ), (400 if errors else 200)
 
 
 @admin_tools_blueprint.get("/")
 @super_admin_required
 def index():
+    kind = _section()
     query = request.args.get("q", "").strip()[:120]
-    status = request.args.get("status", "").strip()[:20]
-    category = request.args.get("category", "").strip()[:120]
-    try:
-        tools = list_admin_tools(query, status, category)
-        categories = admin_categories()
-        counts = marketplace_counts()
-        database_ready = True
-        error = None
-    except MarketplaceUnavailable as exception:
-        tools, categories, counts = [], [], {"total": 0, "published": 0, "draft": 0, "unpublished": 0, "archived": 0, "deleted": 0}
-        database_ready = False
-        error = str(exception)
+    status = request.args.get("status", "")
+    status = status if status in (*STATUSES, "deleted") else ""
+    category = request.args.get("category", "")[:120] if kind == "tool" else ""
+    page = max(1, request.args.get("page", 1, type=int))
+    records, total, page, pages = list_entries(kind, query, category, status, page=page, per_page=24)
+    categories = list_categories() if kind in {"tool", "category"} else []
+    tool_counts = {item["id"]: item["tool_count"] for item in categories}
     return render_template(
-        "admin/tools/index.html", tools=tools, categories=categories, counts=counts,
-        query=query, selected_status=status, selected_category=category,
-        database_ready=database_ready, database_configured=is_configured(), error=error,
+        "admin/tools/index.html", kind=kind, section=SECTIONS[kind], records=records,
+        statuses=(*STATUSES, "deleted"), selected_status=status, categories=categories, selected_category=category,
+        query=query, total=total, page=page, pages=pages, tool_counts=tool_counts,
     )
 
 
 @admin_tools_blueprint.route("/new", methods=["GET", "POST"])
 @super_admin_required
 def create():
-    errors, values = [], {}
-    try:
-        marketplace_counts()
-    except MarketplaceUnavailable as error:
-        flash(str(error), "error")
-        return redirect(url_for("admin_tools.index"))
-    if request.method == "POST":
-        validate_csrf()
-        values, errors = validate_tool_form(request.form, creating=True)
-        try:
-            files = _save_form_files(creating=True)
-        except ValueError as error:
-            errors.append(str(error))
-            files = None
-        if not errors and files:
-            try:
-                tool = create_tool(values, files, current_admin()["id"])
-            except MarketplaceUnavailable as error:
-                errors.append(str(error))
-            else:
-                audit("security_tool_created", "security_tool", str(tool["id"]), tool["name"])
-                flash(f"{tool['name']} created successfully.", "success")
-                return redirect(url_for("admin_tools.index"))
-    return render_template("admin/tools/form.html", tool=None, values=values, errors=errors, creating=True)
+    return _manage(_section())
 
 
 @admin_tools_blueprint.route("/<int:tool_id>/edit", methods=["GET", "POST"])
 @super_admin_required
 def edit(tool_id):
-    try:
-        tool = get_tool(tool_id)
-    except MarketplaceUnavailable as error:
-        flash(str(error), "error")
-        return redirect(url_for("admin_tools.index"))
-    if tool is None:
-        return render_template("404.html"), 404
-    errors, values = [], {}
-    if request.method == "POST":
-        validate_csrf()
-        values, errors = validate_tool_form(request.form, creating=False)
-        try:
-            files = _save_form_files(creating=False)
-        except ValueError as error:
-            errors.append(str(error))
-            files = None
-        if not errors and files is not None:
-            try:
-                updated = update_tool(tool_id, values, files, current_admin()["id"])
-            except MarketplaceUnavailable as error:
-                errors.append(str(error))
-            else:
-                audit("security_tool_updated", "security_tool", str(tool_id), updated["name"])
-                flash(f"{updated['name']} updated successfully.", "success")
-                return redirect(url_for("admin_tools.index"))
-    return render_template("admin/tools/form.html", tool=tool, values=values, errors=errors, creating=False)
+    entry = get_entry(tool_id)
+    if not entry:
+        abort(404)
+    return _manage(entry["kind"], entry)
+
+
+@admin_tools_blueprint.get("/<int:tool_id>/preview")
+@super_admin_required
+def preview(tool_id):
+    entry = get_entry(tool_id)
+    if not entry or entry["kind"] != "tool":
+        abort(404)
+    return _no_store("security_tool_detail.html", tool=entry, preview=True)
+
+
+@admin_tools_blueprint.get("/<int:tool_id>/image")
+@super_admin_required
+def image(tool_id):
+    entry = get_entry(tool_id)
+    if not entry:
+        abort(404)
+    return serve_tool_image(entry["image_path"], private=True)
 
 
 @admin_tools_blueprint.post("/<int:tool_id>/action")
 @super_admin_required
 def action(tool_id):
     validate_csrf()
-    action_name = request.form.get("action", "")
+    operation = request.form.get("action")
+    status = ACTIONS.get(operation)
+    if not status:
+        abort(400)
+    db = get_db()
+    entry = None
     try:
-        changed = tool_action(
-            tool_id, action_name, current_admin()["id"],
-            request.form.get("display_order") if action_name == "order" else None,
-        )
-    except (MarketplaceUnavailable, ValueError) as error:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            entry = get_entry(tool_id, include_deleted=operation == "restore")
+            if not entry:
+                abort(404)
+            if operation == "restore" and entry["status"] != "deleted":
+                abort(400)
+            if request.form.get("revision", type=int) != entry["revision"]:
+                raise ValueError("This record changed. Refresh the list before retrying.")
+            if status == "published":
+                category = _category(entry) if entry["kind"] == "tool" else None
+                if entry["kind"] == "tool" and not category:
+                    raise ValueError("Assign an existing tool category before publishing.")
+                error = _publish_error(entry["kind"], entry, category)
+                if error:
+                    raise ValueError(error)
+            changed = change_status(entry, status)
+    except ValueError as error:
         flash(str(error), "error")
+    except DatabaseError:
+        current_app.logger.exception("Could not change Security Tools publication status")
+        flash("The status could not be changed. Try again.", "error")
     else:
         if changed:
-            audit(f"security_tool_{action_name}", "security_tool", str(tool_id))
-            flash(f"Tool action '{action_name}' completed.", "success")
-        else:
-            flash("Security tool was not found.", "error")
-    return redirect(url_for("admin_tools.index"))
+            audit(f"security_tools_{operation}", entry["kind"], str(tool_id), entry["name"])
+            flash("Publication status updated.", "success")
+    return _redirect_to_list(entry["kind"] if entry else "tool")

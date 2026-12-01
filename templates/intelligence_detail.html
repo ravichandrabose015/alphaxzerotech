@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "intelligence_components.html" import icon, asset %}
+{% block title %}{{ entry.title }} | AlphaX ZeroTech{% endblock %}
+{% block description %}{{ entry.summary }}{% endblock %}
+{% block page_name %}threat-intelligence{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/intelligence.css',v=1) }}">{% endblock %}
+{% block content %}
+<article class="intel">
+  <header class="intel-hero"><div class="container">
+    <a href="{{ url_for('content_hub.threats',kind=entry.kind,_anchor='analytics') }}">← {{ kinds[entry.kind] }}</a>
+    <p class="intel-overline">{{ categories[entry.category][0] }}</p><h1>{{ entry.title }}</h1><p>{{ entry.summary }}</p>
+  </div></header>
+  <section class="intel-band"><div class="container intel-detail">
+    {% if entry.media %}<figure>{{ asset(entry) }}<figcaption>{{ entry.credit }}{% if entry.media_reference %} <a href="{{ entry.media_reference }}" rel="noopener noreferrer">Image source</a>{% endif %}</figcaption></figure>{% endif %}
+    {% if entry.kind=='assessment' %}<p class="intel-note">Forecast assessment · {{ entry.horizon }}</p>{% endif %}
+    <dl class="intel-card intel-facts">
+      {% for key,label in [('date','Documented date'),('published_date','Original publication date'),('source_updated','Publisher last updated'),('last_updated','Center last published (UTC)'),('source','Source'),('severity','Severity'),('confidence','Confidence'),('analyst','Reviewed by'),('vendor','Vendor'),('product','Product'),('technology','Affected technology'),('cve','CVE'),('region','Region'),('industry','Industry'),('exploitation','Exploitation status')] %}
+        {% if entry[key] %}<div><dt>{{ label }}</dt><dd>{{ entry[key]|title if key=='severity' else entry[key] }}</dd></div>{% endif %}
+      {% endfor %}
+      {% if entry.cvss_score %}<div><dt>CVSS {{ entry.cvss_version }}</dt><dd>{{ entry.cvss_score }}</dd></div>{% endif %}
+    </dl>
+    {% for key,label in [('details','Analysis'),('impact','Documented impact'),('affected_versions','Affected versions'),('patch_status','Patch availability'),('mitigation','Defensive guidance'),('indicators','Defanged indicators')] %}
+      {% if entry[key] %}<h2>{{ label }}</h2><p class="intel-pre">{{ entry[key] }}</p>{% endif %}
+    {% endfor %}
+    <h2>Source reference</h2>
+    <p><a href="{{ entry.reference }}" rel="noopener noreferrer">{{ entry.source }}</a></p>
+    <a class="intel-button" href="{{ url_for('content_hub.threats',kind=entry.kind,category=entry.category,_anchor='analytics') }}">Related records</a>
+  </div></section>
+</article>
+{% endblock %}

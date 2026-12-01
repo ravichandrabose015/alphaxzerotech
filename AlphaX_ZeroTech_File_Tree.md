@@ -1,0 +1,215 @@
+# AlphaX ZeroTech folder tree
+
+Project root `E:\Alphax\AlphaX_ZeroTech`
+
+## Homepage files
+
+- `routes/home.py` serves the public homepage at `/`.
+- `templates/index.html` contains the homepage layout.
+- `templates/navbar.html` contains the shared public navigation.
+
+## Repository tree (172 tracked files)
+
+- `.env.example`
+- `.gitattributes`
+- `.gitignore`
+- `LICENSE`
+- `README.md`
+- **api/**
+  - `api.py`
+  - `auth_api.py`
+  - `dashboard_api.py`
+  - `services_api.py`
+  - `tools_api.py`
+  - `training_api.py`
+  - `webhook.py`
+- `app.py`
+- `config.py`
+- **data/**
+  - `manual_catalog.json`
+- **database/**
+  - `activity_logs.py`
+  - `admin_users.py`
+  - `c_course_lessons.py`
+  - `catalog_seed.py`
+  - `content_hub.py`
+  - `database.py`
+  - `enquiries.py`
+  - `manual_store.py`
+  - `marketplace_database.py`
+  - `models.py`
+  - `postgresql_content_hub.sql`
+  - `postgresql_security_tools.sql`
+  - `schema.py`
+  - `security_tools.py`
+  - `seed.py`
+  - `website_content.py`
+- **docs/**
+  - **architecture/**
+    - `alphax-system-overview-4k.png`
+- `package-lock.json`
+- `requirements.txt`
+- **routes/**
+  - `about.py`
+  - `admin.py`
+  - `admin_content.py`
+  - `admin_tools.py`
+  - `api.py`
+  - `contact.py`
+  - `content_hub.py`
+  - `dashboard.py`
+  - `errors.py`
+  - `home.py`
+  - `login.py`
+  - `pricing.py`
+  - `profile.py`
+  - `register.py`
+  - `resources.py`
+  - `security_tools.py`
+  - `services.py`
+  - `threat_intelligence.py`
+  - `training.py`
+- `run.py`
+- **scripts/**
+  - `backup.py`
+  - `generate_awareness_pdfs.py`
+  - `install.py`
+  - `maintenance.py`
+  - `setup.py`
+- **security/**
+  - `audit.py`
+  - `auth.py`
+  - `authorization.py`
+  - `csrf.py`
+  - `encryption.py`
+  - `firewall.py`
+  - `hashing.py`
+  - `jwt_handler.py`
+  - `otp.py`
+  - `rate_limit.py`
+  - `session.py`
+- **services/**
+  - `content_storage.py`
+  - `email_service.py`
+  - `notification_service.py`
+  - `payment_service.py`
+  - `report_service.py`
+  - `storage_service.py`
+  - `tool_storage.py`
+- **static/**
+  - **css/**
+    - `about.css`
+    - `admin.css`
+    - `admin_content.css`
+    - `brand.css`
+    - `content_hub.css`
+    - `course_learning.css`
+    - `dashboard.css`
+    - `footer.css`
+    - `marketplace.css`
+    - `navbar.css`
+    - `navigation.css`
+    - `responsive.css`
+    - `security_visual.css`
+    - `style.css`
+    - `system.css`
+  - **downloads/**
+    - `employee-cybersecurity-awareness-guide.pdf`
+    - `password-mfa-security-guide.pdf`
+    - `phishing-identification-checklist.pdf`
+    - `ransomware-response-checklist.pdf`
+    - `small-business-incident-response-checklist.pdf`
+  - **images/**
+    - `about-founder-transparent.png`
+    - `favicon-192.png`
+    - `favicon-32.png`
+    - `favicon.ico`
+    - `founder-ravichandran.jpg`
+    - `logo-chroma-source.png`
+    - `logo-transparent.png`
+    - `logo.png`
+    - **tools/**
+      - `default.svg`
+      - `misp.svg`
+      - `nuclei.svg`
+      - `owasp-zap.svg`
+      - `suricata.svg`
+      - `wazuh.svg`
+  - **js/**
+    - `about.js`
+    - `app.js`
+    - `course_learning.js`
+    - `dashboard.js`
+    - `navbar.js`
+    - `security.js`
+    - `validation.js`
+- **templates/**
+  - `404.html`
+  - `500.html`
+  - `about.html`
+  - `admin.html`
+  - **admin/**
+    - `auth_base.html`
+    - `base.html`
+    - **content/**
+      - `form.html`
+      - `index.html`
+    - `dashboard.html`
+    - `enquiries.html`
+    - `enquiry_details.html`
+    - `login.html`
+    - `settings.html`
+    - `setup.html`
+    - **tools/**
+      - `form.html`
+      - `index.html`
+    - `website_management.html`
+  - `base.html`
+  - `brand_head.html`
+  - `contact.html`
+  - `content_detail.html`
+  - `content_module_base.html`
+  - `content_search.html`
+  - `course_detail.html`
+  - `course_lesson.html`
+  - `dashboard.html`
+  - `footer.html`
+  - `index.html`
+  - `login.html`
+  - `navbar.html`
+  - `profile.html`
+  - `register.html`
+  - `resources.html`
+  - `security_tool_detail.html`
+  - `security_tools.html`
+  - `security_visual.html`
+  - `services.html`
+  - `sidebar.html`
+  - `threat_intelligence.html`
+  - `training.html`
+- **tests/**
+  - `test_api.py`
+  - `test_database.py`
+  - `test_enquiry_admin_system.py`
+  - `test_public_content_upgrade.py`
+  - `test_routes.py`
+  - `test_security.py`
+- **utils/**
+  - `constants.py`
+  - `content_validators.py`
+  - `exceptions.py`
+  - `formatter.py`
+  - `helpers.py`
+  - `logger.py`
+  - `tool_validators.py`
+  - `validators.py`
+
+## Other visible items at the project root
+
+These local items are shown at the root level.
+
+- `__pycache__/`
+- `backups/`
+- `logs/`
+- `uploads/`
+- `venv/`

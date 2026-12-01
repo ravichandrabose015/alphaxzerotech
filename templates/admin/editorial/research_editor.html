@@ -1,0 +1,22 @@
+{% extends "admin/editorial/editor_shell.html" %}
+{% block section_label %}Research content sections{% endblock %}
+{% block editor_fields %}
+{% from "admin/editorial/fields.html" import input, area, media, check, datalist, field_choices with context %}
+<fieldset class="admin-panel"><legend>Research details and authorized scope</legend>
+ {{ datalist('research-categories','category') }}{{ datalist('research-subcategories','subcategory') }}{{ datalist('researchers','researcher') }}{{ datalist('research-resources','resource') }}
+ <div class="ed-grid">
+ {{ input('title','Research title',200,required=true) }}
+ <label>Research ID<input name="research_id" value="{{ item.get('code','') }}" maxlength="50" placeholder="Generated when saved"></label>
+ {{ field_choices('research_status','Research status',model.STATUS + ('Published reference',) if row and row.legacy_id else model.STATUS,item.get('stage','')) }}
+ {{ input('category','Research category',100,list='research-categories') }}{{ input('subcategory','Subcategory',100,list='research-subcategories') }}
+ {{ input('contributor','Researcher name',140,list='researchers') }}{{ media('profile_image','Researcher image','image/') }}
+ {{ input('official_source','Official source link',500,list='research-resources') }}
+ {{ input('started','Research start date',10,'date') }}{{ input('completed','Completion date',10,'date') }}{{ check('authorized','Authorized scope confirmed') }}
+  <label>Technologies<input name="technologies" maxlength="700" value="{{ item.technologies|default([])|join(', ') }}" placeholder="Comma-separated"></label>
+  <label>Tags<input name="tags" maxlength="900" value="{{ item.tags|join(', ') }}"></label>
+ </div>
+ {{ area('summary','Abstract and card summary',1200) }}{{ area('objectives','Research objectives',4000) }}{{ area('profile','Researcher profile',1800) }}
+ <label>Optional research PDF<input type="file" name="research_pdf" accept=".pdf,application/pdf"></label>
+ {% if row and item.pdf %}<p><a href="{{ url_for(root ~ '.pdf_preview',record_id=row.id) }}">Download saved draft PDF</a></p><label class="ed-check"><input type="checkbox" name="remove_pdf"> Remove PDF</label>{% endif %}
+</fieldset>
+{% endblock %}

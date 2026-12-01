@@ -11,16 +11,18 @@
       <a class="{% if request.path in ['/', '/index.html', '/templates/index.html'] %}active{% endif %}" href="{{ url_for('home.index') }}">Home</a>
       <a class="{% if request.path.startswith('/services') or request.path == '/templates/services.html' %}active{% endif %}" href="{{ url_for('services.index') }}">Services</a>
       <a class="{% if request.path.startswith('/security-tools') or request.path in ['/security_tools.html', '/templates/security_tools.html'] %}active{% endif %}" href="{{ url_for('security_tools.marketplace') }}">Security Tools</a>
-      <a class="{% if request.path.startswith('/courses') or request.path.startswith('/training') %}active{% endif %}" href="{{ url_for('content_hub.training') }}">Courses</a>
-      <div class="ax-nav-dropdown {% if request.path.startswith('/threat-intelligence') or request.path in ['/research','/blog','/case-studies','/news','/downloads','/resources'] %}active{% endif %}" data-nav-dropdown>
+      <a class="{% if request.path.startswith('/courses') or request.path.startswith('/training') %}active{% endif %}" href="{{ url_for('content_hub.training') }}">Training</a>
+      <div class="ax-nav-dropdown {% if request.path.startswith(('/threat-intelligence','/research','/blog','/case-studies')) %}active{% endif %}" data-nav-dropdown>
         <button type="button" aria-expanded="false" data-dropdown-toggle>Insights <span class="ax-chevron" aria-hidden="true"></span></button>
         <div class="ax-dropdown-menu" data-dropdown-menu>
-          <a href="{{ url_for('content_hub.threats') }}"><span>◉</span><b>Threat Intelligence</b><i>›</i></a>
-          <a href="{{ url_for('content_hub.research') }}"><span>▤</span><b>Research</b><i>›</i></a>
-          <a href="{{ url_for('content_hub.blog') }}"><span>✎</span><b>Blog</b><i>›</i></a>
-          <a href="{{ url_for('content_hub.case_studies') }}"><span>◇</span><b>Case Studies</b><i>›</i></a>
-          <a href="{{ url_for('content_hub.news') }}"><span>◌</span><b>News</b><i>›</i></a>
-          <a href="{{ url_for('content_hub.downloads') }}"><span>⇩</span><b>Downloads</b><i>›</i></a>
+          {% for endpoint,title,description,symbol in [
+            ('content_hub.threats','Threat Intelligence','Threats, analytics & advisories','◎'),
+            ('content_hub.research','Security Research','Technical research & reports','◇'),
+            ('content_hub.blog','Blog & Articles','Knowledge & security awareness','✎'),
+            ('content_hub.case_studies','Case Studies','Projects & security solutions','▣')
+          ] %}
+            <a href="{{ url_for(endpoint) }}"><span aria-hidden="true">{{ symbol }}</span><b>{{ title }}<small>{{ description }}</small></b><i aria-hidden="true">›</i></a>
+          {% endfor %}
         </div>
       </div>
       <a class="{% if request.path.startswith('/about') or request.path == '/templates/about.html' %}active{% endif %}" href="{{ url_for('about.index') }}">About</a>

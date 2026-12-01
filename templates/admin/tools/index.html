@@ -1,9 +1,75 @@
-{% extends 'admin/base.html' %}
-{% block title %}Security Tools{% endblock %}{% block heading %}Security Tools Marketplace{% endblock %}
+{% extends "admin/base.html" %}
+{% block title %}{{ section[0] }}{% endblock %}
+{% block heading %}Security Tools Content Management{% endblock %}
 {% block content %}
-<section class="metric-grid tool-metrics"><article><span>Total Tools</span><strong>{{ counts.total }}</strong><small>All administrator records</small></article><article><span>Published</span><strong>{{ counts.published }}</strong><small>Visible publicly</small></article><article><span>Draft</span><strong>{{ counts.draft }}</strong><small>Private work in progress</small></article><article><span>Unpublished</span><strong>{{ counts.unpublished }}</strong><small>Hidden from visitors</small></article><article><span>Archived</span><strong>{{ counts.archived }}</strong><small>Retained privately</small></article><article class="danger-metric"><span>Deleted</span><strong>{{ counts.deleted }}</strong><small>Available to restore</small></article></section>
-{% if not database_ready %}<section class="admin-panel marketplace-config"><span class="eyebrow">Manual Content File</span><h2>Security tools file is temporarily unavailable</h2><p>{{ error }}</p><p>Check that the application can write to the configured data directory.</p></section>{% else %}
-<section class="admin-panel"><div class="panel-head"><div><span class="eyebrow">Manual Content Control</span><h2>Published security tools</h2><p>Add, edit, preview and publish every public tool card directly from this administrator page.</p></div><a class="primary-link compact" href="{{ url_for('admin_tools.create') }}">Create New Tool</a></div>
-<form class="filter-bar tool-filter" method="get"><input name="q" value="{{ query }}" placeholder="Search tool name, slug or category"><select name="status"><option value="">All statuses</option>{% for status in ['draft','published','unpublished','archived','deleted'] %}<option value="{{ status }}" {% if selected_status==status %}selected{% endif %}>{{ status|title }}</option>{% endfor %}</select><select name="category"><option value="">All categories</option>{% for category in categories %}<option {% if selected_category==category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select><button>Apply</button></form>
-<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Category</th><th>Version</th><th>Price</th><th>Status</th><th>Flags</th><th>Order</th><th>Management</th></tr></thead><tbody>{% for tool in tools %}<tr><td><div class="admin-tool-name"><img src="{{ url_for('security_tools.media',relative_path=tool.thumbnail_path) }}" alt=""><span><b>{{ tool.name }}</b><small>/security-tools/{{ tool.slug }}</small></span></div></td><td>{{ tool.category }}</td><td>{{ tool.version }}</td><td>{{ 'Free' if tool.price_cents==0 else tool.currency ~ ' ' ~ '%.2f'|format(tool.price_cents/100) }}</td><td><span class="status {{ tool.status }}">{{ tool.status }}</span></td><td><span class="tool-flags">{% if tool.is_featured %}Featured{% endif %}{% if tool.is_pinned %}Pinned{% endif %}</span></td><td><form class="order-form" method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="order"><input type="number" name="display_order" min="0" value="{{ tool.display_order }}" aria-label="Display order"><button>Save</button></form></td><td><div class="tool-actions"><a href="{{ url_for('admin_tools.edit',tool_id=tool.id) }}">Edit</a>{% if tool.status!='published' %}<form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ 'restore' if tool.status=='deleted' else 'publish' }}"><button>{{ 'Restore' if tool.status=='deleted' else 'Publish' }}</button></form>{% else %}<form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="unpublish"><button>Unpublish</button></form>{% endif %}<form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ 'unfeature' if tool.is_featured else 'feature' }}"><button>{{ 'Unfeature' if tool.is_featured else 'Feature' }}</button></form><form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ 'unpin' if tool.is_pinned else 'pin' }}"><button>{{ 'Unpin' if tool.is_pinned else 'Pin' }}</button></form>{% if tool.status not in ['archived','deleted'] %}<form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="archive"><button>Archive</button></form>{% endif %}{% if tool.status!='deleted' %}<form method="post" action="{{ url_for('admin_tools.action',tool_id=tool.id) }}" onsubmit="return confirm('Hide and move this tool to Deleted?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><button class="delete-action">Delete</button></form>{% endif %}</div></td></tr>{% else %}<tr><td colspan="8"><div class="admin-empty"><h3>No security tools have been uploaded.</h3><p>Create the first tool when it is ready. Nothing is displayed publicly until its status is Published.</p></div></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section class="admin-panel">
+  <div class="panel-head">
+    <div><h2>{{ section[0] }}</h2><p>{{ total }} {{ 'record' if total == 1 else 'records' }}</p></div>
+    <a class="primary-link compact" href="{{ url_for('admin_tools.create', kind=kind if kind != 'tool' else None) }}">Add New {{ section[1] }}</a>
+  </div>
+  <form class="filter-bar tool-filter" method="get">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input name="q" aria-label="Search records" value="{{ query }}" placeholder="Search records" maxlength="120">
+    <select name="status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for status in statuses %}<option value="{{ status }}"{% if selected_status == status %} selected{% endif %}>{{ status|title }}</option>{% endfor %}
+    </select>
+    {% if kind == 'tool' %}
+      <select name="category" aria-label="Filter by category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.slug }}"{% if selected_category == category.slug %} selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+    <button type="submit">Apply filters</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Name</th>{% if kind == 'tool' %}<th scope="col">Category</th>{% elif kind == 'category' %}<th scope="col">Assigned tools</th>{% endif %}<th scope="col">Status</th><th scope="col">Order</th><th scope="col">Management</th></tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <th scope="row">{{ record.name }}{% if kind == 'tool' and not record.content.reviewed %}<br><small>Review pending</small>{% endif %}</th>
+            {% if kind == 'tool' %}<td>{{ record.category_name }}</td>{% elif kind == 'category' %}<td>{{ tool_counts.get(record.id, '—') }}</td>{% endif %}
+            <td><span class="status {{ record.status }}">{{ record.status|title }}</span></td>
+            <td>{{ record.display_order }}</td>
+            <td>
+              <div class="tool-actions">
+                {% if record.status != 'deleted' %}
+                  <a href="{{ url_for('admin_tools.edit', tool_id=record.id) }}">Edit</a>
+                  {% if kind == 'tool' %}<a href="{{ url_for('admin_tools.preview', tool_id=record.id) }}">Preview</a>{% endif %}
+                {% endif %}
+                <form method="post" action="{{ url_for('admin_tools.action', tool_id=record.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="revision" value="{{ record.revision }}">
+                  {% if record.status == 'deleted' %}
+                    <button name="action" value="restore">Restore as draft</button>
+                  {% elif record.status == 'published' %}
+                    <button name="action" value="unpublish">{{ 'Deactivate' if kind in ['category', 'technology'] else 'Unpublish' }}</button>
+                  {% else %}
+                    <button name="action" value="publish">{{ 'Activate' if kind in ['category', 'technology'] else 'Publish' }}</button>
+                  {% endif %}
+                  {% if record.status not in ['archived', 'deleted'] %}<button name="action" value="archive">Archive</button>{% endif %}
+                  {% if record.status != 'deleted' %}<button class="delete-action" name="action" value="delete">Delete</button>{% endif %}
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ 5 if kind in ['tool', 'category'] else 4 }}">No records match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}
+    <nav class="detail-toolbar" aria-label="Management pages">
+      {% if page > 1 %}<a href="{{ url_for('admin_tools.index', kind=kind, q=query, status=selected_status, category=selected_category, page=page-1) }}">Previous</a>{% endif %}
+      <span aria-current="page">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a href="{{ url_for('admin_tools.index', kind=kind, q=query, status=selected_status, category=selected_category, page=page+1) }}">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
 {% endblock %}

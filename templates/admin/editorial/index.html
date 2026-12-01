@@ -1,0 +1,26 @@
+{% extends "admin/editorial/base.html" %}
+{% block screen %}{{ 'Archive' if area=='archived' else 'Trash' if area=='trash' else 'Featured Articles' if area=='featured' else 'All Records' if area=='all' else 'Dashboard' }}{% endblock %}
+{% block workspace %}
+<section class="ed-counts" aria-label="Publication counts">
+ {% for state,count in counts.items() %}<div><strong>{{ count }}</strong><span>{{ state|title }}</span></div>{% endfor %}
+</section>
+<section class="admin-panel">
+<form method="get" class="ed-grid">
+ <input type="hidden" name="area" value="{{ area }}">
+ <label>Search<input type="search" name="q" value="{{ query }}"></label>
+ <label>Status<select name="status"><option value="">All statuses</option>{% for state in counts %}<option value="{{ state }}"{% if status==state %} selected{% endif %}>{{ state|title }}</option>{% endfor %}</select></label>
+ <label>Category<select name="category"><option value="">All categories</option>{% for name in categories %}<option{% if category==name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+ <label>Sort<select name="sort"><option value="">Display order</option><option value="title"{% if sort=='title' %} selected{% endif %}>Title</option><option value="updated"{% if sort=='updated' %} selected{% endif %}>Recently edited</option></select></label>
+ <button type="submit">Apply filters</button>
+</form>
+</section>
+<section class="admin-panel">
+{% for row in rows %}
+ <article class="ed-row">
+  <div><h3><a href="{{ url_for(root ~ '.edit',record_id=row.id) }}">{{ row.draft.title }}</a></h3>
+   <p>{{ row.identifier or '' }} · {{ row.draft.category or 'Uncategorized' }} · {{ row.display_state|title }}{% if row.draft.stage %} · {{ row.draft.stage }}{% endif %}{% if row.available %} · {{ row.available|replace('T',' ') }} UTC{% endif %}</p></div>
+  <div><a href="{{ url_for(root ~ '.preview',record_id=row.id) }}" target="_blank" rel="noopener">Preview</a>{% if row.state in ('trash','archived') %}{% include "admin/editorial/actions.html" %}{% endif %}</div>
+ </article>
+{% else %}<p>No records match these filters.</p>{% endfor %}
+</section>
+{% endblock %}

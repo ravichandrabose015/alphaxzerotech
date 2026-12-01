@@ -1,90 +1,57 @@
-from flask import (
-    Blueprint, abort, current_app, redirect, render_template, request,
-    send_file, url_for,
-)
+import re
+from pathlib import PurePosixPath
+from sqlite3 import Error as DatabaseError
 
-from database.marketplace_database import MarketplaceUnavailable
-from database.security_tools import (
-    get_public_tool, increment_download, list_public_tools, public_categories,
+from flask import Blueprint, abort, current_app, render_template, request, send_file
+
+from database.security_tools_content import (
+    list_categories, list_entries, list_sections, public_image_exists, public_tool,
 )
 from services.tool_storage import resolve_upload
 
 
 security_tools_blueprint = Blueprint("security_tools", __name__)
+_IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+_IMAGE_PATH = re.compile(r"thumbnail/[a-zA-Z0-9_-]+\.(?:png|jpg|jpeg|webp)", re.IGNORECASE)
 
 
-def _marketplace_data(query="", category="", sort="latest"):
-    try:
-        return list_public_tools(query, category, sort), public_categories(), True
-    except MarketplaceUnavailable:
-        return [], [], False
-
-
-@security_tools_blueprint.get("/security-tools")
-@security_tools_blueprint.get("/security_tools.html")
 @security_tools_blueprint.get("/templates/security_tools.html")
+@security_tools_blueprint.get("/security_tools.html")
+@security_tools_blueprint.get("/security-tools")
 def marketplace():
     query = request.args.get("q", "").strip()[:120]
     category = request.args.get("category", "").strip()[:120]
-    sort = request.args.get("sort", "latest")
-    tools, categories, database_ready = _marketplace_data(query, category, sort)
+    sort = request.args.get("sort", "")
+    page = max(1, request.args.get("page", 1, type=int))
+    try:
+        tools, total, page, pages = list_entries("tool", query, category, sort=sort, page=page, public=True)
+        categories = list_categories(public=True)
+        sections = list_sections()
+    except DatabaseError:
+        current_app.logger.exception("Security Tools content is unavailable")
+        return render_template("security_tools.html", directory_error=True), 503
     return render_template(
-        "security_tools.html", tools=tools, categories=categories,
-        query=query, selected_category=category, selected_sort=sort,
-        database_ready=database_ready,
+        "security_tools.html", tools=tools, categories=categories, sections=sections,
+        query=query, selected_category=category, selected_sort=sort, total=total, page=page, pages=pages,
     )
 
 
 @security_tools_blueprint.get("/security-tools/<slug>")
 def product(slug):
-    try:
-        tool = get_public_tool(slug[:220], count_view=True)
-    except MarketplaceUnavailable:
-        tool = None
-    if tool is None:
-        return render_template("404.html"), 404
+    tool = public_tool(slug[:220])
+    if not tool:
+        abort(404)
     return render_template("security_tool_detail.html", tool=tool)
 
 
 @security_tools_blueprint.get("/security-tools/<slug>/buy")
-def buy(slug):
-    try:
-        tool = get_public_tool(slug[:220])
-    except MarketplaceUnavailable:
-        tool = None
-    if tool is None:
-        abort(404)
-    if tool["price_cents"] == 0:
-        return redirect(url_for("security_tools.download", slug=slug))
-    return redirect(url_for("contact.index", tool=tool["name"], intent="purchase"))
-
-
 @security_tools_blueprint.get("/security-tools/<slug>/download")
-def download(slug):
-    try:
-        tool = get_public_tool(slug[:220])
-    except MarketplaceUnavailable:
-        tool = None
-    if tool is None:
-        abort(404)
-    if tool["price_cents"] > 0:
-        abort(403, description="Purchase verification is required before download.")
-    if tool.get("download_url"):
-        return redirect(tool["download_url"])
-    try:
-        file_path = resolve_upload(tool["tool_file_path"])
-    except FileNotFoundError:
-        abort(404)
-    if not file_path.is_file():
-        abort(404)
-    increment_download(tool["id"])
-    return send_file(file_path, as_attachment=True, download_name=tool["tool_file_name"])
+def retired_marketplace_action(slug):
+    return render_template("404.html"), 410
 
 
-@security_tools_blueprint.get("/marketplace/media/<path:relative_path>")
-def media(relative_path):
-    allowed_directories = {"thumbnail", "banner", "gallery", "screenshots", "documentation"}
-    if relative_path.split("/", 1)[0] not in allowed_directories:
+def serve_tool_image(relative_path, *, private=False):
+    if not _IMAGE_PATH.fullmatch(relative_path):
         abort(404)
     try:
         path = resolve_upload(relative_path)
@@ -92,4 +59,15 @@ def media(relative_path):
         abort(404)
     if not path.is_file():
         abort(404)
-    return send_file(path, conditional=True, max_age=3600)
+    response = send_file(path, mimetype=_IMAGE_TYPES[PurePosixPath(relative_path).suffix.lower()], max_age=0)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "private, no-store" if private else "no-cache"
+    return response
+
+
+@security_tools_blueprint.get("/marketplace/media/<path:relative_path>")
+@security_tools_blueprint.get("/security-tools/media/<path:relative_path>")
+def media(relative_path):
+    if not _IMAGE_PATH.fullmatch(relative_path) or not public_image_exists(relative_path):
+        abort(404)
+    return serve_tool_image(relative_path)

@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block title %}Intelligence record{% endblock %}
+{% block heading %}{{ 'Edit intelligence record' if row else 'Add intelligence record' }}{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <p><a href="{{ url_for('admin_intelligence.index') }}">Back to Threat Intelligence Center</a>{% if row and row.published and not row.archived %} · <a href="{{ url_for('intelligence.detail',identifier=row.id) }}">View published record</a>{% endif %}</p>
+  {% if not row or not row.archived %}
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if row %}<input type="hidden" name="version" value="{{ row.version }}">{% endif %}
+    <div class="admin-form-grid">
+      <label>Dataset<select name="kind">{% for key,label in kinds.items() %}<option value="{{ key }}"{% if entry.kind==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Category<select name="category">{% for key,category in categories.items() %}<option value="{{ key }}"{% if entry.category==key %} selected{% endif %}>{{ category[0] }}</option>{% endfor %}</select></label>
+      <label>Severity<select name="severity">{% for level in severities %}<option value="{{ level }}"{% if entry.get('severity','unspecified')==level %} selected{% endif %}>{{ level|title }}</option>{% endfor %}</select></label>
+      {% for key,label in labels.items() %}
+        <label>{{ label }}{% if key in ['date','published_date'] %} <small>YYYY, YYYY-MM or YYYY-MM-DD</small>{% endif %}
+          {% if key in ['summary','details','mitigation','impact','indicators'] %}
+            <textarea name="{{ key }}" rows="{{ 5 if key=='details' else 3 }}" {% if key=='summary' %}required{% endif %}>{{ entry.get(key,'') }}</textarea>
+          {% else %}
+            <input name="{{ key }}" type="{{ 'url' if key=='reference' else 'text' }}" value="{{ entry.get(key,'') }}" {% if key in ['title','date','source','reference'] %}required{% endif %}>
+          {% endif %}
+        </label>
+      {% endfor %}
+      {% if can_media('edit') %}
+      <label>Published Media Library image<select name="media"><option value="">No image</option>
+        {% for asset in assets %}<option value="{{ asset.id }}"{% if entry.get('media',0)|int==asset.id %} selected{% endif %}>{{ asset.name }}</option>{% endfor %}
+      </select></label>
+      <label>Published company logo<select name="logo"><option value="">No logo</option>
+        {% for asset in assets %}<option value="{{ asset.id }}"{% if entry.get('logo',0)|int==asset.id %} selected{% endif %}>{{ asset.name }}</option>{% endfor %}
+      </select></label>
+      {% endif %}
+    </div>
+    <p>Use the original publisher’s date when available. Leave severity unspecified when the source gives no severity.</p>
+    <button type="submit" name="operation" value="save">Save draft</button>
+  </form>
+  {% endif %}
+  {% if row %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ row.version }}">
+    {% if row.archived %}<button name="operation" value="restore">Restore to drafts</button>{% else %}
+      {% if row.incoming %}
+        <input type="hidden" name="source_hash" value="{{ row.upstream_hash }}">
+        <details><summary>New source revision</summary><pre style="white-space:pre-wrap">{{ row.incoming }}</pre></details>
+        <button name="operation" value="accept-source">Load source changes into draft</button>
+        <button name="operation" value="dismiss-source">Dismiss source revision</button>
+      {% else %}
+        <button name="operation" value="review">Mark reviewed</button>
+        {% if row.reviewed_version==row.version %}<button name="operation" value="publish">Publish reviewed draft</button>{% endif %}
+      {% endif %}
+      {% if row.published %}<button name="operation" value="unpublish">Unpublish</button>{% endif %}
+      <label><input type="checkbox" name="confirm" value="1"> Confirm deletion from public view</label>
+      <button name="operation" value="archive">Archive record</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

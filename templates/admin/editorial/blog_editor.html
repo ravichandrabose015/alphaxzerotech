@@ -1,0 +1,16 @@
+{% extends "admin/editorial/editor_shell.html" %}
+{% block section_label %}Article content blocks{% endblock %}
+{% block editor_fields %}
+{% from "admin/editorial/fields.html" import input, area, media, datalist with context %}
+<fieldset class="admin-panel"><legend>Article details</legend>
+ {{ datalist('article-categories','category') }}{{ datalist('article-authors','author') }}{{ datalist('article-tags','tag') }}
+ <div class="ed-grid">
+ {{ input('title','Article title',200,required=true) }}{{ input('subtitle','Subtitle',260) }}
+ {{ input('category','Article category',100,list='article-categories') }}{{ input('contributor','Author name',140,list='article-authors') }}
+ {{ media('profile_image','Author portrait','image/') }}{{ input('minutes','Reading time in minutes (0 = automatic)',3,'number',0) }}
+ {{ input('article_date','Article date',10,'date') }}{{ input('updated_date','Article updated date',10,'date') }}
+ <label>Tags and keywords<input name="tags" maxlength="900" value="{{ item.tags|join(', ') }}" list="article-tags" placeholder="Comma-separated"></label>
+ </div>
+ {{ area('summary','Short description',1200) }}{{ area('profile','Author profile',1800) }}{{ area('introduction','Introduction',12000) }}
+</fieldset>
+{% endblock %}

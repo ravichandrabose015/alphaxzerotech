@@ -1,0 +1,71 @@
+{% extends "admin/base.html" %}
+{% block title %}About Page{% endblock %}
+{% block heading %}About Page{% endblock %}
+{% block admin_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editorial_admin.css') }}?v=1">
+<script src="{{ url_for('static', filename='js/about_admin.js') }}" defer></script>
+{% endblock %}
+{% macro card(key, item) %}
+<article class="ed-block" data-about-card>
+  <div class="ed-grid">
+    <label>Title<input name="{{ key }}_card_title" value="{{ item.title }}" maxlength="160"></label>
+    <label>Icon<select name="{{ key }}_card_icon">
+      {% for icon in icons %}<option value="{{ icon }}"{% if item.icon == icon %} selected{% endif %}>{{ icon|title }}</option>{% endfor %}
+    </select></label>
+  </div>
+  <label>Description<textarea name="{{ key }}_card_description" maxlength="1000" rows="2">{{ item.description }}</textarea></label>
+  <div class="ed-toolbar">
+    <button type="button" data-card-action="up">Move up</button>
+    <button type="button" data-card-action="down">Move down</button>
+    <button type="button" data-card-action="remove">Remove card</button>
+  </div>
+</article>
+{% endmacro %}
+{% block content %}
+<p><a href="{{ url_for('about.index') }}" target="_blank" rel="noopener">Open public About page</a></p>
+{% if error %}<p class="ed-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="ed-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="version" value="{{ version }}">
+  <fieldset class="admin-panel">
+    <legend>Founder portrait</legend>
+    {% if current_portrait %}<img src="{{ current_portrait }}" alt="{{ content.portrait.alt }}" style="display:block;width:140px;height:140px;object-fit:contain;background:#f2faf5;border-radius:.65rem">{% elif not has_portrait %}<p>No image displayed.</p>{% endif %}
+    <div class="ed-grid">
+      <label>Image action<select name="portrait_action">
+        <option value="keep">Keep current setting</option>
+        <option value="none">Remove image from About</option>
+        <option value="original">Restore original portrait</option>
+        {% if can_media('edit') and media_options %}<option value="select">Select a Media Library image</option>{% endif %}
+        {% if can_media('upload') and can_media('edit') and can_media('publish') %}<option value="upload">Upload and use a new image</option>{% endif %}
+      </select></label>
+      <label>Image alternative text<input name="portrait_alt" value="{{ content.portrait.alt }}" maxlength="240"></label>
+      {% if can_media('edit') and media_options %}<label>Published image<select name="portrait_asset"><option value="">Choose image</option>
+        {% for media in media_options %}<option value="{{ media.id }}"{% if content.portrait.asset==media.id %} selected{% endif %}>{{ media.name }}</option>{% endfor %}
+      </select></label>{% endif %}
+      {% if can_media('upload') and can_media('edit') and can_media('publish') %}<label>New image file<input type="file" name="portrait_upload" accept="image/*"></label>{% endif %}
+    </div>
+  </fieldset>
+  {% for key,(label,fields) in sections.items() %}
+  {% set entry=content[key] %}
+  <fieldset class="admin-panel" data-about-section>
+    <legend>{{ label }}</legend>
+    {% if entry.visible is defined %}<label class="ed-check"><input type="checkbox" name="{{ key }}_visible" value="1" {% if entry.visible %}checked{% endif %}> Show this section</label>
+    <div class="ed-actions"><button type="button" data-about-clear>Clear section content</button></div>{% endif %}
+    <div class="ed-grid">
+      {% for field,field_label in fields.items() %}<label>{{ field_label }}
+        {% if field in ('description','bio') %}<textarea name="{{ key }}_{{ field }}" rows="3" maxlength="2500">{{ entry[field] }}</textarea>
+        {% else %}<input name="{{ key }}_{{ field }}" value="{{ entry[field] }}" maxlength="{{ 500 if field.endswith('_url') else 220 }}" {% if field=='email' %}type="email"{% endif %}>{% endif %}
+      </label>{% endfor %}
+    </div>
+    {% if key in grids %}
+    <div data-about-cards>
+      <div data-about-list>{% for item in entry.cards %}{{ card(key,item) }}{% endfor %}</div>
+      <template>{{ card(key,{'title':'','description':'','icon':'shield'}) }}</template>
+      <button type="button" data-card-action="add">Add card</button>
+    </div>
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+  <div class="ed-actions"><button name="action" value="publish">Save and publish About page</button></div>
+</form>
+{% endblock %}

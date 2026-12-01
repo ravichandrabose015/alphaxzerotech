@@ -1,0 +1,30 @@
+{% macro block(row) %}
+<details class="ed-block" data-block open>
+ <summary data-block-title>{{ row.heading or row.kind or 'New section' }}</summary>
+ <div class="ed-grid">
+  <label>Section type<select name="block_kind">{% for kind in block_types %}<option{% if kind==row.kind %} selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label>
+  <label>Heading<input name="block_heading" maxlength="150" value="{{ row.heading or '' }}"></label>
+  <label>Format<select name="block_format">{% for value,label in [('rich','Formatted text'),('code','Code / output'),('table','Table (pipe-separated columns)'),('chart','Bar chart (label | nonnegative number)')] %}<option value="{{ value }}"{% if value==row.format %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Visibility<select name="block_visible"><option value="yes">Visible</option><option value="no"{% if not row.get('visible',true) %} selected{% endif %}>Hidden</option></select></label>
+ </div>
+ <div class="ed-toolbar" aria-label="Formatting">
+  <button type="button" data-mark="bold"><strong>Bold</strong></button><button type="button" data-mark="italic"><em>Italic</em></button>
+  <button type="button" data-mark="heading">Subheading</button><button type="button" data-mark="list">List item</button><button type="button" data-mark="code">Inline code</button>
+ </div>
+ <label>Section content<textarea name="block_body" maxlength="20000" rows="5">{{ row.body or '' }}</textarea></label>
+ <div class="ed-grid">
+  <label>Attached media<select name="block_media" data-media-field data-preview-base="{{ url_for('admin_' ~ model.KEY ~ '.media_preview',asset_id=0) }}">
+    <option value="0">None</option>{% for option in media_options %}<option value="{{ option.id }}" data-mime="{{ option.mime }}"{% if row.media==option.id %} selected{% endif %}>{{ option.name }}{% if not option.published_version %} (draft){% endif %}</option>{% endfor %}
+  </select><a data-media-preview rel="noopener" target="_blank" hidden>Preview media</a></label>
+  <label>Alt text<input name="block_alt" maxlength="240" value="{{ row.alt or '' }}"></label>
+  <label>Caption<input name="block_caption" maxlength="500" value="{{ row.caption or '' }}"></label>
+  <label>Attribution<input name="block_credit" maxlength="500" value="{{ row.credit or '' }}"></label>
+ </div>
+ <div class="ed-toolbar"><button type="button" data-block-action="up">Move up</button><button type="button" data-block-action="down">Move down</button><button type="button" data-block-action="duplicate">Duplicate</button><button type="button" data-block-action="remove">Remove section</button></div>
+</details>
+{% endmacro %}
+<div data-block-editor>
+  <div data-block-list>{% for row in item.sections %}{{ block(row) }}{% endfor %}</div>
+  <template data-block-template>{{ block({}) }}</template>
+  <button type="button" data-block-action="add">Add section</button>
+</div>

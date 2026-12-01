@@ -1,0 +1,28 @@
+{% for block in lesson.blocks %}
+  {% if block.type == 'heading' %}
+  <h2 class="studio-lesson-heading">{{ block.content }}</h2>
+  {% elif block.type == 'text' %}
+  <p class="studio-lesson-text">{{ block.content }}</p>
+  {% elif block.type == 'list' %}
+  <ul class="studio-lesson-list">{% for line in block.content.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% elif block.type == 'code' %}
+  <div class="lesson-code"><div><b>{{ block.language|upper or 'CODE' }}</b><button type="button" class="copy-lesson-code">Copy</button></div><pre><code>{{ block.content }}</code></pre></div>
+  {% elif block.type == 'output' %}
+  <section class="studio-program-output"><h2>Program Output</h2><pre>{{ block.content }}</pre></section>
+  {% elif block.type in ['image','video'] %}
+  {% set media = (item.asset_paths or {}).get('lesson_media',{}).get(block.id) %}
+  {% if media %}
+  {% set source = url_for('content_hub.lesson_media',slug=item.slug,block_id=block.id,version=media.version) %}
+  <figure class="studio-lesson-media">
+    {% if block.type == 'image' %}
+    <img src="{{ source }}" alt="{{ block.caption }}" loading="lazy">
+    {% else %}
+    <video src="{{ source }}" controls playsinline preload="metadata" aria-label="{{ block.caption or 'Lesson demo video' }}"></video>
+    {% endif %}
+    {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endif %}
+  {% elif block.type == 'link' %}
+  <p class="studio-lesson-text"><a href="{{ block.content }}" rel="noopener noreferrer">{{ block.caption or block.content }}</a></p>
+  {% endif %}
+{% endfor %}

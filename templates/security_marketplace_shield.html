@@ -1,0 +1,26 @@
+<div class="market-shield-art{% if shield_motion is defined and not shield_motion %} shield-still{% endif %}" aria-hidden="true"
+     {% if shield_emblem is defined %}style="--shield-rate:{{ shield_emblem.settings.speed }};--shield-iterations:{{ 'infinite' if shield_emblem.settings.loop else '1' }}"{% endif %}>
+          <svg class="network-map" viewBox="0 0 760 440" aria-hidden="true">
+            <g fill="none" stroke="#2fbe33" stroke-width="1"><path d="M45 120 125 75l80 42 84-54 80 49 92-65 95 80 99-28"/><path d="m56 275 85-54 82 44 84-74 86 57 82-42 101 55 94-77"/><path d="M114 75 141 221m64-104 18 148m66-202 18 128m62-79 24 136m68-201 14 159m81-79 20 134"/></g>
+            <g fill="#66ff33"><circle cx="45" cy="120" r="4"/><circle cx="125" cy="75" r="5"/><circle cx="205" cy="117" r="4"/><circle cx="289" cy="63" r="5"/><circle cx="369" cy="112" r="4"/><circle cx="461" cy="47" r="5"/><circle cx="556" cy="127" r="4"/><circle cx="655" cy="99" r="5"/><circle cx="56" cy="275" r="4"/><circle cx="141" cy="221" r="5"/><circle cx="223" cy="265" r="4"/><circle cx="307" cy="191" r="5"/><circle cx="393" cy="248" r="4"/><circle cx="475" cy="206" r="5"/><circle cx="576" cy="261" r="4"/><circle cx="670" cy="184" r="5"/></g>
+          </svg>
+          <div class="st-hero-panel st-hero-code"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="st-hero-panel st-hero-graph">
+            <svg viewBox="0 0 120 48" fill="none"><path d="M0 43h120M0 28h120M0 13h120" stroke="currentColor" opacity=".2"/><path d="M0 37 18 31 32 35 45 18 57 26 72 10 89 19 101 5 120 10" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="shield-stage">
+            <span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span>
+            <svg class="shield-svg" viewBox="0 0 360 430" aria-hidden="true">
+              <defs><linearGradient id="shieldFill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#062b1c"/><stop offset=".55" stop-color="#0c5530"/><stop offset="1" stop-color="#031b12"/></linearGradient><linearGradient id="edge" x1="0" x2="1"><stop stop-color="#66ff33"/><stop offset=".55" stop-color="#24a821"/><stop offset="1" stop-color="#91ff58"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <path d="M180 15 329 77v116c0 104-60 177-149 222C91 370 31 297 31 193V77Z" fill="url(#shieldFill)" stroke="url(#edge)" stroke-width="10"/>
+              <path d="M180 48 300 98v92c0 81-44 141-120 182C104 331 60 271 60 190V98Z" fill="none" stroke="#66ff33" stroke-opacity=".34" stroke-width="2"/>
+              <g fill="none" stroke="#55db33" stroke-opacity=".44"><path d="M78 127h45l25 30h64l26-31h43"/><path d="M68 190h54l21-22h74l28 33h47"/><path d="M86 250h45l28-27h50l26 28h38"/><circle cx="76" cy="127" r="4" fill="#66ff33"/><circle cx="284" cy="126" r="4" fill="#66ff33"/><circle cx="70" cy="190" r="4" fill="#66ff33"/><circle cx="290" cy="201" r="4" fill="#66ff33"/></g>
+              {% if shield_emblem is defined %}
+                <circle cx="180" cy="211" r="83" fill="#103e29" stroke="#7ee065" stroke-width="2"/>
+                <image class="shield-training-symbol" href="{{ url_for('public_media.show',asset_id=shield_emblem.asset_id,version_id=shield_emblem.version) }}" x="111" y="142" width="138" height="138" preserveAspectRatio="xMidYMid meet"/>
+              {% else %}
+                <g filter="url(#glow)"><rect x="118" y="176" width="124" height="112" rx="18" fill="#45d82b" stroke="#a6ff79" stroke-width="5"/><path d="M141 177v-29c0-54 78-54 78 0v29" fill="none" stroke="#baff91" stroke-width="14"/><circle cx="180" cy="229" r="16" fill="#061d13"/><path d="m180 239-8 25h16Z" fill="#061d13"/></g>
+              {% endif %}
+            </svg>
+          </div>
+        </div>

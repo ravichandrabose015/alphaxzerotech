@@ -1,0 +1,36 @@
+# Logo sources
+
+Project artwork is used for identification in the directory. Brand marks remain the property of their respective owners.
+
+The brand icons sourced from [Simple Icons](https://github.com/simple-icons/simple-icons) use its [CC0-1.0 artwork dedication](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md).
+
+- [`burp-suite.svg`](https://portswigger.net/content/images/logos/burpsuite-logo-colour.svg)
+- [`docker.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/docker.svg)
+- [`elastic-security.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/elastic.svg)
+- [`electron.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/electron.svg)
+- [`fastapi.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/fastapi.svg)
+- [`insomnia.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/insomnia.svg)
+- [`javascript.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/javascript.svg)
+- [`kali-linux.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/kalilinux.svg)
+- [`linux.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/linux.svg)
+- [`metasploit.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/metasploit.svg)
+- [`n8n.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/n8n.svg)
+- [`nmap.png`](https://nmap.org/images/nmap-logo-256x256.png)
+- [`node-js.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/nodedotjs.svg)
+- [`ollama.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/ollama.svg)
+- [`owasp-dependency-check.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/dependencycheck.svg)
+- [`owasp-zap.png`](https://www.zaproxy.org/img/favicon.ico)
+- [`parrot-os.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/parrotsecurity.svg)
+- [`postgresql.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/postgresql.svg)
+- [`postman.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/postman.svg)
+- [`python.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/python.svg)
+- [`qualys.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/qualys.svg)
+- [`react.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/react.svg)
+- [`snyk.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/snyk.svg)
+- [`splunk.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/splunk.svg)
+- [`trivy.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/trivy.svg)
+- [`typescript.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/typescript.svg)
+- [`virustotal.svg`](https://github.com/simple-icons/simple-icons/blob/develop/icons/virustotal.svg)
+- [`wazuh.png`](https://wazuh.com/wp-content/themes/wazuh-v3/assets/images/favicon.ico?v=1792779905136)
+- [`wireshark.png`](https://www.wireshark.org/favicon.ico)
+- [`zeek.png`](https://zeek.org/wp-content/uploads/2026/08/zeek-logo-blue-black-rgb-vertical.png)

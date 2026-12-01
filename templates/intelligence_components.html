@@ -1,0 +1,33 @@
+{% macro icon(name) -%}
+  <svg class="intel-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="{{ url_for('static',filename='images/intelligence-icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro asset(entry) %}
+  {% if entry.media %}
+    <img class="intel-cover" src="{{ url_for('intelligence.image',identifier=entry.id,asset_id=entry.media) }}" alt="{{ entry.alt }}" loading="lazy" decoding="async">
+  {% endif %}
+{% endmacro %}
+
+{% macro card(entry, categories, news=false) %}
+  <article class="intel-card intel-record">
+    {% if entry.media %}<figure>{{ asset(entry) }}<figcaption class="intel-source">{{ entry.credit }}</figcaption></figure>{% endif %}
+    <div class="intel-record-meta">
+      <span class="intel-record-icon intel-tone-{{ entry.category }}">{{ icon(categories[entry.category][1]) }}</span>
+      <span>{{ categories[entry.category][0] }}</span>
+      {% if entry.severity!='unspecified' %}<span class="intel-severity" data-severity="{{ entry.severity }}">{{ entry.severity|title }}</span>{% endif %}
+    </div>
+    <h3><a href="{{ url_for('intelligence.detail',identifier=entry.id) }}">{{ entry.title }}</a></h3>
+    <p>{{ entry.summary }}</p>
+    <p class="intel-source"><time datetime="{{ entry.date }}">{{ entry.date }}</time> · {{ entry.source }}</p>
+    {% if (entry.technology or '').startswith('Microsoft ') %}
+      <img class="intel-affected-logo" src="{{ url_for('static',filename='images/home-brands/microsoft.png') }}" alt="Affected product vendor: Microsoft" loading="lazy" decoding="async">
+    {% endif %}
+    {% if news %}
+      <a class="intel-original-source" href="{{ entry.reference }}" rel="noopener noreferrer">
+        {% if entry.source=='GitHub Security Advisories' %}<img src="{{ url_for('static',filename='images/intelligence-github-logo.svg') }}" alt="" loading="lazy" decoding="async">{% endif %}
+        Original source{% if entry.published_date %} · {{ entry.published_date }}{% endif %}
+      </a>
+    {% endif %}
+    {% if entry.kind=='assessment' %}<span class="intel-note">Assessment · {{ entry.horizon }}</span>{% endif %}
+  </article>
+{% endmacro %}

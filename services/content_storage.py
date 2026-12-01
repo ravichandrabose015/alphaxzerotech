@@ -19,9 +19,9 @@ def upload_root() -> Path:
 
 
 def _allowed(kind, extension):
-    if kind in {"thumbnail", "banner", "gallery", "screenshots"}:
+    if kind in {"thumbnail", "banner", "gallery", "screenshots", "lesson_image"}:
         return extension in IMAGE_EXTENSIONS
-    if kind in {"videos"}:
+    if kind in {"videos", "lesson_video"}:
         return extension in VIDEO_EXTENSIONS
     if kind in {"lab_files", "course_resources", "supporting_files", "resource_file"}:
         return extension in DOCUMENT_EXTENSIONS | ARCHIVE_EXTENSIONS | VIDEO_EXTENSIONS | IMAGE_EXTENSIONS
@@ -48,17 +48,28 @@ def save_upload(file, module, kind):
         raise ValueError(f"Unsupported {kind.replace('_', ' ')} file type.")
     header = file.stream.read(16)
     file.stream.seek(0)
-    if kind in {"thumbnail", "banner", "gallery", "screenshots"} and not _valid_image(header, extension):
+    if kind in {"thumbnail", "banner", "gallery", "screenshots", "lesson_image"} and not _valid_image(header, extension):
         raise ValueError(f"Invalid {kind.replace('_', ' ')} image file.")
+    if kind == "lesson_video":
+        is_video = header.startswith(b"\x1a\x45\xdf\xa3") if extension == ".webm" else header[4:8] == b"ftyp"
+        if not is_video:
+            raise ValueError("Choose a valid MP4, WebM, MOV or M4V lesson video.")
     original_name = secure_filename(file.filename)
     relative_path = Path(module) / kind / f"{uuid.uuid4().hex}{extension}"
     target = upload_root() / relative_path
     target.parent.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
-    with target.open("wb") as output:
-        while chunk := file.stream.read(1024 * 1024):
-            digest.update(chunk)
-            output.write(chunk)
+    try:
+        with target.open("wb") as output:
+            while chunk := file.stream.read(1024 * 1024):
+                digest.update(chunk)
+                output.write(chunk)
+    except OSError:
+        try:
+            target.unlink(missing_ok=True)
+        except OSError:
+            current_app.logger.warning("Could not clean up an incomplete upload", exc_info=True)
+        raise
     return {
         "path": relative_path.as_posix(),
         "name": original_name,

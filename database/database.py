@@ -4,6 +4,9 @@ from pathlib import Path
 from flask import current_app, g
 
 from database.schema import SCHEMA
+from database.training_schema import TRAINING_MEDIA_SCHEMA
+from database.intelligence_schema import INTELLIGENCE_SCHEMA
+from database.live_schema import LIVE_SCHEMA
 
 
 def get_db() -> sqlite3.Connection:
@@ -26,7 +29,19 @@ def close_db(_exception=None) -> None:
 
 def init_database() -> None:
     database = get_db()
-    database.executescript(SCHEMA)
+    from database.editorial import schema as editorial_schema
+    from database.about_content import ABOUT_SCHEMA
+    from database.home_footer import HOME_FOOTER_SCHEMA
+
+    database.executescript(SCHEMA + TRAINING_MEDIA_SCHEMA + INTELLIGENCE_SCHEMA + LIVE_SCHEMA + editorial_schema() + ABOUT_SCHEMA + HOME_FOOTER_SCHEMA)
+    database.execute("BEGIN IMMEDIATE")
+    columns = {row["name"] for row in database.execute("PRAGMA table_info(training_media)")}
+    if "default_asset_id" not in columns:
+        database.execute(
+            "ALTER TABLE training_media ADD COLUMN default_asset_id INTEGER REFERENCES media_assets(id) ON DELETE SET NULL"
+        )
+        if "is_default" in columns:
+            database.execute("UPDATE training_media SET default_asset_id=asset_id WHERE is_default=1")
     database.execute(
         """UPDATE admin_users SET role = 'super_admin'
         WHERE id = (SELECT MIN(id) FROM admin_users)

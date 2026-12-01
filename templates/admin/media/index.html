@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% block title %}Media Library{% endblock %}
+{% block heading %}Media Library{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-panel media-panel">
+  <div class="media-toolbar">
+    <a href="{{ url_for('admin_media.index',view='grid',q=request.args.get('q'),category=request.args.get('category'),type=request.args.get('type'),**{'from':request.args.get('from'),'until':request.args.get('until'),'archived':'1' if archived else None}) }}">Grid view</a>
+    <a href="{{ url_for('admin_media.index',view='list',q=request.args.get('q'),category=request.args.get('category'),type=request.args.get('type'),**{'from':request.args.get('from'),'until':request.args.get('until'),'archived':'1' if archived else None}) }}">List view</a>
+    <a href="{{ url_for('admin_media.index',archived='0' if archived else '1') }}">{{ 'Active library' if archived else 'Archive' }}</a>
+    {% if can_media('audit') %}<a href="{{ url_for('admin_media.audit') }}">Activity log</a>{% endif %}
+  </div>
+  <form method="get" class="editor-grid">
+    <input type="hidden" name="view" value="{{ request.args.get('view','grid') }}"><input type="hidden" name="archived" value="{{ 1 if archived else 0 }}">
+    <label>Search<input name="q" value="{{ request.args.get('q','') }}"></label>
+    <label>Category<select name="category"><option value="">All categories</option>{% for name in categories %}<option {% if request.args.get('category')==name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>File type<select name="type"><option value="">All file types</option>{% for mime in formats.values()|map(attribute=1)|unique %}<option {% if request.args.get('type')==mime %}selected{% endif %}>{{ mime }}</option>{% endfor %}</select></label>
+    <label>Uploaded from<input name="from" type="date" value="{{ request.args.get('from','') }}"></label>
+    <label>Uploaded until<input name="until" type="date" value="{{ request.args.get('until','') }}"></label>
+    <div><button class="primary-link" type="submit">Filter</button></div>
+  </form>
+</section>
+{% if can_media('upload') and not archived %}
+<section class="admin-panel media-panel">
+  <h2>Upload media</h2>
+  <form method="post" enctype="multipart/form-data" class="editor-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Files (up to 20, {{ policy[0] }} MB each)<input type="file" name="files" accept="{{ policy[1]|sort|join(',') }}" multiple required></label>
+    <label>Category<select name="category">{% for name in categories %}<option>{{ name }}</option>{% endfor %}</select></label>
+    <div><button class="primary-link" type="submit">Upload drafts</button></div>
+  </form>
+</section>
+{% endif %}
+<section class="admin-panel media-panel">
+  <h2>{{ 'Archived media' if archived else 'Media assets' }}</h2>
+  {% if records %}
+  <form method="post" action="{{ url_for('admin_media.actions') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if can_media('bulk') and can_media('archive') and not archived %}
+      <div class="media-toolbar"><label><input type="checkbox" name="confirm" value="1" required> Confirm archiving selected assets</label>
+        <button class="primary-link" name="action" value="bulk_archive">Archive selected</button></div>
+    {% endif %}
+    <div class="{{ 'media-list' if request.args.get('view')=='list' else 'media-grid' }}">
+      {% for item in records %}
+      <article class="media-card" id="media-{{ item.id }}">
+        {% if can_media('preview') %}
+          {% set uri = url_for('admin_media.preview',asset_id=item.id,version_id=item.version) %}
+          {% if item.mime.startswith('video/') %}<video src="{{ uri }}" preload="none" muted playsinline></video>{% else %}<img src="{{ uri }}" loading="lazy" alt="">{% endif %}
+        {% endif %}
+        <div><h3><a href="{{ url_for('admin_media.edit',asset_id=item.id) }}">{{ item.settings.name }}</a></h3>
+          <p>{{ item.settings.category }} · {{ item.mime }} · {{ "%.1f"|format(item.size/1024) }} KB · {{ item.settings.dimensions|join(' × ') }}</p>
+          <p>{{ 'Archived' if archived else ('Published' if item.version==item.published_version else ('Published with draft changes' if item.published_version else 'Draft')) }}</p>
+          <p>Uploaded by {{ item.uploader or 'System' }} on {{ item.created_at }}. Last edited by {{ item.editor or 'System' }}.</p>
+          {% if item.settings.license %}<p>License {{ item.settings.license }}</p>{% endif %}
+          {% if item.settings.source %}<p><a href="{{ item.settings.source }}" target="_blank" rel="noopener noreferrer">Source</a></p>{% endif %}
+          {% if references[item.id] %}<p>Used by {% for ref in references[item.id] %}{{ ref.name }} ({{ ref.slot }}, {{ ref.status }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+          {% if can_media('bulk') and can_media('archive') and not archived %}<label><input type="checkbox" name="assets" value="{{ item.id }}"> Select {{ item.settings.name }}</label>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </form>
+  {% else %}<p>No media matches these filters.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% block title %}Home Footer{% endblock %}
+{% block heading %}Home Footer{% endblock %}
+{% block admin_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editorial_admin.css') }}?v=1">
+<script src="{{ url_for('static', filename='js/home_footer_admin.js') }}" defer></script>
+{% endblock %}
+{% macro extra_link(item) %}
+<div class="ed-block" data-extra-social>
+  <div class="ed-grid">
+    <label>Name<input name="extra_social_label" maxlength="80" value="{{ item.label }}"></label>
+    <label>HTTPS link<input name="extra_social_url" maxlength="500" value="{{ item.url }}" placeholder="https://"></label>
+    <label>Icon<select name="extra_social_icon">
+      {% for key,title in social_icons.items() %}<option value="{{ key }}"{% if key==item.icon %} selected{% endif %}>{{ title }}</option>{% endfor %}
+    </select></label>
+    <label>Visibility<select name="extra_social_enabled">
+      <option value="1"{% if item.enabled %} selected{% endif %}>Show</option>
+      <option value="0"{% if not item.enabled %} selected{% endif %}>Hide</option>
+    </select></label>
+  </div>
+  <button type="button" data-remove-social>Remove link</button>
+</div>
+{% endmacro %}
+{% block content %}
+<p><a href="{{ url_for('home.index',_anchor='home-footer') }}" target="_blank" rel="noopener">View public Home footer</a></p>
+{% if error %}<p class="ed-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="ed-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="version" value="{{ version }}">
+  <fieldset class="admin-panel">
+    <legend>Company and social links</legend>
+    <label class="ed-check"><input type="checkbox" name="company_visible" value="1"{% if content.company_visible %} checked{% endif %}> Show company section</label>
+    {% if current_logo %}<img src="{{ current_logo }}" alt="{{ content.logo.alt }}" style="width:105px;height:76px;object-fit:contain;background:#f2faf5;border-radius:.5rem">{% endif %}
+    <div class="ed-grid">
+      <label>Brand highlight<input name="brand_accent" maxlength="80" value="{{ content.brand_accent }}"></label>
+      <label>Rest of company name<input name="brand_name" maxlength="120" value="{{ content.brand_name }}"></label>
+      <label>Logo action<select name="logo_action">
+        <option value="keep">Keep current setting</option>
+        <option value="none">Remove logo from footer</option>
+        <option value="original">Restore original logo</option>
+        {% if media_options and can_media('edit') %}<option value="select">Use a Media Library image</option>{% endif %}
+        {% if can_media('upload') and can_media('publish') and can_media('edit') %}<option value="upload">Upload and use a new logo</option>{% endif %}
+      </select></label>
+      <label>Logo alternative text<input name="logo_alt" maxlength="240" value="{{ content.logo.alt }}"></label>
+      {% if media_options and can_media('edit') %}<label>Published image<select name="logo_asset"><option value="">Choose image</option>
+        {% for image in media_options %}<option value="{{ image.id }}"{% if image.id == content.logo.asset %} selected{% endif %}>{{ image.name }}</option>{% endfor %}
+      </select></label>{% endif %}
+      {% if can_media('upload') and can_media('publish') and can_media('edit') %}<label>New logo image<input type="file" name="logo_upload" accept="image/*"></label>{% endif %}
+    </div>
+    <label>Company description<textarea name="description" rows="4" maxlength="1600">{{ content.description }}</textarea></label>
+    <p>Enter the confirmed profile URL and enable its icon. Empty links stay hidden.</p>
+    <div class="ed-grid">
+      {% for key,title in socials.items() %}
+      <div>
+        <label>{{ title }} link<input name="social_{{ key }}" maxlength="500" value="{{ content.socials[key] }}" placeholder="https://"></label>
+        <label class="ed-check"><input type="checkbox" name="social_enabled_{{ key }}" value="1"{% if content.social_enabled[key] %} checked{% endif %}> Show {{ title }}</label>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="ed-actions"><button type="button" data-add-social>Add another social link</button></div>
+    <div data-extra-social-list>{% for item in content.extra_socials %}{{ extra_link(item) }}{% endfor %}</div>
+    <template data-extra-social-template>{{ extra_link({'label':'', 'url':'', 'icon':'link', 'enabled':true}) }}</template>
+  </fieldset>
+  <fieldset class="admin-panel">
+    <legend>Contact details</legend>
+    <label class="ed-check"><input type="checkbox" name="contact_visible" value="1"{% if content.contact_visible %} checked{% endif %}> Show contact section</label>
+    <label>Column heading<input name="contact_title" maxlength="120" value="{{ content.contact_title }}"></label>
+    <p>Clear a contact value to remove its row.</p>
+    <div class="ed-grid">
+      {% for key,title in details.items() %}
+      <label>{{ title }} label<input name="{{ key }}_label" maxlength="80" value="{{ content[key ~ '_label'] }}"></label>
+      <label>{{ title }}<input {% if key=='email' %}type="email"{% endif %} name="{{ key }}" maxlength="{{ 500 if key=='address' else 254 if key=='email' else 220 }}" value="{{ content[key] }}"></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="ed-actions"><button name="action" value="publish">Save and publish Home footer</button></div>
+</form>
+{% endblock %}

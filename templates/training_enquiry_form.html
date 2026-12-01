@@ -1,0 +1,33 @@
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<p role="status" class="tp-notice">{{ message }}</p>{% endfor %}{% endwith %}
+{% if errors %}<div role="alert" class="tp-notice">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+<form class="tp-form" action="{{ url_for('training_portal.submit',_anchor='enquiry') }}" method="post" enctype="multipart/form-data" data-training-enquiry>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+  <div class="tp-form-grid"><label>Full name<input name="name" value="{{ values.get('name','') }}" autocomplete="name" maxlength="100" required></label>
+  <label>Email<input type="email" name="email" value="{{ values.get('email','') }}" autocomplete="email" maxlength="254" required></label>
+  <label>Contact number<input type="tel" name="phone" value="{{ values.get('phone','') }}" autocomplete="tel" maxlength="24" required></label>
+  <label>Training category<select name="category" required>
+    {% for key,label in categories.items() %}<option value="{{ key }}" {% if values.get('category')==key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label></div>
+  {% for key,labels in fields.items() %}
+    <fieldset data-category="{{ key }}"><legend>{{ categories[key] }}</legend>
+      {% if key=='internship' and not internship_choices %}<p>No internships are currently available for enquiries or applications.</p>{% endif %}
+      <div class="tp-form-grid">
+        {% for label in labels %}
+          {% set field_name = key ~ '_' ~ loop.index0 %}
+          <label>{{ label }}
+            {% if label=='Preferred Internship Domain' %}
+              <select name="{{ field_name }}" data-internship required><option value="">Choose an internship</option>{% for item in internship_choices %}<option data-open="{{ 1 if item in open_internships else 0 }}" {% if (values.get(field_name) or values.get('program'))==item.name %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>
+            {% else %}
+              <input name="{{ field_name }}" maxlength="250" value="{{ values.get(field_name,values.get('program','') if 'Domain' in label else '') }}">
+            {% endif %}
+          </label>
+        {% endfor %}
+        {% if key=='internship' and open_internships %}<label data-resume>Resume for open applications (optional PDF, up to 5 MB)<input type="file" name="resume" accept="application/pdf,.pdf"></label>{% endif %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <label>Additional requirements<textarea name="requirements" minlength="10" maxlength="5000" rows="4" required>{{ values.get('requirements','') }}</textarea></label>
+  <label class="tp-consent"><input type="checkbox" name="consent" value="1" {% if values.get('consent')=='1' %}checked{% endif %} required> I agree that AlphaX ZeroTech may use these details to respond to my training enquiry.</label>
+  <button class="tp-button" type="submit">Submit enquiry</button>
+</form>

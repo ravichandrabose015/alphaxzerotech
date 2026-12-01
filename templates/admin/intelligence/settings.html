@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% block title %}Intelligence settings{% endblock %}
+{% block heading %}Feed and display settings{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <p><a href="{{ url_for('admin_intelligence.index') }}">Back to Threat Intelligence Center</a></p>
+  <h2>Public display</h2>
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Heading<input name="heading" value="{{ settings.heading }}" maxlength="180" required></label>
+    <label>Introduction<textarea name="intro" maxlength="750" required>{{ settings.intro }}</textarea></label>
+    <label><input type="checkbox" name="animation"{% if settings.animation %} checked{% endif %}> Enable hero animation</label>
+    <fieldset><legend>Chart views</legend>
+      {% for chart in charts %}<label><input type="checkbox" name="charts" value="{{ chart }}"{% if chart in settings.charts %} checked{% endif %}> {{ chart|title }}</label>{% endfor %}
+    </fieldset>
+    <button name="operation" value="page">Save display settings</button>
+  </form>
+</section>
+<section class="admin-panel">
+  <h2>Approved feeds</h2>
+  <p>Run the scheduled background worker to fetch due feeds. Hourly is 60 minutes and daily is 1,440 minutes. Retry delays protect publishers’ rate limits.</p>
+  {% for feed in feeds %}
+  <article>
+    <h3><a href="{{ feed.site }}">{{ feed.name }}</a></h3>
+    <p>Last attempt {{ feed.last_attempt or '—' }} · Last successful check {{ feed.last_success or '—' }} · Next due {{ feed.next_due or 'now' }}</p>
+    {% if feed.last_error %}<p role="status">{{ feed.last_error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="feed" value="{{ feed.key }}">
+      <label><input type="checkbox" name="enabled"{% if feed.enabled %} checked{% endif %}> Enabled</label>
+      <label>Interval in minutes <input type="number" name="interval" min="60" max="10080" value="{{ feed.interval_minutes }}" required></label>
+      <button name="operation" value="configure">Save schedule</button>
+      <button name="operation" value="sync">Sync if due</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

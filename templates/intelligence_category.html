@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "intelligence_components.html" import icon, card %}
+{% set topic = categories[category] %}
+{% block title %}{{ topic[0] }} intelligence | AlphaX ZeroTech{% endblock %}
+{% block page_name %}threat-intelligence{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/intelligence.css',v=1) }}">{% endblock %}
+{% block content %}
+<div class="intel">
+  <header class="intel-hero"><div class="container">
+    <a href="{{ url_for('content_hub.threats',_anchor='categories') }}">← Intelligence categories</a>
+    <h1>{{ topic[0] }}</h1><p>{{ topic[2] }}</p>
+  </div></header>
+  <section class="intel-band intel-tinted"><div class="container">
+    <h2>Published intelligence</h2>
+    {% for kind,entries in records.items() if entries %}
+      <div class="intel-heading-row"><h3>{{ kinds[kind] }}</h3>
+        <a href="{{ url_for('content_hub.threats',kind=kind,category=category,_anchor='analytics') }}">Explore records and trends</a>
+      </div>
+      <div class="intel-grid">{% for entry in entries %}{{ card(entry,categories) }}{% endfor %}</div>
+    {% else %}<div class="intel-card intel-empty">No records in this category have been approved for publication yet.</div>{% endfor %}
+  </div></section>
+</div>
+{% endblock %}

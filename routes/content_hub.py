@@ -4,17 +4,22 @@ from pathlib import Path
 from flask import Blueprint, abort, current_app, redirect, render_template, request, send_file, url_for
 
 from database.content_hub import (
-    find_course_lesson, get_public_item, global_search, increment_download, list_public_items,
-    parse_course_curriculum, public_taxonomy, related_items,
+    get_public_item, global_search, increment_download, list_public_items,
+    public_taxonomy, related_items,
 )
 from database.marketplace_database import MarketplaceUnavailable
+from database.editorial import KINDS, public_record
+from database.editorial_seed import MODELS, legacy_kind
+from database.manual_store import load_store
+from routes.editorial_public import detail_url, render_listing, route_detail
+from database.training_portal import records as training_records
 from services.content_storage import resolve_upload
 
 
 content_hub_blueprint = Blueprint("content_hub", __name__)
 
 MODULES = {
-    "threat": {"title": "Threat Intelligence", "template": "threat_intelligence.html", "prefix": "threat-intelligence"},
+    "threat": {"title": "Threat Intelligence", "template": "intelligence_legacy_reports.html", "prefix": "threat-intelligence"},
     "resource": {"title": "Resources", "template": "resources.html", "prefix": "resources"},
     "training": {"title": "Training", "template": "training.html", "prefix": "training"},
 }
@@ -105,8 +110,14 @@ def _page(module, resource_type="", page_title="", page_text=""):
 
 @content_hub_blueprint.get("/templates/threat_intelligence.html")
 @content_hub_blueprint.get("/threat_intelligence.html")
-@content_hub_blueprint.get("/threat-intelligence")
+@content_hub_blueprint.get("/threat-intelligence", strict_slashes=False)
 def threats():
+    from routes.intelligence_center import render_center
+    return render_center()
+
+
+@content_hub_blueprint.get("/threat-intelligence/reports")
+def threat_reports():
     return _page("threat")
 
 
@@ -119,17 +130,32 @@ def resources():
 
 @content_hub_blueprint.get("/research")
 def research():
-    return _page("resource", "research paper", "Security Research", "Recent security research with clear defensive context and links to original papers.")
+    return render_listing(MODELS["research"])
 
 
 @content_hub_blueprint.get("/blog")
 def blog():
-    return _page("resource", "blog", "Cybersecurity Blog", "Practical guidance written for security teams, developers, learners and business owners.")
+    return render_listing(MODELS["blog"])
 
 
 @content_hub_blueprint.get("/case-studies")
 def case_studies():
-    return _page("resource", "case study", "Security Case Studies", "Realistic defensive scenarios, decisions, outcomes and lessons learned.")
+    return render_listing(MODELS["projects"])
+
+
+@content_hub_blueprint.get("/research/<slug>")
+def research_detail(slug):
+    return route_detail(MODELS["research"], slug)
+
+
+@content_hub_blueprint.get("/blog/<slug>")
+def article_detail(slug):
+    return route_detail(MODELS["blog"], slug)
+
+
+@content_hub_blueprint.get("/case-studies/<slug>")
+def project_detail(slug):
+    return route_detail(MODELS["projects"], slug)
 
 
 @content_hub_blueprint.get("/news")
@@ -142,12 +168,19 @@ def downloads():
     return _page("resource", "security guide", "Security Awareness Downloads", "Practical awareness checklists and knowledge guides prepared by AlphaX ZeroTech.")
 
 
+@content_hub_blueprint.get("/training", strict_slashes=False)
+def training():
+    from routes.training_portal import _render_page
+    return _render_page()
+
+
+@content_hub_blueprint.get("/courses")
+@content_hub_blueprint.get("/courses/")
+@content_hub_blueprint.get("/courses/<path:legacy>")
 @content_hub_blueprint.get("/templates/training.html")
 @content_hub_blueprint.get("/training.html")
-@content_hub_blueprint.get("/training")
-@content_hub_blueprint.get("/courses")
-def training():
-    return _page("training")
+def legacy_courses(legacy=None):
+    return redirect(url_for("content_hub.training"), code=301)
 
 
 def _detail(module, slug):
@@ -158,9 +191,7 @@ def _detail(module, slug):
         item, related = None, []
     if item is None:
         return render_template("404.html"), 404
-    curriculum = parse_course_curriculum((item.get("metadata") or {}).get("course_curriculum", "")) if module == "training" else []
-    template = "course_detail.html" if module == "training" else "content_detail.html"
-    return render_template(template, item=item, related=related, module_config=MODULES[module], curriculum=curriculum)
+    return render_template("content_detail.html", item=item, related=related, module_config=MODULES[module])
 
 
 @content_hub_blueprint.get("/threat-intelligence/<slug>")
@@ -170,41 +201,50 @@ def threat_detail(slug):
 
 @content_hub_blueprint.get("/resources/<slug>")
 def resource_detail(slug):
+    for key in KINDS:
+        if public_record(key, slug):
+            return redirect(detail_url(key, slug), code=301)
     return _detail("resource", slug[:240])
 
 
 @content_hub_blueprint.get("/training/<slug>")
 def training_detail(slug):
-    return _detail("training", slug[:240])
+    enabled = {row["slug"] for row in training_records("section", public=True)}
+    for item in training_records(public=True):
+        if item["kind"] in enabled and item["slug"] == slug:
+            return redirect(url_for("content_hub.training",
+                                    _anchor=f"training-item-{item['kind']}-{slug}"), code=302)
+    return redirect(url_for("content_hub.training", _anchor="domain"), code=301)
 
 
 @content_hub_blueprint.get("/training/<slug>/lesson/<section_slug>/<lesson_slug>")
 def training_lesson(slug, section_slug, lesson_slug):
-    try:
-        item = get_public_item("training", slug[:240])
-    except MarketplaceUnavailable:
-        item = None
-    if not item:
-        abort(404)
-    curriculum = parse_course_curriculum((item.get("metadata") or {}).get("course_curriculum", ""))
-    section, lesson = find_course_lesson(curriculum, section_slug[:220], lesson_slug[:220])
-    if not lesson:
-        abort(404)
-    sequence = [(group, entry) for group in curriculum for entry in group["lessons"]]
-    position = next(index for index, (_, entry) in enumerate(sequence) if entry is lesson)
-    previous_lesson = sequence[position - 1] if position else None
-    next_lesson = sequence[position + 1] if position + 1 < len(sequence) else None
-    return render_template(
-        "course_lesson.html", item=item, curriculum=curriculum, section=section, lesson=lesson,
-        previous_lesson=previous_lesson, next_lesson=next_lesson, position=position + 1,
-        lesson_total=len(sequence),
-    )
+    return redirect(url_for("content_hub.training", _anchor="domain"), code=301)
+
+
+def allowed_resource_image(relative_path):
+    from database.content_hub import _is_public
+    from database.editorial import all_records
+
+    def paths(items):
+        for item in items:
+            yield item.get("path") if isinstance(item, dict) else item
+
+    for item in load_store()["content"]:
+        if item.get("module") == "resource" and not legacy_kind(item) and _is_public(item):
+            assets = item.get("asset_paths") or {}
+            if relative_path in (item.get("thumbnail_path"), item.get("banner_path")) or any(
+                    relative_path in paths(assets.get(kind) or []) for kind in ("gallery", "screenshots")):
+                return True
+    return any(relative_path == row["published"].get("legacy_cover") for key in KINDS for row in all_records(key, public=True))
 
 
 @content_hub_blueprint.get("/content/media/<path:relative_path>")
 def media(relative_path):
     parts = relative_path.split("/")
-    if len(parts) < 3 or parts[0] not in MODULES or parts[1] not in {"thumbnail", "banner", "gallery", "screenshots"}:
+    if len(parts) < 3 or parts[0] not in {"threat", "resource"} or parts[1] not in {"thumbnail", "banner", "gallery", "screenshots"}:
+        abort(404)
+    if parts[0] == "resource" and not allowed_resource_image(relative_path):
         abort(404)
     try:
         path = _resolve_content_path(relative_path)
@@ -215,10 +255,21 @@ def media(relative_path):
     return send_file(path, conditional=True, max_age=3600)
 
 
+def editorial_legacy_asset(slug, slot, index):
+    for key in KINDS:
+        if public_record(key, slug):
+            return url_for("editorial_media.legacy", key=key, slug=slug, slot=slot, index=index)
+    return None
+
+
 @content_hub_blueprint.get("/<module>/<slug>/download/<asset_key>/<int:index>")
 def download(module, slug, asset_key, index):
-    if module not in MODULES:
+    if module not in {"threat", "resource"}:
         abort(404)
+    if module == "resource":
+        target = editorial_legacy_asset(slug, asset_key, index)
+        if target:
+            return redirect(target, code=302)
     try:
         item = get_public_item(module, slug)
     except MarketplaceUnavailable:
@@ -252,8 +303,12 @@ def download(module, slug, asset_key, index):
 
 @content_hub_blueprint.get("/content/<module>/<slug>/asset/<asset_key>/<int:index>")
 def view_asset(module, slug, asset_key, index):
-    if module not in MODULES:
+    if module not in {"threat", "resource"}:
         abort(404)
+    if module == "resource":
+        target = editorial_legacy_asset(slug, asset_key, index)
+        if target:
+            return redirect(target, code=302)
     try:
         item = get_public_item(module, slug)
     except MarketplaceUnavailable:
@@ -280,6 +335,11 @@ def view_asset(module, slug, asset_key, index):
     if not path.is_file():
         abort(404)
     return send_file(path, conditional=True, max_age=3600)
+
+
+@content_hub_blueprint.get("/training/<slug>/lesson-media/<block_id>/<version>")
+def lesson_media(slug, block_id, version):
+    abort(404)
 
 
 @content_hub_blueprint.get("/search")

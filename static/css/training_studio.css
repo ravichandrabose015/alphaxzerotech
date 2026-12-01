@@ -1,0 +1,36 @@
+#training-studio[hidden],
+[data-legacy-curriculum][hidden] { display: none; }
+#training-studio .studio-stack { display: grid; gap: .75rem; }
+#training-studio .studio-stack:empty { display: none; }
+#training-studio .studio-panel,
+#training-studio .studio-block {
+    border: 1px solid #9aadc640;
+    border-radius: 10px;
+}
+#training-studio .studio-panel summary { padding: .8rem; font-weight: 650; cursor: pointer; overflow-wrap: anywhere; }
+#training-studio summary span { margin-right: .7rem; font-size: .75em; text-transform: uppercase; opacity: .8; }
+#training-studio .studio-panel-body,
+#training-studio .studio-block { display: grid; gap: .75rem; padding: .85rem; }
+#training-studio .studio-block { background: #8297b013; }
+#training-studio .studio-fields { display: grid; gap: .75rem; grid-template-columns: minmax(0, 3fr) minmax(8rem, 1fr); }
+#training-studio .studio-fields > :only-child { grid-column: 1 / -1; }
+#training-studio .studio-row,
+#training-studio .studio-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#training-studio .studio-row { justify-content: space-between; }
+#training-studio .studio-add { margin-top: .3rem; justify-content: flex-start; }
+#training-studio .studio-add select { width: auto; max-width: 100%; }
+#training-studio button {
+    padding: .45rem .75rem;
+    border: 1px solid #8297b080;
+    border-radius: 7px;
+    background: #8297b01b;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+#training-studio button:hover { background: #8297b044; }
+#training-studio .studio-code-field { font-family: Consolas, monospace; white-space: pre; }
+@media (max-width: 600px) {
+    #training-studio .studio-fields { grid-template-columns: minmax(0, 1fr); }
+    #training-studio .studio-panel-body { padding: .55rem; }
+}

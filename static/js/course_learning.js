@@ -9,17 +9,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const chapterNodes = [...document.querySelectorAll("[data-lesson-key], [data-outline-lesson]")];
 
   const updateProgress = () => {
-    chapterNodes.forEach((node) => node.classList.toggle("complete", completed.has(node.dataset.lessonKey)));
     const uniqueKeys = new Set(chapterNodes.map((node) => node.dataset.lessonKey || node.dataset.outlineLesson));
-    const total = uniqueKeys.size || 1;
-    const percent = Math.round((completed.size / total) * 100);
+    const completedCount = [...uniqueKeys].filter((key) => completed.has(key)).length;
+    const percent = uniqueKeys.size ? Math.round((completedCount / uniqueKeys.size) * 100) : 0;
     const ring = document.querySelector(".progress-ring");
     if (ring) {
       ring.style.setProperty("--progress", percent);
       ring.querySelector("strong").textContent = `${percent}%`;
     }
     const count = document.querySelector(".completed-count");
-    if (count) count.textContent = completed.size;
+    if (count) count.textContent = completedCount;
     const lessonPercent = document.querySelector(".lesson-progress-percent");
     if (lessonPercent) lessonPercent.textContent = `${percent}%`;
     const lessonLine = document.querySelector(".lesson-progress-line i");

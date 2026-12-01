@@ -196,6 +196,13 @@ def _is_public(row) -> bool:
 def list_public_items(module, query="", category="", tag="", sort="latest", filters=None, limit=None):
     module = _module(module)
     records = [row for row in load_store()["content"] if row.get("module") == module and _is_public(row)]
+    if module == "resource":
+        from flask import has_app_context
+        from database.editorial import migrated_legacy_ids, resource_cards
+        if has_app_context():
+            migrated = migrated_legacy_ids()
+            records = [row for row in records if row["id"] not in migrated]
+            records.extend(resource_cards())
     term = query.strip().lower()
     if term:
         records = [row for row in records if term in " ".join((row.get("title", ""), row.get("short_description", ""), row.get("full_description", ""), row.get("category", ""), row.get("author_name", ""), " ".join(row.get("tags", [])), str(row.get("metadata", {})))).lower()]
@@ -248,6 +255,11 @@ def public_taxonomy(module):
 def get_public_item(module, slug, count_view=False):
     module = _module(module)
     raw = next((row for row in load_store()["content"] if row.get("module") == module and row.get("slug") == slug and _is_public(row)), None)
+    if raw and module == "resource":
+        from flask import has_app_context
+        from database.editorial import migrated_legacy_ids
+        if has_app_context() and raw["id"] in migrated_legacy_ids():
+            return None
     if raw and count_view:
         def increase(store):
             for row in store["content"]:
@@ -274,6 +286,10 @@ def _metadata_group(module, resource_type="", featured=False, limit=4, ticker_on
 
 
 def homepage_content(limit=4):
+    from database.training_portal import records as training_records
+    programs_enabled = any(row["slug"] == "program" for row in training_records("section", public=True))
+    training = [{"title": row["name"], "slug": row["slug"], "short_description": row["description"]}
+                for row in training_records("program", public=True)[:limit]] if programs_enabled else []
     return {
         "threats": list_public_items("threat", sort="critical", limit=limit),
         "featured_resources": _metadata_group("resource", featured=True, limit=limit),
@@ -284,14 +300,27 @@ def homepage_content(limit=4):
         "research": _metadata_group("resource", "research paper", limit=limit),
         "case_studies": _metadata_group("resource", "case study", limit=limit),
         "downloads": _metadata_group("resource", "security guide", limit=limit),
-        "courses": list_public_items("training", sort="latest", limit=limit),
-        "featured_courses": [row for row in list_public_items("training") if row.get("is_featured")][:limit],
+        "courses": training,
+        "featured_courses": [],
     }
 
 
 def global_search(query, module="", category="", tag="", sort="latest"):
-    modules = [_module(module)] if module in MODULES else ["threat", "resource", "training"]
-    return {name: list_public_items(name, query, category, tag, sort) for name in modules}
+    from database.training_portal import KINDS, records as training_records
+
+    modules = [] if module == "training" else [module] if module in {"threat", "resource"} else ["threat", "resource"]
+    matches = {name: list_public_items(name, query, category, tag, sort) for name in modules}
+    if module in {"", "training"} and not tag:
+        enabled = {row["slug"] for row in training_records("section", public=True)}
+        matches["training"] = [
+            {"title":row["name"],"short_description":row["description"],"slug":row["slug"],"category":KINDS[row["kind"]]}
+            for row in training_records(public=True, search=query)
+            if row["kind"] in enabled & {"program","domain","internship","corporate","international"}
+            and (not category or category.casefold() == KINDS[row["kind"]].casefold())
+        ][:50]
+        if sort == "title":
+            matches["training"].sort(key=lambda row: row["title"].casefold())
+    return matches
 
 
 def get_item(item_id):
@@ -379,7 +408,7 @@ def _build_record(data, assets, admin_id, *, item_id, slug, current=None):
     now = _now_text()
     merged_assets = deepcopy(current.get("asset_paths") or {})
     for key, value in (assets or {}).items():
-        if value:
+        if value or key == "lesson_media":
             merged_assets[key] = value
     publish_at = _raw_date(data.get("publish_at"))
     published_at = current.get("published_at")
@@ -419,6 +448,10 @@ def update_item(item_id, data, assets, admin_id):
     def update(store):
         for index, current in enumerate(store["content"]):
             if current.get("id") == item_id and current.get("module") == module:
+                if "studio_revision" in data and data["studio_revision"] != (
+                    _raw_date(_hydrate(current).get("updated_at")) or ""
+                ):
+                    raise ValueError("This course changed after you opened it. Copy any unsaved edits, then reload before saving.")
                 item = _build_record(data, assets, admin_id, item_id=item_id, slug=_unique_slug(store["content"], module, data["title"], item_id), current=current)
                 store["content"][index] = item
                 _event(store, item_id, admin_id, "updated", data["status"])

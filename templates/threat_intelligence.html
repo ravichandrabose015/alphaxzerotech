@@ -1,3 +1,163 @@
-{% extends 'content_module_base.html' %}
-{% block hero_title %}Dynamic Threat Intelligence{% endblock %}
-{% block hero_text %}Published cyber threat reports, vulnerability intelligence, malware analysis, CVE research and defensive guidance managed by AlphaX ZeroTech administrators.{% endblock %}
+{% extends "base.html" %}
+{% from "intelligence_components.html" import icon, card %}
+{% from "intelligence_visuals.html" import crest, world_map %}
+{% block title %}Cyber Threat Intelligence Center | AlphaX ZeroTech{% endblock %}
+{% block description %}Source-based cybersecurity incidents from 2000 to today, with advisories and vulnerability records.{% endblock %}
+{% block page_name %}threat-intelligence{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/intelligence.css',v=5) }}">
+<script defer src="{{ url_for('static',filename='js/intelligence.js',v=5) }}"></script>
+{% endblock %}
+{% block content %}
+<div class="intel">
+  <section class="intel-hero">
+    <div class="container intel-hero-grid">
+      <div>
+        <p class="intel-overline">Cyber Threat Intelligence Center</p>
+        <h1>{{ settings.heading }}</h1>
+        <p>{{ settings.intro }}</p>
+        <div class="intel-actions"><a class="intel-button intel-primary" href="#analytics">Explore analytics</a><a class="intel-button" href="#latest">Read advisories</a></div>
+      </div>
+      {{ crest(settings.animation) }}
+    </div>
+  </section>
+
+  {{ world_map(settings.animation, cross_border_routes, csis, csis_map, incident_clusters, mapped_count, unmapped_count) }}
+
+  <section class="intel-band intel-tinted" id="analytics" aria-labelledby="intel-analytics">
+    <div class="container">
+      <h2 id="intel-analytics">Year-wise Cyber Threat Analysis</h2>
+      <p class="intel-subtitle">Explore the CSIS timeline or switch to the AlphaX archive to chart published records since {{ start_year }}. The filters apply to the AlphaX archive.</p>
+      {% if active_category %}<p class="intel-note">{{ active_category[0] }} · {{ active_category[2] }}</p>{% endif %}
+      <form class="intel-card intel-filters" method="get" action="{{ url_for('content_hub.threats',_anchor='analytics') }}">
+        <label>Dataset<select name="kind">{% for key,label in kinds.items() %}<option value="{{ key }}"{% if filters.kind==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Search records<input name="q" type="search" value="{{ filters.q }}" maxlength="120" placeholder="Title, keyword or CVE"></label>
+        <label>Year<select name="year"><option value="">All years</option>{% for year in choices.year %}<option{% if filters.year==year %} selected{% endif %} value="{{ year }}">{{ year }}{% if year==current_year %} (YTD){% endif %}</option>{% endfor %}</select></label>
+        <label>Month<select name="month"><option value="">All months</option>{% for month in months[1:] %}{% set number='%02d'|format(loop.index) %}<option value="{{ number }}"{% if filters.month==number %} selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
+        <label>Category<select name="category"><option value="">All categories</option>{% for key,values in categories.items() %}<option value="{{ key }}"{% if filters.category==key %} selected{% endif %}>{{ values[0] }}</option>{% endfor %}</select></label>
+        <label>Severity<select name="severity"><option value="">All severities</option>{% for severity in severities %}<option value="{{ severity }}"{% if filters.severity==severity %} selected{% endif %}>{{ severity|title }}</option>{% endfor %}</select></label>
+        {% for key,label in [('source','Publisher'),('region','Region'),('industry','Industry'),('vendor','Vendor'),('product','Product'),('exploitation','Exploitation status')] %}
+        {% if choices[key] %}<label>{{ label }}<select name="{{ key }}"><option value="">All</option>{% for value in choices[key] %}<option{% if filters[key]==value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endif %}
+        {% endfor %}
+        <label>From date<input name="start" type="date" value="{{ filters.start }}"></label>
+        <label>To date<input name="end" type="date" value="{{ filters.end }}"></label>
+        <div class="intel-actions"><button class="intel-button intel-primary">Apply filters</button><a class="intel-button" href="{{ url_for('content_hub.threats',_anchor='analytics') }}">Reset</a></div>
+      </form>
+      <div class="intel-results">
+        <div><strong>{{ total }} matching {{ 'record' if total==1 else 'records' }}</strong> · {{ kinds[filters.kind] }}{% if filters.year==current_year %} · Year to date{% endif %}</div>
+        {% if last_updated %}<span>Last published <time datetime="{{ last_updated }}">{{ last_updated[:10] }}</time> · UTC</span>{% endif %}
+      </div>
+      {% set csis_available = filters.kind=='incident' and ('bar' in settings.charts or 'line' in settings.charts or 'area' in settings.charts or 'timeline' in settings.charts) %}
+      {% set csis_default = csis_available and not (filters.q or filters.year or filters.month or filters.category or filters.severity or filters.source or filters.region or filters.industry or filters.vendor or filters.product or filters.exploitation or filters.start or filters.end) %}
+      {% if (total or csis_available) and settings.charts %}
+      <section class="intel-card intel-chart" aria-labelledby="intel-chart-heading" data-intel-chart data-current-year="{{ current_year }}" data-start-year="{{ start_year }}" data-filter-year="{{ filters.year }}">
+        <script type="application/json" data-points>{{ chart|tojson }}</script>
+        {% if csis_available %}<script type="application/json" data-csis>{{ csis|tojson }}</script>{% endif %}
+        <div class="intel-chart-head"><h3 id="intel-chart-heading">Record distribution</h3>
+          {% if csis_available %}<label>Chart dataset<select data-chart-source>
+            <option value="csis"{% if csis_default %} selected{% endif %}>CSIS timeline · {{ csis.start_year }}–{{ csis.end_year }}</option>
+            <option value="archive"{% if not csis_default %} selected{% endif %}>AlphaX archive · current filters</option>
+          </select></label>{% endif %}
+          <label>Chart view<select data-view>
+            <option value="year-donut">Yearly circle chart</option>
+            {% for key,label in [('bar','Yearly bars'),('line','Yearly trend'),('area','Yearly area'),('category','Category donut'),('severity','Severity breakdown'),('heatmap','Monthly heatmap'),('geography','Region breakdown'),('timeline','Year-by-year timeline')] %}
+            {% if key in settings.charts %}<option value="{{ key }}">{{ label }}</option>{% endif %}
+            {% endfor %}
+          </select></label>
+          <button class="intel-button" type="button" data-fullscreen hidden>Fullscreen</button>
+        </div>
+        {% if csis_available %}
+        <div class="intel-chart-attribution" data-csis-context{% if not csis_default %} hidden{% endif %}>
+          <p><strong>{{ "{:,}".format(csis.total) }} CSIS timeline entries</strong> · {{ csis.start_year }}–{{ csis.coverage_through }}. The count uses dated entries in the <a href="{{ csis.pdf }}" rel="noopener noreferrer">CSIS downloadable timeline</a>.</p>
+          <p><a href="{{ csis.third_party_source }}" rel="noopener noreferrer">Threat Watch</a> separately reported {{ "{:,}".format(csis.third_party_total) }} CSIS entries. The chart uses the linked CSIS snapshot. The total counts timeline entries, some of which summarize multiple incidents or include public allegations.</p>
+        </div>
+        {% endif %}
+        <div class="intel-chart-plot" data-plot></div>
+        <section class="intel-year-detail" data-year-detail hidden>
+          <label>Year breakdown<select data-year></select></label>
+          <h4 data-year-heading></h4><ul data-year-categories></ul>
+          <a data-year-link>View matching records for this year</a>
+        </section>
+        <p class="intel-source" data-archive-context{% if csis_default %} hidden{% endif %}>Missing dates or regions are omitted from the corresponding charts. Years with no published records are gaps in coverage.</p>
+      </section>
+      {% endif %}
+      {% if entries %}
+      {% if filters.kind=='incident' %}
+        <h3 class="intel-archive-title">Historical Cyber Threat Timeline</h3>
+        <ol class="intel-incident-list" reversed>
+          {% for entry in entries %}<li><time datetime="{{ entry.date }}">{{ entry.date[:4] }}</time>{{ card(entry,categories) }}</li>{% endfor %}
+        </ol>
+      {% else %}<div class="intel-grid intel-list">{% for entry in entries %}{{ card(entry,categories) }}{% endfor %}</div>{% endif %}
+      {% if pages>1 %}<nav class="intel-pagination" aria-label="Intelligence result pages">
+        {% if page>1 %}<a class="intel-button" href="{{ url_for('content_hub.threats',page=page-1,_anchor='analytics',**filters) }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page<pages %}<a class="intel-button" href="{{ url_for('content_hub.threats',page=page+1,_anchor='analytics',**filters) }}">Next</a>{% endif %}
+      </nav>{% endif %}
+      {% else %}<div class="intel-card intel-empty">No published records match these filters.</div>{% endif %}
+    </div>
+  </section>
+
+  <section class="intel-band" id="categories" aria-labelledby="intel-categories">
+    <div class="container">
+      <h2 id="intel-categories">Intelligence categories</h2>
+      <div class="intel-grid intel-category-grid">
+      {% for key,category in categories.items() %}
+        <article class="intel-card intel-category"><span class="intel-category-art intel-tone-{{ key }}">{{ icon(category[1]) }}</span><h3>{{ category[0] }}</h3><p>{{ category[2] }}</p><a href="{{ url_for('intelligence.category',category=key) }}">Browse records</a></article>
+      {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="intel-band intel-tinted" aria-labelledby="intel-types">
+    <div class="container">
+      <h2 id="intel-types">How to use threat intelligence</h2>
+      <p class="intel-subtitle">Use documented threats and source assessments to decide which systems need attention and how to prepare for incidents.</p>
+      <div class="intel-metrics">
+        {% for title,description in [
+          ('Strategic','Use trends and scenarios to inform budgets, governance and long-term risk decisions.'),
+          ('Tactical','Use documented attacker behavior to test the controls that matter to your organization.'),
+          ('Technical','Use advisories, CVEs and defanged indicators to guide patching and defensive monitoring.'),
+          ('Operational','Use campaign context to prioritize incident response and coordinate across teams.')
+        ] %}
+        <details class="intel-card"><summary><strong>{{ title }}</strong></summary><p>{{ description }}</p></details>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="intel-band intel-tinted" id="latest" aria-labelledby="intel-latest">
+    <div class="container">
+      <h2 id="intel-latest">Threat news &amp; advisories</h2>
+      {% for kind, title in [('incident','Recent incident disclosures'),('advisory','Security advisories'),('vulnerability','Published vulnerability notices')] %}
+      <div class="intel-heading-row"><h3>{{ title }}</h3><a href="{{ url_for('content_hub.threats',kind=kind,_anchor='analytics') }}">View dataset</a></div>
+      {% if recent[kind] %}<div class="intel-grid">{% for entry in recent[kind] %}{{ card(entry,categories,news=true) }}{% endfor %}</div>
+      {% else %}<p class="intel-card intel-empty">No records have been approved for publication in this dataset.</p>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="intel-band" id="sources">
+    <div class="container">
+      <h2>Official data sources</h2>
+      <p class="intel-subtitle">Recent fetches are staged for review. Last successful check refers to the feed, including responses that confirm there was no change.</p>
+      <div class="intel-grid">
+        {% for feed in feeds %}
+        <article class="intel-card intel-source-card">
+          {% if feed.key=='github-advisories' %}<a href="{{ feed.site }}" rel="noopener noreferrer" aria-label="GitHub Security Advisories"><img class="intel-source-logo" src="{{ url_for('static',filename='images/intelligence-github-logo.svg') }}" alt="" loading="lazy" decoding="async"></a>
+          {% else %}{{ icon('database') }}{% endif %}
+          <h3><a href="{{ feed.site }}" rel="noopener noreferrer">{{ feed.name }}</a></h3>
+          <p>{% if not feed.enabled %}Synchronization paused{% elif feed.last_error %}Latest synchronization unavailable{% elif feed.last_success %}Synchronization available{% else %}Waiting for first successful synchronization{% endif %}</p>
+          {% if feed.last_success %}<p class="intel-source">Last successful check <time datetime="{{ feed.last_success }}">{{ feed.last_success }}</time></p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <section class="intel-band intel-tinted">
+    <div class="container intel-cta">
+      <div><h2>Need help assessing a threat?</h2><p>Speak with the AlphaX ZeroTech team about defensive priorities for your organization.</p></div>
+      <div class="intel-actions"><a class="intel-button intel-primary" href="{{ url_for('contact.index') }}">Contact us</a><a class="intel-button" href="{{ url_for('content_hub.threat_reports') }}">Report library</a></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

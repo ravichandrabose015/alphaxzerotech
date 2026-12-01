@@ -1,0 +1,54 @@
+{% extends "admin/editorial/base.html" %}
+{% block screen %}{{ model.EDITOR }}{% endblock %}
+{% block workspace %}
+{% from "admin/editorial/fields.html" import input, area, media, check, datalist with context %}
+{% if row %}
+  <div class="ed-actions"><a href="{{ url_for(root ~ '.preview',record_id=row.id) }}" target="_blank" rel="noopener">Preview saved draft</a>
+  <span>Publication status: <strong>{{ row.display_state|title }}</strong></span>
+  {% if row.published %}<a href="{{ model.ROOT }}/{{ row.slug }}">View public URL</a>{% endif %}</div>
+{% endif %}
+{% if not row or row.state not in ('archived','trash') %}
+<form method="post" enctype="multipart/form-data" class="ed-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if row %}<input type="hidden" name="version" value="{{ row.version }}">{% endif %}
+  {% block editor_fields %}{% endblock %}
+  <fieldset class="admin-panel"><legend>{{ model.MEDIA_LABEL }}</legend>
+    <div class="ed-grid">
+      {{ media('cover', 'Cover image', 'image/') }}
+      {% if can_media('upload') and can_media('edit') %}<label>Upload or replace cover image<input type="file" name="cover_upload" accept="image/*"></label>{% endif %}
+      {{ input('cover_alt','Cover alt text',240) }}
+      {{ input('cover_caption','Cover caption',500) }}{{ input('cover_credit','Cover attribution',500) }}
+    </div>
+    {% if item.legacy_cover %}<label><input type="checkbox" name="remove_legacy_cover"> Remove imported cover</label>{% endif %}
+    {% if item.legacy_assets %}<label><input type="checkbox" name="remove_legacy_files"> Remove imported attachments and gallery</label>{% endif %}
+    <p><a href="{{ url_for(root ~ '.media') }}" target="_blank" rel="noopener">Upload or replace media</a> · <a href="{{ url_for('admin_media.index') }}" target="_blank" rel="noopener">Media Library</a></p>
+  </fieldset>
+  <fieldset class="admin-panel"><legend>{% block section_label %}Content sections{% endblock %}</legend>
+    {% with block_types=model.BLOCKS %}{% include "admin/editorial/blocks.html" %}{% endwith %}
+  </fieldset>
+  <fieldset class="admin-panel"><legend>Related content and search metadata</legend>
+    <div class="ed-grid">
+      {{ input('seo_title','SEO title',90) }}{{ input('seo_description','SEO description',300) }}
+      {{ area('related','Related record IDs or URL slugs, one per line',1000) }}
+      {{ input('position','Display order (lower numbers appear first)',5,'number',row.position if row else 100) }}
+      {{ check('featured','Featured content') }}
+    </div>
+  </fieldset>
+  <fieldset class="admin-panel"><legend>LIVE Updates</legend>{% with live_automatic_label="Manage from LIVE Updates" %}{% include "admin/live/fields.html" %}{% endwith %}</fieldset>
+  <div class="admin-panel ed-actions">
+    <button name="action" value="save">Save draft</button>
+    <button name="action" value="publish">Publish</button>
+    <label>Schedule for (UTC)<input name="available" type="datetime-local" value="{{ row.available[:16] if row and row.available else '' }}"></label>
+    <button name="action" value="schedule">Schedule publishing</button>
+  </div>
+</form>
+{% endif %}
+{% if row %}
+<section class="admin-panel">
+  <h2>Record actions</h2>
+  {% include "admin/editorial/actions.html" %}
+  <h2>Revision history</h2>
+  {% include "admin/editorial/revisions.html" %}
+</section>
+{% endif %}
+{% endblock %}

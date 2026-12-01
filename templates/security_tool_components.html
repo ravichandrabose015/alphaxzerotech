@@ -1,0 +1,69 @@
+{% macro icon(name) %}
+  {% set paths = {
+    'shield': 'M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Zm-3-10 2 2 4-4',
+    'network': 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5ZM5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5Zm14 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5ZM10.7 7.1l-4.4 8M13.3 7.1l4.4 8M7.5 17.5h9',
+    'browser': 'M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01m1 6-2 2 2 2m4-4 2 2-2 2',
+    'web-security': 'M13 18H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4M3 8h18M6 6h.01M9 6h.01m9 6 4 1.5V17c0 2.1-1.5 3.6-4 5-2.5-1.4-4-2.9-4-5v-3.5L18 12Z',
+    'browser-extension': 'M3 4h18v5H3zm0 5v11h6m3 0v-3a2 2 0 1 1 0-4v-2h3a2 2 0 1 1 4 0h2v9zM6 6.5h.01M9 6.5h.01',
+    'api-integration': 'm7 8-4 4 4 4m10-8 4 4-4 4M14 5l-4 14M3 4h3m12 0h3M3 20h3m12 0h3',
+    'automation': 'M3 12a9 9 0 0 1 16-5l2 2M21 4v5h-5m5 3A9 9 0 0 1 5 17l-2-2m0 5v-5h5m4-6 2 3-2 3-2-3z',
+    'ai': 'M8 4h8v16H8zM4 8h4m8 0h4M4 12h4m8 0h4M4 16h4m8 0h4m-8-7v6m-2-3h4',
+    'monitor': 'M2 12h4l3-7 5 14 3-7h5',
+    'dashboard': 'M3 3h18v18H3zM7 16v-3m5 3V8m5 8v-5',
+    'cloud': 'M7 18a4 4 0 1 1 .8-7.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1-.5 7H7z',
+    'code': 'm8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16',
+    'desktop': 'M12 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5M10 17v4m-4 0h8m4-10 4 1.5V16c0 2-1.5 3.5-4 5-2.5-1.5-4-3-4-5v-3.5z',
+    'mail': 'M3 6h18v12H3zm0 0 9 7 9-7',
+    'investigate': 'M16 11a5 5 0 1 1-10 0 5 5 0 0 1 10 0Zm-1.5 3.5 5 5',
+    'document': 'M6 3h9l3 3v15H6zM9 10h6m-6 4h6m-6 4h4',
+    'database': 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0'
+  } %}
+  <svg class="st-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ paths.get(name, paths.shield) }}"></path></svg>
+{% endmacro %}
+
+{% macro entry_symbol(entry) %}
+  {% set semantic_icons = {
+    ('web-application-security-tools', 'browser'): 'web-security',
+    ('web-based-security-platforms', 'browser'): 'web-security',
+    ('browser-security-extensions', 'shield'): 'browser-extension',
+    ('api-enterprise-integrations', 'code'): 'api-integration'
+  } %}
+  {{ icon(semantic_icons.get((entry.slug, entry.icon), entry.icon)) }}
+{% endmacro %}
+
+{% macro entry_image(entry, preview=false) %}
+  {% set tool_logos = {
+    'burp-suite': 'burp-suite.svg', 'elastic-security': 'elastic-security.svg',
+    'insomnia': 'insomnia.svg', 'kali-linux': 'kali-linux.svg',
+    'metasploit': 'metasploit.svg', 'nmap': 'nmap.png',
+    'owasp-dependency-check': 'owasp-dependency-check.svg', 'owasp-zap': 'owasp-zap.png',
+    'parrot-os': 'parrot-os.svg', 'postman': 'postman.svg', 'qualys': 'qualys.svg',
+    'snyk': 'snyk.svg', 'splunk': 'splunk.svg', 'trivy': 'trivy.svg',
+    'virustotal': 'virustotal.svg', 'wazuh': 'wazuh.png',
+    'wireshark': 'wireshark.png', 'zeek': 'zeek.png'
+  } %}
+  {% set technology_logos = ['docker', 'electron', 'fastapi', 'javascript', 'linux', 'n8n',
+     'node-js', 'ollama', 'postgresql', 'python', 'react', 'typescript'] %}
+  {% set kind = entry.kind|default('tool') %}
+  {% set logo = tool_logos.get(entry.slug) if kind == 'tool' else
+     entry.slug ~ '.svg' if kind == 'technology' and entry.slug in technology_logos else none %}
+  {% set local_illustration = entry.image_path.startswith('/static/images/tools/') %}
+  {% if entry.image_path and not local_illustration and (not preview or entry.id) %}
+    {% set image_url = url_for('admin_tools.image', tool_id=entry.id) if preview else url_for('security_tools.media', relative_path=entry.image_path) %}
+    <img class="st-entry-image" src="{{ image_url }}" alt="" loading="lazy">
+  {% elif logo %}
+    <img class="st-entry-image st-brand-icon" src="{{ url_for('static', filename='images/security-tool-logos/' ~ logo) }}" alt="" loading="lazy" decoding="async">
+  {% elif local_illustration %}
+    <img class="st-entry-image" src="{{ entry.image_path }}" alt="" loading="lazy">
+  {% else %}
+    {{ entry_symbol(entry) }}
+  {% endif %}
+{% endmacro %}
+
+{% macro lines(value) %}
+  {% if value %}
+    <ul class="st-lines">
+      {% for line in value.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

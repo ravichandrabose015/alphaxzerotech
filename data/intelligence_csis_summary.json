@@ -1,0 +1,81 @@
+{
+  "source": "https://www.csis.org/programs/strategic-technologies-program/significant-cyber-incidents",
+  "pdf": "https://csis-website-prod.s3.amazonaws.com/s3fs-public/2026-11/261105_STP_Cyber_Events.pdf?VersionId=kRD.zf3EstXMblRtBc83ivdclwVHF07o",
+  "sha256": "30cdbfdeda5bb138cbe8d21553deb9fb5708ab9b097ced60c9e1019d8bf51930",
+  "coverage_through": "October 2026",
+  "start_year": 2010,
+  "end_year": 2026,
+  "year": [
+    [
+      "2010",
+      21
+    ],
+    [
+      "2011",
+      25
+    ],
+    [
+      "2012",
+      28
+    ],
+    [
+      "2013",
+      35
+    ],
+    [
+      "2014",
+      29
+    ],
+    [
+      "2015",
+      35
+    ],
+    [
+      "2016",
+      40
+    ],
+    [
+      "2017",
+      67
+    ],
+    [
+      "2018",
+      110
+    ],
+    [
+      "2019",
+      110
+    ],
+    [
+      "2020",
+      138
+    ],
+    [
+      "2021",
+      124
+    ],
+    [
+      "2022",
+      126
+    ],
+    [
+      "2023",
+      120
+    ],
+    [
+      "2024",
+      65
+    ],
+    [
+      "2025",
+      60
+    ],
+    [
+      "2026",
+      70
+    ]
+  ],
+  "total": 1203,
+  "third_party_total": 1156,
+  "third_party_source": "https://threat.myanna.net/history"
+}

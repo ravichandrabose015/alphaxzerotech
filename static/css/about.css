@@ -95,6 +95,7 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-linecap:
 
 .purpose-section { display: grid; grid-template-columns: 1fr 1fr; margin-top: 52px; overflow: hidden; border-radius: 13px; }
 .purpose-section article { min-height: 190px; display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 20px; padding: 34px 46px; }
+.purpose-section article:only-child { grid-column: 1 / -1; }
 .purpose-section article:first-child { background: linear-gradient(110deg,#f1faeb,#fafdf8); }
 .purpose-section article:last-child { background: linear-gradient(110deg,#f8faf8,#edf5fa); }
 .purpose-icon { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.72); }

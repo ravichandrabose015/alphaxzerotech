@@ -1,15 +1,58 @@
-{% extends 'admin/base.html' %}
-{% block title %}{{ 'Create Tool' if creating else 'Edit Tool' }}{% endblock %}{% block heading %}{{ 'Create New Security Tool' if creating else 'Edit Security Tool' }}{% endblock %}
-{% block content %}<div class="detail-toolbar"><a class="back-link" href="{{ url_for('admin_tools.index') }}">&larr; Back to Security Tools</a>{% if tool %}<span class="status {{ tool.status }}">{{ tool.status }}</span>{% endif %}</div>{% for error in errors %}<div class="alert error">{{ error }}</div>{% endfor %}
-<form class="tool-editor" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<section class="admin-panel"><span class="eyebrow">Product Information</span><h2>Tool details</h2><div class="editor-grid">
-  <label>Tool Name<input name="name" maxlength="180" value="{{ values.get('name',tool.name if tool else '') }}" required></label><label>Version<input name="version" maxlength="80" value="{{ values.get('version',tool.version if tool else '') }}" required></label><label>Category<input name="category" maxlength="120" value="{{ values.get('category',tool.category if tool else '') }}" required></label><label>License<input name="license_name" maxlength="160" value="{{ values.get('license_name',tool.license_name if tool else '') }}" required></label><label>Operating System<input name="operating_system" maxlength="180" value="{{ values.get('operating_system',tool.operating_system if tool else '') }}" required></label><label>Platform<input name="platform" maxlength="180" value="{{ values.get('platform',tool.platform if tool else '') }}" required></label><label>Price<input type="number" name="price" min="0" step="0.01" value="{{ values.get('price',(tool.price_cents/100) if tool else '0.00') }}" required></label><label>Currency<input name="currency" maxlength="3" value="{{ values.get('currency',tool.currency if tool else 'USD') }}" required></label>
-  <label class="editor-wide">Official GitHub Repository<input type="url" name="repository_url" value="{{ values.get('repository_url',tool.repository_url if tool else '') }}" placeholder="https://github.com/owner/project"></label>
-  <label class="editor-wide">Official Download / Releases URL<input type="url" name="download_url" value="{{ values.get('download_url',tool.download_url if tool else '') }}" placeholder="https://github.com/owner/project/releases"></label>
-  <label class="editor-wide">Official Documentation URL<input type="url" name="documentation_url" value="{{ values.get('documentation_url',tool.documentation_url if tool else '') }}" placeholder="https://docs.example.org"></label>
-  <label class="editor-wide">Short Description<textarea name="short_description" maxlength="320" rows="3" required>{{ values.get('short_description',tool.short_description if tool else '') }}</textarea></label><label class="editor-wide">Full Description<textarea name="full_description" maxlength="20000" rows="10" required>{{ values.get('full_description',tool.full_description if tool else '') }}</textarea></label>
-  <label class="editor-wide">Safe Installation Guide<textarea name="install_guide" maxlength="20000" rows="8" required>{{ values.get('install_guide',tool.install_guide if tool else '') }}</textarea></label>
-  <label class="editor-wide">Release Notes<textarea name="release_notes" maxlength="10000" rows="6" required>{{ values.get('release_notes',tool.release_notes if tool else '') }}</textarea></label>
-</div></section>
-<section class="admin-panel"><span class="eyebrow">Secure Uploads</span><h2>Optional images, documentation and tool file</h2><p class="editor-help">For open-source tools, prefer the verified official release URL above. Uploads are optional and stored outside the public static directory.</p><div class="editor-grid"><label>Thumbnail<input type="file" name="thumbnail" accept=".png,.jpg,.jpeg,.webp"><small>PNG, JPG or WebP</small></label><label>Banner<input type="file" name="banner" accept=".png,.jpg,.jpeg,.webp"><small>PNG, JPG or WebP</small></label><label>Gallery Images<input type="file" name="gallery_images" accept=".png,.jpg,.jpeg,.webp" multiple></label><label>Screenshots<input type="file" name="screenshots" accept=".png,.jpg,.jpeg,.webp" multiple></label><label>Download File<input type="file" name="tool_file" accept=".zip,.7z,.tar,.gz,.tgz,.msi,.exe,.deb,.rpm,.dmg,.pkg,.apk,.jar,.whl"></label><label>Documentation<input type="file" name="documentation" accept=".pdf,.txt,.md,.docx"></label></div></section>
-<section class="admin-panel"><span class="eyebrow">Visibility & Ordering</span><h2>Publishing controls</h2><div class="editor-grid"><label>Status<select name="status"><option value="draft" {% if values.get('status',tool.status if tool else 'draft')=='draft' %}selected{% endif %}>Draft</option><option value="published" {% if values.get('status',tool.status if tool else '')=='published' %}selected{% endif %}>Published</option><option value="unpublished" {% if values.get('status',tool.status if tool else '')=='unpublished' %}selected{% endif %}>Unpublished</option><option value="archived" {% if values.get('status',tool.status if tool else '')=='archived' %}selected{% endif %}>Archived</option></select></label><label>Display Order<input type="number" name="display_order" min="0" value="{{ values.get('display_order',tool.display_order if tool else 0) }}"></label><label class="check-row"><input type="checkbox" name="is_featured" value="1" {% if values.get('is_featured',tool.is_featured if tool else false) %}checked{% endif %}> Feature this tool</label><label class="check-row"><input type="checkbox" name="is_pinned" value="1" {% if values.get('is_pinned',tool.is_pinned if tool else false) %}checked{% endif %}> Pin this tool</label></div><button class="submit-enquiry" type="submit">{{ 'Create Security Tool' if creating else 'Save Tool Changes' }}</button></section></form>{% endblock %}
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if entry else 'Add New' }} {{ section[1] }}{% endblock %}
+{% block heading %}{{ 'Edit' if entry else 'Add New' }} {{ section[1] }}{% endblock %}
+{% block content %}
+<div class="detail-toolbar">
+  <a class="back-link" href="{{ url_for('admin_tools.index', kind=kind if kind != 'tool' else None) }}">&larr; {{ section[0] }}</a>
+  {% if entry and kind == 'tool' %}<a href="{{ url_for('admin_tools.preview', tool_id=entry.id) }}">Preview saved entry</a>{% endif %}
+</div>
+{% for error in errors %}<div class="alert error" role="alert">{{ error }}</div>{% endfor %}
+<form class="tool-editor" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if entry %}<input type="hidden" name="revision" value="{{ revision }}">{% endif %}
+  <section class="admin-panel">
+    <h2>Content</h2>
+    <div class="editor-grid">
+      <label>Name<input name="name" value="{{ values.get('name', '') }}" maxlength="160" required></label>
+      <label>Unique slug<input name="slug" value="{{ values.get('slug', '') }}" maxlength="190" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+      {% if kind == 'tool' %}
+        <label>Tool category<select name="category_id" required>
+          <option value="">Select a category</option>
+          {% for category in categories %}
+            <option value="{{ category.id }}"{% if category.id == values.category_id %} selected{% endif %}>{{ category.name }}{% if category.status != 'published' %} ({{ category.status }}){% endif %}</option>
+          {% endfor %}
+        </select></label>
+      {% endif %}
+      <label>Icon<select name="icon">{% for icon in icons %}<option value="{{ icon }}"{% if icon == values.icon %} selected{% endif %}>{{ icon|title }}</option>{% endfor %}</select></label>
+      <label class="editor-wide">Short description<textarea name="description" maxlength="450" rows="3">{{ values.get('description', '') }}</textarea></label>
+      {% for field, label, length in fields %}
+        {% if length >= 4000 %}
+          <label class="editor-wide">{{ label }}<textarea name="{{ field }}" maxlength="{{ length }}" rows="5">{{ values.content.get(field, '') }}</textarea></label>
+        {% elif field == 'step_number' %}
+          <label>{{ label }}<input name="{{ field }}" type="number" min="1" max="999" value="{{ values.content.get(field, '') }}" required></label>
+        {% else %}
+          <label>{{ label }}<input name="{{ field }}" maxlength="{{ length }}" type="{{ 'url' if field in ['website', 'documentation'] else 'date' if field == 'reviewed' else 'text' }}" value="{{ values.content.get(field, '') }}"></label>
+        {% endif %}
+      {% endfor %}
+      {% if supports_image %}
+        <label>Logo or illustration<input name="image" type="file" accept=".png,.jpg,.jpeg,.webp"><small>PNG, JPEG or WebP, up to 5 MB</small></label>
+        {% if entry and entry.image_path %}
+          <label class="check-row"><input name="remove_image" type="checkbox" value="1"> Remove current image</label>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+  <section class="admin-panel">
+    <h2>Publishing</h2>
+    <div class="editor-grid">
+      <label>Publication status<select name="status">{% for status in statuses %}<option{% if values.status == status %} selected{% endif %} value="{{ status }}">{{ status|title }}</option>{% endfor %}</select></label>
+      <label>Display order<input name="display_order" type="number" min="0" max="9999" value="{{ values.display_order if values.display_order is not none else '' }}" required></label>
+    </div>
+    <div class="tool-actions">
+      <button class="submit-enquiry" name="operation" value="save">{{ 'Update' if entry else 'Save' }}</button>
+      <button name="operation" value="draft">Save Draft</button>
+      {% if kind == 'tool' %}<button name="operation" value="preview" formtarget="_blank">Preview</button>{% endif %}
+    </div>
+  </section>
+</form>
+{% endblock %}

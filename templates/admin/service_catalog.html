@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% block title %}Service Management{% endblock %}
+{% block heading %}Service Management{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <div class="panel-head">
+    <div><h2>Public service catalogue</h2><p>Only active services appear on the public Services page.</p></div>
+    <div class="table-actions">
+      <a class="back-link" href="{{ url_for('services.index') }}">Open Services page</a>
+      <a class="primary-link compact" href="{{ url_for('admin_services.create') }}">Add Service</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+      <tbody>
+        {% for service in records %}
+        <tr>
+          <td><strong>{{ service.name }}</strong><small>{{ service.description }}</small></td>
+          <td>{{ service.display_order }}</td>
+          <td><span class="status {{ 'published' if service.status == 'active' else service.status }}">{{ service.status|title }}</span></td>
+          <td>
+            <div class="table-actions">
+              <a class="row-action" href="{{ url_for('admin_services.edit', slug=service.slug) }}" aria-label="Edit {{ service.name }}">Edit</a>
+              <form method="post" action="{{ url_for('admin_services.action', slug=service.slug) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if service.status == 'active' %}
+                  <button class="primary-link compact" name="action" value="deactivate" aria-label="Deactivate {{ service.name }}">Deactivate</button>
+                {% else %}
+                  <button class="primary-link compact" name="action" value="publish" aria-label="Publish {{ service.name }}">Publish</button>
+                {% endif %}
+                <button type="submit" class="delete-action" name="action" value="delete" aria-label="Delete {{ service.name }}"
+                        onclick="return confirm('Remove this service from the catalogue?')">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">No services yet. Add a service to get started.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

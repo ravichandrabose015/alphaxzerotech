@@ -1,0 +1,80 @@
+body.ax-home .hero-with-video {
+  isolation: isolate;
+  color: #f7fff9;
+  background: #102f2c;
+}
+
+/* The gradient protects the text while fading to a clear view of the footage. */
+body.ax-home .hero-with-video::before {
+  z-index: -1;
+  display: block;
+  background: linear-gradient(90deg, #071e1ef2 0%, #0c2d27dd 28%, #0c2d2780 49%, #0c2d2718 69%, transparent 82%);
+  mask-image: none;
+}
+
+.hero-video,
+.hero-video-atmosphere {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-video {
+  z-index: -3;
+  display: block;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.hero-video[data-focus="top"] { object-position: 72% top; }
+
+.hero-video-atmosphere {
+  z-index: -2;
+  backdrop-filter: blur(18px);
+  mask-image: linear-gradient(90deg, #000 8%, #000 30%, transparent 68%);
+}
+
+.ax-home .hero-with-video .hero-grid {
+  min-height: clamp(440px, 34vw, 620px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-block: clamp(36px, 5vw, 80px);
+}
+
+.ax-home .hero-with-video .hero-copy {
+  width: min(100%, 510px);
+  padding: 0;
+}
+
+.ax-home .hero-with-video h1 { color: #f7fff9; font-size: clamp(34px, 3.8vw, 64px); }
+.ax-home .hero-with-video h1 span { color: #b9ee92; }
+.ax-home .hero-with-video .hero-badge { color: #d4f7bc; background: rgba(174, 229, 157, .14); }
+.ax-home .hero-with-video .hero-capabilities { color: #e2f4df; }
+.ax-home .hero-with-video .hero-capabilities .separator { color: #b9ee92; }
+.ax-home .hero-with-video .hero-copy p { color: #e0eee6; }
+
+.hero-video-toggle {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 14px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 1px solid #a8c8b4;
+  border-radius: 8px;
+  color: #fff;
+  background: #113529;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .ax-home .hero-with-video .hero-grid { min-height: 0; padding-block: 36px 72px; }
+  .hero-video { object-position: 66% center; }
+  body.ax-home .hero-with-video::before {
+    background: linear-gradient(90deg, #071e1ef2, #0c2d27bc 60%, #0c2d2773);
+  }
+}

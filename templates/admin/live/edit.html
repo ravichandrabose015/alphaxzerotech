@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block title %}LIVE announcement{% endblock %}
+{% block heading %}{{ 'Edit LIVE update' if config else 'Add LIVE update' }}{% endblock %}
+{% block content %}
+<form class="admin-panel tool-editor" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set chosen = request.form.get('source',config.get('source')) %}
+  <label>Linked published content<select name="source"><option value="">Custom announcement</option>
+    {% if chosen and chosen not in links %}<option value="{{ chosen }}" selected>Unavailable linked content</option>{% endif %}
+    {% for key,item in links.items() %}<option value="{{ key }}" {% if key==chosen %}selected{% endif %}>{{ item[1] }} · {{ item[0] }}</option>{% endfor %}
+  </select></label>
+  {% set standalone = true %}{% set live_config = config %}{% include "admin/live/fields.html" %}
+  {% if can_media('upload') and can_media('publish') %}<label>Upload and publish a new icon<input type="file" name="icon_upload" accept="image/*"></label>{% endif %}
+  <label>Publication<select name="state">{% for state in ['draft','published','archived'] %}<option {% if request.form.get('state',config.get('state'))==state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
+  <button class="primary-link">Save announcement</button> <a href="{{ url_for('admin_live.index') }}">Back</a>
+</form>
+{% endblock %}

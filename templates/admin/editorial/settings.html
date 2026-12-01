@@ -1,0 +1,39 @@
+{% extends "admin/editorial/base.html" %}
+{% block screen %}Page Settings{% endblock %}
+{% block workspace %}
+{% from "admin/editorial/fields.html" import input, area, field_choices, media with context %}
+<p><a href="{{ url_for(root ~ '.page_preview') }}" target="_blank" rel="noopener">Preview saved page draft</a> · <a href="{{ model.ROOT }}">Open public page</a></p>
+<form method="post" class="ed-form" enctype="multipart/form-data">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ page.version }}">
+ <fieldset class="admin-panel"><legend>Public hero</legend>
+  {{ input('hero_label','Hero label',90) }}
+  {{ input('hero_title','Hero title',200,required=true) }}{{ area('hero_description','Hero description',1500) }}
+  <div class="ed-grid">
+    {{ media('hero_media','Hero image, GIF or video') }}
+    {% if can_media('upload') and can_media('edit') %}<label>Upload or replace hero media<input type="file" name="hero_upload" accept="image/*,video/mp4,video/webm"></label>{% endif %}
+    {{ input('hero_alt','Hero alt text',240) }}
+    {{ input('primary_label','Primary button text',80) }}{{ input('primary_url','Primary button link',500) }}
+    {{ input('secondary_label','Secondary button text',80) }}{{ input('secondary_url','Secondary button link',500) }}
+  </div>
+ </fieldset>
+ <fieldset class="admin-panel"><legend>Record library and featured content</legend>
+  <div class="ed-grid">
+   {{ input('library_title','Library heading',150) }}{{ area('library_description','Library description',1200) }}
+   {{ field_choices('layout','Card layout',('grid','list'),item.layout) }}
+   <label>Records per page<input type="number" name="per_page" min="1" max="36" value="{{ item.per_page }}" required></label>
+  </div>
+  <label>Featured records (up to twelve)<select name="featured_ids" multiple size="6">
+   {% for record in rows if record.state not in ('trash','archived') %}<option value="{{ record.id }}"{% if record.id in item.featured_ids %} selected{% endif %}>{{ record.draft.title }} ({{ record.state }})</option>{% endfor %}
+  </select></label>
+ </fieldset>
+ <fieldset class="admin-panel"><legend>Additional page sections</legend>
+  <p>For directories, enter one item per line as name | description | link | optional Media Library image ID. Leave the link empty for an unlinked item.</p>
+  {% include "admin/editorial/blocks.html" %}
+ </fieldset>
+ <fieldset class="admin-panel"><legend>Page SEO</legend>
+  {{ input('seo_title','SEO title',90) }}{{ input('seo_description','SEO description',300) }}
+ </fieldset>
+ <div class="ed-actions"><button name="action" value="save">Save page draft</button><button name="action" value="publish">Publish page settings</button></div>
+</form>
+<section class="admin-panel"><h2>Page settings history</h2>{% include "admin/editorial/revisions.html" %}</section>
+{% endblock %}

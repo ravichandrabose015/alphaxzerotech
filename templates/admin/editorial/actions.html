@@ -1,0 +1,9 @@
+<form class="ed-actions" method="post" action="{{ url_for(root ~ '.action',record_id=row.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ row.version }}">
+ {% if row.state in ('draft','published','scheduled') %}<button name="operation" value="archive">Archive</button>{% endif %}
+ {% if row.state in ('published','scheduled') %}<button name="operation" value="unpublish">Unpublish</button>{% endif %}
+ {% if row.state!='trash' %}<button name="operation" value="duplicate">Duplicate as draft</button>{% endif %}
+ {% if row.state in ('trash','archived') %}<button name="operation" value="restore">Restore draft</button>{% endif %}
+ {% if row.state!='trash' %}<label class="ed-check"><input type="checkbox" name="confirmation" value="trash"> Confirm move to Trash</label><button name="operation" value="trash">Move to Trash</button>{% endif %}
+ {% if row.state=='trash' and current_admin()['role']=='super_admin' %}<label>Type DELETE to confirm<input name="confirmation" autocomplete="off"></label><button name="operation" value="purge">Permanently delete</button>{% endif %}
+</form>

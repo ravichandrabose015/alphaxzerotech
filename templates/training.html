@@ -1,12 +1,118 @@
-{% extends 'base.html' %}
-{% block title %}Learning Paths | AlphaX ZeroTech{% endblock %}
+{% extends "base.html" %}
+{% from "training_media.html" import media_visual %}
+{% block title %}{{ hero.settings.get('seo_title') or 'Training | AlphaX ZeroTech' if hero else 'Training | AlphaX ZeroTech' }}{% endblock %}
+{% block description %}{{ hero.settings.get('seo_description') or hero.description if hero else 'Professional cybersecurity training and development.' }}{% endblock %}
 {% block page_name %}training{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=20261108-1">{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/security_marketplace_shield.css',v='shared-motion') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/training_portal.css',v='hero-motion') }}">
+  <script defer src="{{ url_for('static',filename='js/training_portal.js') }}"></script>
+  {% if hero and hero.media.social %}<meta property="og:image" content="{{ url_for('public_media.show',asset_id=hero.media.social.asset_id,version_id=hero.media.social.version,_external=true) }}">{% endif %}
+{% endblock %}
+{% macro actions(settings) %}
+  <div class="tp-actions">
+    {% for type in ['primary','secondary','third'] %}
+      {% set href = settings.get(type ~ '_link') %}
+      {% set label = settings.get(type ~ '_label') %}
+      {% if href and label and (not href.startswith('#') or href[1:] in visible) and ('category=internship' not in href or internship_choices) %}
+        <a class="{{ 'tp-button' if type=='primary' else 'tp-button tp-secondary' }}" href="{{ href }}">{{ 'Request Internship Details' if 'category=internship' in href and label=='Apply for Internship' and not open_internships else label }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endmacro %}
+{% macro lines(value) %}
+  <ul>{% for line in value.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ul>
+{% endmacro %}
+{% macro info(item) %}
+  <dl>{% for key,label in [
+      ('duration','Duration'),('level','Skill level'),('mode','Training mode'),('eligibility','Eligibility'),
+      ('prerequisites','Prerequisites'),('theory_hours','Theory hours'),('practical_hours','Practical hours'),
+      ('tools','Tools and technologies'),('outcomes','Learning outcomes'),('fees','Training fees'),
+      ('audience','Target audience'),('objectives','Objectives'),('customization','Customization'),
+      ('mentorship','Mentorship'),('skills','Technical skills'),('responsibilities','Project responsibilities'),
+      ('positions','Positions'),('deadline','Applications close'),('stipend','Stipend'),('selection','Selection'),
+      ('assessment','Assessment'),('certificate','Completion documentation'),('countries','Countries'),
+      ('languages','Languages'),('time_zones','Time zones'),('schedule','Schedule'),('availability','Availability')
+    ] if item.settings.get(key) %}<dt>{{ label }}</dt><dd>{{ item.settings[key] }}</dd>{% endfor %}</dl>
+{% endmacro %}
 {% block content %}
-<main class="learn-catalog">
-  <section class="learn-hero"><div class="container"><span class="learn-kicker">AlphaX Learning Lab</span><h1>Choose your learning path.</h1><p>Structured courses, visual roadmaps, practical checkpoints and portfolio projects—from programming foundations to professional cybersecurity.</p><form method="get" class="learn-search" role="search"><input name="q" value="{{ query }}" placeholder="Search C, Python, network, cybersecurity..." aria-label="Search learning paths"><button>Search</button></form><div class="learn-stats"><span><b>{{ items|length }}</b> Learning Paths</span><span><b>100+</b> Guided Lessons</span><span><b>7</b> Skill Tracks</span></div></div></section>
-  <section class="learn-library"><div class="container"><div class="learn-library-head"><div><span class="learn-kicker">Explore courses</span><h2>Build skills step by step</h2></div><div class="level-pills"><a class="{{ 'active' if not filters.difficulty else '' }}" href="{{ url_for('content_hub.training') }}">All Levels</a><a class="{{ 'active' if filters.difficulty=='beginner' else '' }}" href="?difficulty=beginner">Beginner</a><a class="{{ 'active' if filters.difficulty=='intermediate' else '' }}" href="?difficulty=intermediate">Intermediate</a></div></div>
-    {% if items %}<div class="learning-grid">{% for item in items %}{% set curriculum_text=item.metadata.get('course_curriculum','') %}{% set section_count=curriculum_text.count('\n## ')+1 if curriculum_text else 0 %}{% set lesson_count=curriculum_text.count('### ') %}<article class="learning-card" style="--course-accent:{{ item.metadata.get('accent_color','#198f37') }}"><a class="learning-card-visual" href="{{ url_for('content_hub.training_detail',slug=item.slug) }}"><span>{{ item.metadata.get('course_icon','AX') }}</span><i></i></a><div class="learning-card-body"><div class="learning-card-flags"><span>{{ item.difficulty|title }}</span><span>Public</span></div><h3><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">{{ item.title }}</a></h3><p>{{ item.short_description }}</p><div class="learning-card-stats"><span><b>{{ section_count }}</b> Modules</span><span><b>{{ lesson_count }}</b> Chapters</span><span><b>{{ item.metadata.get('estimated_hours','Self-paced') }}</b></span></div><div class="learning-card-tags">{% for tag in item.tags[:3] %}<span>#{{ tag|lower|replace(' ','-') }}</span>{% endfor %}</div><a class="start-learning" href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">Start learning <b>→</b></a></div></article>{% endfor %}</div>{% else %}<div class="learn-empty"><h2>No learning path found</h2><p>Try another title or skill keyword.</p></div>{% endif %}
-  </div></section>
-</main>
+<div class="tp-page">
+  {% set icon_sections = ['about','program','domain','corporate','internship','international','method','mode'] %}
+  {% for section in sections %}
+    {% set kind = section.slug %}
+    {% if kind=='hero' %}
+      <section class="tp-hero" id="hero">
+        <div class="container tp-split">
+          <div><p class="tp-kicker">{{ section.settings.get('label','Training') }}</p><h1>{{ section.name }}</h1><p>{{ section.description }}</p>{{ actions(section.settings) }}</div>
+          {% if section.media.icon %}
+            <div class="tp-stage">
+              {% with shield_emblem=section.media.icon, shield_motion=section.media.icon.settings.autoplay %}
+                {% include "security_marketplace_shield.html" %}
+              {% endwith %}
+              {% if section.media.icon.settings.caption %}<p class="tp-hero-caption">{{ section.media.icon.settings.caption }}</p>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    {% elif kind=='cta' %}
+      <section class="tp-section" id="cta"><div class="container tp-cta tp-split">
+        <div><h2>{{ section.name }}</h2><p>{{ section.description }}</p>{{ actions(section.settings) }}</div>
+        {{ media_visual(section,'visual',false,'tp-featured-art') }}
+      </div></section>
+    {% else %}
+      <section class="tp-section" id="{{ kind }}" aria-labelledby="training-{{ kind }}">
+        <div class="container">
+          <header class="tp-heading">
+            {% if kind in icon_sections %}{{ media_visual(section,'icon',false,'tp-icon') }}{% endif %}
+            <h2 id="training-{{ kind }}">{{ section.name }}</h2>{% if section.description %}<p>{{ section.description }}</p>{% endif %}
+          </header>
+          {% if kind=='enquiry' %}
+            <div class="tp-split tp-enquiry">
+              <div>{{ media_visual(section,'visual',false,'tp-featured-art') }}</div>
+              <div>{% include "training_enquiry_form.html" %}</div>
+            </div>
+          {% elif kind!='about' %}
+            {% if kind not in icon_sections %}{{ media_visual(section,'visual',false,'tp-featured-art tp-section-art') }}{% endif %}
+            {% if groups[kind] %}
+              {% if kind=='method' %}<ol class="tp-grid tp-method">{% else %}<div class="tp-grid tp-{{ kind }}">{% endif %}
+              {% for item in groups[kind] %}
+                {% if kind=='method' %}<li class="tp-card"><span class="tp-step">{{ '%02d'|format(loop.index) }}</span>{% else %}<article class="tp-card" id="training-item-{{ kind }}-{{ item.slug }}">{% endif %}
+                {{ media_visual(item,'visual',false,'tp-card-art') }}
+                <h3>{{ item.name }}</h3><p>{{ item.description }}</p>
+                {% if kind=='program' %}
+                  {% if item.settings.get('topics') %}{{ lines(item.settings.topics) }}{% endif %}
+                  <div class="tp-actions">
+                    {% if item.settings.get('target') in visible %}<a href="#{{ item.settings.target }}">{{ 'View Internship Programs' if item.settings.category=='internship' else 'View Details' }}</a>{% endif %}
+                    {% if 'enquiry' in visible and (item.settings.category!='internship' or internship_choices) %}
+                      {% set label = item.settings.get('cta') or 'Enquire' %}
+                      <a class="tp-button" href="{{ url_for('content_hub.training',category=item.settings.category,_anchor='enquiry') }}">{{ 'Request Internship Details' if item.settings.category=='internship' and label=='Apply for Internship' and not open_internships else label }}</a>
+                    {% endif %}
+                  </div>
+                {% elif kind in ['domain','corporate','internship','international'] %}
+                  {% if kind=='internship' %}<p class="tp-availability">{{ 'Applications Open' if item in open_internships else 'Available by enquiry' if item in internship_choices else 'Coming Soon' if item.settings.get('availability')=='Coming Soon' else 'Applications Closed' }}</p>{% endif %}
+                  <details><summary>View details</summary>
+                    {% if item.settings.get('overview') %}<p>{{ item.settings.overview }}</p>{% endif %}
+                    {% if item.settings.get('syllabus') %}<h4>Syllabus overview</h4>{{ lines(item.settings.syllabus) }}{% endif %}
+                    {% if item.settings.get('topics') %}{{ lines(item.settings.topics) }}{% endif %}
+                    {{ info(item) }}
+                  </details>
+                  {% if 'enquiry' in visible and (kind!='internship' or item in internship_choices) %}
+                    <a class="tp-action" href="{{ url_for('content_hub.training',category='professional' if kind=='domain' else kind,program=item.name,_anchor='enquiry') }}">{{ 'Request Training' if kind!='internship' else 'Apply for Internship' if item in open_internships else 'Request Internship Details' }}</a>
+                  {% endif %}
+                {% endif %}
+                {% if kind=='method' %}</li>{% else %}</article>{% endif %}
+              {% endfor %}
+              {% if kind=='method' %}</ol>{% else %}</div>{% endif %}
+            {% elif kind in ['domain','corporate'] and 'enquiry' in visible %}
+              <p class="tp-empty">Ask the training team about available topics and schedules.</p>
+              <div class="tp-actions tp-center"><a class="tp-button" href="{{ url_for('content_hub.training',category='corporate' if kind=='corporate' else 'professional',_anchor='enquiry') }}">{{ 'Request Corporate Training' if kind=='corporate' else 'Request Professional Training' }}</a></div>
+            {% elif kind=='internship' %}<p class="tp-empty">There are no published internship openings at the moment.</p>{% endif %}
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+  {% else %}
+    <section class="container tp-empty"><h1>Training</h1><p>Training information is currently being updated.</p></section>
+  {% endfor %}
+</div>
 {% endblock %}

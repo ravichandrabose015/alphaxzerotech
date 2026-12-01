@@ -1,0 +1,19 @@
+{% macro media_visual(item, slot='visual', private=false, class_name='') %}
+  {% set media = item.media.get(slot) %}
+  {% if media %}
+    {% set href = url_for('admin_media.preview',asset_id=media.asset_id,version_id=media.version) if private else url_for('public_media.show',asset_id=media.asset_id,version_id=media.version) %}
+    {% set option = media.settings %}
+    {% set fit = 'none' if option.fit=='original' else option.fit %}
+    <figure class="tp-asset {{ class_name }}" {% if slot=='icon' and not private %}
+      style="--tp-duration:{{ 4.5 / option.speed }}s;--tp-iteration:{{ 'infinite' if option.loop else '1' }};--tp-motion:{{ 'running' if option.autoplay else 'paused' }}"{% endif %}>
+      {% if media.mime.startswith('video/') %}
+        <video src="{{ href }}" muted playsinline preload="metadata" {% if option.loop %}loop{% endif %} data-autoplay="{{ 1 if option.autoplay else 0 }}" data-speed="{{ option.speed }}" style="object-fit:{{ fit }};object-position:{{ option.x }}% {{ option.y }}%" aria-label="{{ option.alt or item.name }}"></video>
+      {% else %}
+        <img src="{{ href }}" alt="{{ option.alt or '' }}" loading="lazy" decoding="async"
+             style="object-fit:{{ fit }};object-position:{{ option.x }}% {{ option.y }}%"
+             width="{{ option.dimensions[0] }}" height="{{ option.dimensions[1] }}">
+      {% endif %}
+      {% if option.caption %}<figcaption>{{ option.caption }}</figcaption>{% endif %}
+    </figure>
+  {% endif %}
+{% endmacro %}

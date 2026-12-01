@@ -94,13 +94,14 @@ body { margin: 0; }
 .ax-nav-dropdown:hover > button::after,.ax-nav-dropdown.open > button::after,.ax-nav-dropdown.active > button::after { transform: scaleX(1); }
 .ax-nav-dropdown > button .ax-chevron { width: 7px; height: 7px; display: inline-block; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
 .ax-nav-dropdown.open > button .ax-chevron { transform: translateY(2px) rotate(225deg); }
-.ax-dropdown-menu { width: 248px; position: absolute; top: calc(100% - 15px); left: 50%; display: grid; visibility: hidden; overflow: hidden; padding: 6px; border: 1px solid rgba(60,174,34,.24); border-radius: 14px; opacity: 0; background: rgba(255,255,255,.99); box-shadow: 0 22px 55px rgba(6,58,32,.18); transform: translate(-50%,10px); transition: opacity .2s ease,transform .2s ease,visibility .2s ease; }
+.ax-dropdown-menu { width: 282px; position: absolute; top: calc(100% - 15px); left: 50%; display: grid; visibility: hidden; overflow: hidden; padding: 6px; border: 1px solid rgba(60,174,34,.24); border-radius: 14px; opacity: 0; background: rgba(255,255,255,.99); box-shadow: 0 22px 55px rgba(6,58,32,.18); transform: translate(-50%,10px); transition: opacity .2s ease,transform .2s ease,visibility .2s ease; }
 .ax-nav-dropdown:hover .ax-dropdown-menu,.ax-nav-dropdown.open .ax-dropdown-menu { visibility: visible; opacity: 1; transform: translate(-50%,0); }
 .ax-dropdown-menu a { display: grid; grid-template-columns: 28px 1fr 12px; align-items: center; padding: 9px; gap: 7px; border: 0; border-radius: 9px; color: #1d2d22; font-size: 12.5px; }
 .ax-dropdown-menu a::after { display: none; }
 .ax-dropdown-menu a:hover { color: #197d24; background: #effbea; }
 .ax-dropdown-menu a span { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; color: #169b32; background: #eaf9e7; font-size: 14px; }
 .ax-dropdown-menu a b { font-weight: 750; }
+.ax-dropdown-menu a small { display: block; margin-top: 3px; color: #506a58; font-size: 11px; white-space: normal; }
 .ax-dropdown-menu a i { color: #248d2e; font-style: normal; font-size: 20px; }
 
 .ax-nav-toggle { width: 46px; height: 46px; display: none; flex: 0 0 auto; padding: 0; border: 1px solid #dfe8df; border-radius: 11px; background: #fff; cursor: pointer; }

@@ -3,7 +3,7 @@ import io
 import secrets
 
 from flask import (
-    Blueprint, Response, flash, redirect, render_template, request, session, url_for,
+    Blueprint, Response, abort, flash, redirect, render_template, request, session, url_for,
 )
 
 from database.activity_logs import recent_logs, write_log
@@ -17,7 +17,8 @@ from database.enquiries import (
 )
 from database.website_content import all_content, update_content
 from database.content_hub import list_admin_items, module_counts
-from database.security_tools import marketplace_counts
+from database.security_tools_content import directory_counts
+from database.training_portal import records as training_records
 from security.auth import admin_required, current_admin
 from security.csrf import validate_csrf
 from security.otp import generate_secret, provisioning_uri, verify_code
@@ -26,6 +27,15 @@ from utils.validators import validate_password
 
 
 admin_blueprint = Blueprint("admin", __name__, url_prefix="/admin")
+
+@admin_blueprint.before_request
+def isolate_media_staff():
+    admin = current_admin()
+    if admin and admin["role"] in {"content_editor","viewer"}:
+        if request.endpoint == "admin.dashboard":
+            return redirect(url_for("admin_media.index"))
+        if request.endpoint not in {"admin.login","admin.logout","admin.settings","admin.setup"}:
+            abort(403)
 
 
 def client_ip() -> str:
@@ -102,17 +112,19 @@ def logout():
 @admin_required
 def dashboard():
     resource_counts = module_counts("resource")
+    tool_counts = directory_counts()
     news_count = len(list_admin_items("resource", status="published", category="News"))
+    training = [row for row in training_records() if row["kind"] in {"program","domain","corporate","internship","international"}]
     return render_template(
         "admin/dashboard.html", counts=enquiry_counts(),
         enquiries=recent_enquiries(), logs=recent_logs(),
         catalog_counts={
-            "tools": marketplace_counts()["published"],
-            "courses": module_counts("training")["published"],
+            "tools": tool_counts["published"],
+            "training": sum(row["status"] == "published" for row in training),
             "threats": module_counts("threat")["published"],
             "resources": resource_counts["published"],
             "news": news_count,
-            "drafts": marketplace_counts()["draft"] + module_counts("training")["draft"]
+            "drafts": tool_counts["draft"] + sum(row["status"] == "draft" for row in training)
                 + module_counts("threat")["draft"] + resource_counts["draft"],
         },
     )
@@ -182,11 +194,13 @@ def website_management():
     if request.method == "POST":
         validate_csrf()
         content_id = request.form.get("content_id", type=int)
+        if any(row["id"] == content_id and row["page_name"] == "about" for row in all_content()):
+            return redirect(url_for("admin_about.manage"), code=303)
         update_content(content_id, request.form.get("content_value", ""), current_admin()["id"])
         audit("website_content_updated", "website_content", str(content_id))
         flash("Website content updated successfully.", "success")
         return redirect(url_for("admin.website_management"))
-    return render_template("admin/website_management.html", content_rows=all_content())
+    return render_template("admin/website_management.html", content_rows=[row for row in all_content() if row["page_name"] != "about"])
 
 
 @admin_blueprint.route("/settings", methods=["GET", "POST"])

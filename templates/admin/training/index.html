@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block heading %}Training Management{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<section class="metric-grid"><article><span>Training programs</span><strong>{{ programs|length }}</strong></article>
+<article><span>Published</span><strong>{{ programs|selectattr('status','equalto','published')|list|length }}</strong></article>
+<article><span>Draft</span><strong>{{ programs|selectattr('status','equalto','draft')|list|length }}</strong></article>
+<article><span>Active batches</span><strong>{{ batches|length }}</strong></article>
+{% if current_admin().role=='super_admin' %}{% for key,label in categories.items() %}<article><span>{{ label }} enquiries</span><strong>{{ counts[key] }}</strong></article>{% endfor %}{% endif %}
+</section>
+<section class="admin-panel media-panel">
+  <nav class="training-admin-nav" aria-label="Training sections">
+    {% for key,label in kinds.items() %}<a href="{{ url_for('admin_training.index',kind=key) }}" {% if key==kind %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    {% if current_admin().role=='super_admin' %}<a href="{{ url_for('admin_training.enquiries') }}">Training Enquiries</a>{% endif %}
+  </nav>
+  <div class="media-toolbar"><h2>{{ kinds[kind] }}</h2><a class="primary-link" href="{{ url_for('admin_training.edit',kind=kind) }}">Add new</a>
+    <a href="{{ url_for('content_hub.training') }}">Preview public Training page</a></div>
+  <form method="get" class="media-toolbar"><input type="hidden" name="kind" value="{{ kind }}">
+    <label>Search <input name="q" value="{{ request.args.get('q','') }}"></label>
+    <label>Status <select name="status"><option value="">All</option>{% for status in ['draft','published','archived'] %}<option {% if status==request.args.get('status') %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label><button>Filter</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_training.archive') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ kind }}">
+    <div class="table-wrap"><table><thead><tr><th scope="col">Select</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Order</th></tr></thead><tbody>
+      {% for row in entries %}<tr><td><input type="checkbox" name="records" value="{{ row.id }}" aria-label="Select {{ row.name }}"></td><td><a href="{{ url_for('admin_training.edit',record_id=row.id) }}">{{ row.name }}</a></td><td>{{ row.status|title }}</td><td>{{ row.position }}</td></tr>
+      {% else %}<tr><td colspan="4">No matching records.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if entries %}<div class="media-toolbar"><label><input type="checkbox" name="confirm" value="1" required> Confirm archiving selected records</label><button>Archive selected</button></div>{% endif %}
+  </form>
+</section>
+{% if recent %}<section class="admin-panel media-panel"><h2>Recent enquiries</h2><ul>
+  {% for row in recent %}<li><a href="{{ url_for('admin_training.enquiry',reference=row.id) }}">{{ row.name }}</a> · {{ categories[row.category] }} · {{ row.status }}</li>{% endfor %}
+</ul></section>{% endif %}
+{% endblock %}

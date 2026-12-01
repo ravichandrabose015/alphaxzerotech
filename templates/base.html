@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AlphaX ZeroTech enterprise cyber security services.">
+  <meta name="description" content="{% block description %}AlphaX ZeroTech enterprise cyber security services.{% endblock %}">
   <title>{% block title %}AlphaX ZeroTech{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}?v=20260828-6">
   {% block head %}{% endblock %}
   {% include 'brand_head.html' %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=20261031">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=20261129-4">
 </head>
 <body data-page="{% block page_name %}{% endblock %}">
   {% include "navbar.html" %}

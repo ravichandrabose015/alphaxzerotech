@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}
+{% block heading %}Media Editor{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_media.css') }}"><script src="{{ url_for('static',filename='js/admin_media.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% set s = item.settings %}
+{% set video = item.mime.startswith('video/') %}
+{% set svg = item.mime=='image/svg+xml' %}
+<a class="back-link" href="{{ url_for('admin_media.index') }}">&larr; Media Library</a>
+<section class="admin-panel media-panel">
+  <h2>{{ s.name }}</h2>
+  <p>{{ item.original_name }} · {{ item.mime }} · {{ s.dimensions|join(' × ') }} · Version {{ item.version }}</p>
+  <p>{% if item.archived %}Archived{% elif item.published_version %}Public version {{ item.published_version }}{% else %}Draft{% endif %}</p>
+  {% if can_media('preview') %}
+    <div class="media-preview">
+      {% for label,endpoint in [('Original','admin_media.original_preview'),('Edited preview','admin_media.preview')] %}
+      {% set link=url_for(endpoint,asset_id=item.id,version_id=item.version) %}
+      <figure><figcaption>{{ label }}</figcaption>
+        {% if video %}<video src="{{ link }}" controls playsinline muted preload="metadata" {% if loop.last %}data-media-preview{% endif %}></video>
+        {% else %}<img src="{{ link }}" alt="{{ s.alt or label }}" {% if loop.last %}data-media-preview{% endif %}>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if can_media('edit') and not item.archived %}
+  <form method="post" enctype="multipart/form-data" data-media-editor class="editor-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ item.version }}">
+    {% for field,label in [('name','Name / download filename'),('alt','Alternative text'),('caption','Caption'),('license','License'),('source','Original source URL')] %}
+      <label>{{ label }}<input name="{{ field }}" value="{{ s.get(field,'') }}" {{ 'required' if field=='name' }}></label>
+    {% endfor %}
+    <label>Category<select name="category">{% for name in categories %}<option {% if s.category==name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label class="editor-wide">Description<textarea name="description" rows="3">{{ s.get('description','') }}</textarea></label>
+    {% if can_media('replace') %}<label>Replace file<input type="file" name="file" accept="image/*,video/mp4,video/webm"></label>{% endif %}
+    {% if not video %}
+      <label>Width (px)<input name="width" type="number" min="1" max="8192" value="{{ s.get('width','') }}"></label>
+      <label>Height (px)<input name="height" type="number" min="1" max="8192" value="{{ s.get('height','') }}"></label>
+    {% endif %}
+    {% if not video and not svg %}
+      <label>Quality<input name="quality" type="range" min="20" max="100" value="{{ s.quality }}"></label>
+      <label>Rotation<select name="rotation">{% for rotation in [0,90,180,270] %}<option value="{{ rotation }}" {% if rotation==s.rotation %}selected{% endif %}>{{ rotation }}°</option>{% endfor %}</select></label>
+      <label>Aspect ratio<select name="ratio"><option value="">Image aspect ratio</option>{% for ratio in ['1:1','4:3','3:2','16:9','9:16'] %}<option {% if s.get('ratio_label')==ratio %}selected{% endif %}>{{ ratio }}</option>{% endfor %}</select></label>
+      {% for key,label in [('crop_x','Crop left %'),('crop_y','Crop top %'),('crop_w','Crop width %'),('crop_h','Crop height %')] %}
+        <label>{{ label }}<input name="{{ key }}" type="number" min="0" max="100" step="any" value="{{ (s.crop[loop.index0] * 100)|round(3) if s.crop else '' }}"></label>
+      {% endfor %}
+    {% endif %}
+    <label>Image fit<select name="fit">{% for fit in ['cover','contain','original'] %}<option {% if s.fit==fit %}selected{% endif %}>{{ fit }}</option>{% endfor %}</select></label>
+    <label>Horizontal position (%)<input name="x" type="number" min="0" max="100" value="{{ s.x }}"></label>
+    <label>Vertical position (%)<input name="y" type="number" min="0" max="100" value="{{ s.y }}"></label>
+    {% if svg %}<label>SVG colour override<input name="color" placeholder="#137c18" value="{{ s.get('color','') }}" pattern="#[0-9a-fA-F]{6}"></label><label>Pick SVG colour<input type="color" data-icon-color value="{{ s.get('color') or '#137c18' }}"></label>{% endif %}
+    <label>Playback speed<input name="speed" type="number" min=".25" max="4" step=".05" value="{{ s.speed }}"></label>
+    {% for field,label in [('loop','Loop'),('autoplay','Autoplay'),('visible','Visible when published')] %}
+      <label>{{ label }}<select name="{{ field }}"><option value="1" {% if s[field] %}selected{% endif %}>Yes</option><option value="0" {% if not s[field] %}selected{% endif %}>No</option></select></label>
+    {% endfor %}
+    <div class="media-toolbar editor-wide">
+      <button class="primary-link" name="operation" value="save">Save draft</button>
+      {% if can_media('upload') %}<button name="operation" value="copy">Save as new media</button>{% endif %}
+      <button type="reset">Reset changes</button><a href="{{ url_for('admin_media.index') }}">Cancel</a>
+      <span role="status" data-preview-status></span>
+    </div>
+  </form>
+  {% endif %}
+</section>
+<section class="admin-panel media-panel">
+  <h2>Publication and usage</h2>
+  {% if uses %}<ul>{% for ref in uses %}<li>{{ ref.name }} · {{ ref.slot }} · {{ ref.status }}</li>{% endfor %}</ul>{% else %}<p>This media has no page references.</p>{% endif %}
+  {% if item.archived and can_media('restore') or can_media('publish') or can_media('unpublish') %}
+    <form action="{{ url_for('admin_media.actions') }}" method="post" class="media-toolbar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="assets" value="{{ item.id }}"><input type="hidden" name="expected_version" value="{{ item.version }}">
+      {% if item.archived %}{% if can_media('restore') %}<button name="action" value="restore">Restore to library</button>{% endif %}
+      {% else %}
+        {% if can_media('publish') and item.version!=item.published_version %}<button class="primary-link" name="action" value="publish">Approve and publish draft</button>{% endif %}
+        {% if item.published_version and can_media('unpublish') %}<button name="action" value="unpublish">Unpublish</button>{% endif %}
+        {% if uses and can_media('unpublish') %}<label>Replacement if in use<select name="replacement"><option value="">Select replacement</option>{% for choice in choices if choice.id!=item.id %}<option value="{{ choice.id }}">{{ choice.settings.name }}</option>{% endfor %}</select></label>{% endif %}
+      {% endif %}
+    </form>
+  {% endif %}
+  {% if not item.archived and can_media('archive') or item.archived and can_media('purge') %}
+    <form action="{{ url_for('admin_media.actions') }}" method="post" class="media-toolbar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="assets" value="{{ item.id }}">
+      {% if uses and not item.archived %}<label>Replacement if in use<select name="replacement"><option value="">Select replacement</option>{% for choice in choices if choice.id!=item.id %}<option value="{{ choice.id }}">{{ choice.settings.name }}</option>{% endfor %}</select></label>{% endif %}
+      <label><input type="checkbox" name="confirm" value="1" required> Confirm {{ 'permanent deletion' if item.archived else 'archiving' }}</label>
+      <button name="action" value="{{ 'purge' if item.archived else 'archive' }}">{{ 'Permanently delete' if item.archived else 'Archive media' }}</button>
+    </form>
+  {% endif %}
+</section>
+<section class="admin-panel media-panel"><h2>Version history</h2>
+  <div class="table-wrap"><table><thead><tr><th>Version</th><th>Media</th><th>Updated by</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+  {% for version in history %}<tr><td>{{ version.id }}</td><td>{{ version.settings.name }}{{ ' (public)' if item.published_version==version.id }}</td><td>{{ version.editor or 'System' }}</td><td>{{ version.updated_at }}</td><td class="media-toolbar">
+    {% if can_media('preview') %}<a href="{{ url_for('admin_media.preview',asset_id=item.id,version_id=version.id) }}">Preview</a>{% endif %}
+    {% if can_media('download') %}<a href="{{ url_for('admin_media.download',asset_id=item.id,version_id=version.id,variant='original') }}">Download original</a><a href="{{ url_for('admin_media.download',asset_id=item.id,version_id=version.id,variant='optimized') }}">Download optimized</a>{% endif %}
+    {% if can_media('publish') and not item.archived and item.published_version!=version.id and item.version!=version.id %}
+      <form method="post" action="{{ url_for('admin_media.actions') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="assets" value="{{ item.id }}"><input type="hidden" name="target_version" value="{{ version.id }}"><input type="hidden" name="expected_version" value="{{ item.version }}">
+        <button name="action" value="rollback">Restore as public version</button>
+      </form>
+    {% endif %}
+  </td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,314 @@
+[
+  {
+    "slug": "web",
+    "name": "Web Application Security",
+    "description": "Protect web applications from vulnerabilities, attacks, and data exposure.",
+    "icon": "web",
+    "display_order": 10,
+    "highlights": [
+      "OWASP Top 10 assessment",
+      "Authentication and session review",
+      "Secure configuration review"
+    ],
+    "intro": "We identify, test, and fix vulnerabilities in web applications to protect customer data, business operations, and digital trust.",
+    "important": "Web applications are public-facing targets. One weakness can expose sensitive data, customer accounts, and core business systems.",
+    "features": [
+      "OWASP Top 10 assessment",
+      "Authentication and authorization testing",
+      "Input validation and session testing",
+      "Secure configuration review"
+    ],
+    "benefits": [
+      "Prevent costly data breaches",
+      "Improve customer confidence",
+      "Release applications securely",
+      "Support compliance goals"
+    ],
+    "threats": [
+      "SQL injection and XSS",
+      "CSRF and session hijacking",
+      "Broken access control",
+      "Sensitive data exposure"
+    ],
+    "industries": [
+      "Banking and Finance",
+      "E-Commerce",
+      "Healthcare",
+      "Education",
+      "Government"
+    ]
+  },
+  {
+    "slug": "network",
+    "name": "Network Security",
+    "description": "Secure network infrastructure with layered protection.",
+    "icon": "network",
+    "display_order": 20,
+    "highlights": [
+      "Firewall and segmentation review",
+      "VPN and remote access",
+      "Network monitoring"
+    ],
+    "intro": "We protect internal, external, wireless, and remote-access networks with layered controls and continuous visibility.",
+    "important": "A compromised network allows attackers to move between systems, steal data, and interrupt essential operations.",
+    "features": [
+      "Firewall and segmentation review",
+      "IDS/IPS configuration",
+      "VPN and remote-access testing",
+      "Network monitoring"
+    ],
+    "benefits": [
+      "Reduce attack surface",
+      "Contain security incidents",
+      "Secure remote teams",
+      "Improve operational resilience"
+    ],
+    "threats": [
+      "Ransomware movement",
+      "Rogue devices",
+      "Wi-Fi attacks",
+      "Credential-based intrusion"
+    ],
+    "industries": [
+      "Enterprise",
+      "Manufacturing",
+      "Healthcare",
+      "Retail",
+      "Government"
+    ]
+  },
+  {
+    "slug": "cloud",
+    "name": "Cloud Security",
+    "description": "Protect workloads and data across AWS, Azure, and Google Cloud.",
+    "icon": "cloud",
+    "display_order": 30,
+    "highlights": [
+      "Identity and access review",
+      "Configuration assessment",
+      "Encryption validation"
+    ],
+    "intro": "Secure cloud identities, workloads, storage, encryption, and monitoring across AWS, Azure, and Google Cloud.",
+    "important": "Cloud misconfiguration and excessive permissions can expose critical data instantly and at global scale.",
+    "features": [
+      "IAM and access review",
+      "Encryption validation",
+      "Configuration assessment",
+      "Cloud monitoring and backups"
+    ],
+    "benefits": [
+      "Build securely in the cloud",
+      "Protect sensitive workloads",
+      "Improve compliance readiness",
+      "Reduce configuration risk"
+    ],
+    "threats": [
+      "Public storage exposure",
+      "IAM privilege abuse",
+      "Account takeover",
+      "Unencrypted information"
+    ],
+    "industries": [
+      "SaaS",
+      "Fintech",
+      "Healthcare",
+      "Retail",
+      "Technology"
+    ]
+  },
+  {
+    "slug": "mobile",
+    "name": "Mobile Application Security",
+    "description": "Identify security issues in Android and iOS applications.",
+    "icon": "mobile",
+    "display_order": 40,
+    "highlights": [
+      "Android and iOS testing",
+      "Secure storage validation",
+      "Application hardening review"
+    ],
+    "intro": "Protect Android and iOS applications from tampering, reverse engineering, insecure storage, and identity attacks.",
+    "important": "Mobile apps handle valuable identities and transactions on devices outside your organization's direct control.",
+    "features": [
+      "Android and iOS testing",
+      "Application hardening review",
+      "Secure storage validation",
+      "Runtime and API analysis"
+    ],
+    "benefits": [
+      "Protect mobile customers",
+      "Reduce fraud exposure",
+      "Secure intellectual property",
+      "Release with confidence"
+    ],
+    "threats": [
+      "Reverse engineering",
+      "Token theft",
+      "Malware abuse",
+      "Unsafe local storage"
+    ],
+    "industries": [
+      "Banking",
+      "Healthcare",
+      "Retail",
+      "Travel",
+      "Telecom"
+    ]
+  },
+  {
+    "slug": "api",
+    "name": "API Security Testing",
+    "description": "Test APIs for security gaps and exposure to automated abuse.",
+    "icon": "api",
+    "display_order": 50,
+    "highlights": [
+      "API authorization checks",
+      "OAuth and token review",
+      "Rate-limit assessment"
+    ],
+    "intro": "Secure the interfaces connecting customers, mobile apps, cloud services, partners, and business data.",
+    "important": "APIs expose business data and actions directly; weak access control can lead to large-scale automated abuse.",
+    "features": [
+      "JWT and OAuth testing",
+      "Authorization validation",
+      "Rate-limit assessment",
+      "OWASP API Top 10 testing"
+    ],
+    "benefits": [
+      "Secure integrations",
+      "Reduce API fraud",
+      "Protect transactions",
+      "Improve release confidence"
+    ],
+    "threats": [
+      "Broken object authorization",
+      "Token compromise",
+      "Mass assignment",
+      "Unrestricted resource use"
+    ],
+    "industries": [
+      "Fintech",
+      "SaaS",
+      "Healthcare",
+      "Retail",
+      "Telecom"
+    ]
+  },
+  {
+    "slug": "pentest",
+    "name": "Penetration Testing",
+    "description": "Validate security weaknesses and their impact through authorized testing.",
+    "icon": "pentest",
+    "display_order": 60,
+    "highlights": [
+      "Internal and external testing",
+      "Black, grey, and white box testing",
+      "Remediation retesting"
+    ],
+    "intro": "Controlled ethical hacking that reveals exploitable vulnerabilities and validates their real business impact.",
+    "important": "Human-led testing uncovers attack paths and chained weaknesses that automated scanners often miss.",
+    "features": [
+      "Black, grey, and white box tests",
+      "Internal and external testing",
+      "Safe exploitation validation",
+      "Remediation retesting"
+    ],
+    "benefits": [
+      "Prove real-world risk",
+      "Prioritize remediation",
+      "Challenge existing defenses",
+      "Strengthen assurance"
+    ],
+    "threats": [
+      "External compromise",
+      "Privilege escalation",
+      "Lateral movement",
+      "Business logic abuse"
+    ],
+    "industries": [
+      "Banking",
+      "Technology",
+      "Healthcare",
+      "E-Commerce",
+      "Government"
+    ]
+  },
+  {
+    "slug": "audit",
+    "name": "Security Audit",
+    "description": "Assess security controls, operational risks, and compliance gaps.",
+    "icon": "audit",
+    "display_order": 70,
+    "highlights": [
+      "Configuration review",
+      "Control and evidence review",
+      "Executive risk reporting"
+    ],
+    "intro": "An independent assessment of security controls, configurations, operational practices, and compliance gaps.",
+    "important": "Technology changes continuously. Regular audits reveal control weaknesses before they become business incidents.",
+    "features": [
+      "Configuration review",
+      "Control and evidence testing",
+      "Compliance gap assessment",
+      "Executive risk reporting"
+    ],
+    "benefits": [
+      "Establish a clear baseline",
+      "Improve audit readiness",
+      "Prioritize investment",
+      "Strengthen governance"
+    ],
+    "threats": [
+      "Control failure",
+      "Unsafe configuration",
+      "Excessive access",
+      "Unknown exposure"
+    ],
+    "industries": [
+      "Finance",
+      "Healthcare",
+      "Technology",
+      "Manufacturing",
+      "Public Sector"
+    ]
+  },
+  {
+    "slug": "soc",
+    "name": "SOC Monitoring",
+    "description": "Monitor agreed systems for threats and investigate suspicious activity.",
+    "icon": "soc",
+    "display_order": 80,
+    "highlights": [
+      "SIEM onboarding and tuning",
+      "Alert monitoring and triage",
+      "Incident escalation"
+    ],
+    "intro": "Security monitoring, investigation, threat hunting, alerting, and incident escalation within the agreed scope.",
+    "important": "Early detection limits attacker dwell time and prevents a manageable event from becoming a costly breach.",
+    "features": [
+      "SIEM onboarding and tuning",
+      "Real-time alert monitoring",
+      "Threat hunting and log analysis",
+      "Incident escalation"
+    ],
+    "benefits": [
+      "Visibility across monitored systems",
+      "Faster incident response",
+      "Reduce attacker dwell time",
+      "Improve resilience"
+    ],
+    "threats": [
+      "Account compromise",
+      "Malware activity",
+      "Insider threats",
+      "Data exfiltration"
+    ],
+    "industries": [
+      "Financial Services",
+      "Healthcare",
+      "Technology",
+      "Manufacturing",
+      "Retail"
+    ]
+  }
+]

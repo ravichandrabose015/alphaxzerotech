@@ -1,0 +1,28 @@
+{% extends "admin/editorial/editor_shell.html" %}
+{% block section_label %}Project content and evidence sections{% endblock %}
+{% block editor_fields %}
+{% from "admin/editorial/fields.html" import input, area, check, datalist, field_choices with context %}
+<fieldset class="admin-panel"><legend>Project details</legend>
+ {{ datalist('project-categories','category') }}{{ datalist('project-types','type') }}{{ datalist('project-evidence','evidence') }}
+ <div class="ed-grid">
+ {{ input('title','Project title',200,required=true) }}
+ <label>Project ID<input name="project_id" value="{{ item.get('code','') }}" maxlength="50" placeholder="Generated when saved"></label>
+ {{ field_choices('project_status','Project status',model.STATUS,item.get('stage','')) }}
+ {{ field_choices('project_type','Project type',model.TYPES,item.get('project_type','')) }}
+ {{ input('project_subtype','Managed project subtype',100,list='project-types') }}
+ {{ input('category','Project category',100,list='project-categories') }}{{ input('industry','Industry',100) }}
+ {{ input('client_public','Client or organization name approved for public use',160) }}
+ {{ input('evidence','Evidence reference (private)',2000,list='project-evidence') }}
+  <label>Technologies<input name="technologies" maxlength="700" value="{{ item.technologies|default([])|join(', ') }}" placeholder="Comma-separated"></label>
+  <label>Tags<input name="tags" maxlength="900" value="{{ item.tags|join(', ') }}"></label>
+ </div>
+ {{ area('summary','Project card summary',1200) }}{{ area('overview','Project overview',12000) }}
+ <label>Related services and research links<textarea name="services" maxlength="1000">{{ item.services|default([])|join("\n") }}</textarea></label>
+</fieldset>
+<fieldset class="admin-panel"><legend>Private client information and publication approval</legend>
+ {{ area('client_private','Confidential client notes',4000) }}
+ {{ area('consent_record','Private consent record or authorization reference',2000) }}
+ {{ check('consent','Client granted permission to publish the supplied public details') }}
+ {{ check('verified','Achievements, measurements and results are verified against the supporting evidence') }}
+</fieldset>
+{% endblock %}

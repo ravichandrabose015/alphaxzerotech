@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% block heading %}{{ 'Edit' if record else 'Add' }} {{ kinds[kind] }}{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_training.index',kind=kind) }}">&larr; Training Management</a>
+{% for error in errors %}<div class="alert error" role="alert">{{ error }}</div>{% endfor %}
+<form method="post" enctype="multipart/form-data" class="tool-editor">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if record %}<input type="hidden" name="revision" value="{{ record.revision }}">{% endif %}
+  <section class="admin-panel media-panel"><h2>Content</h2>
+    {% set s=record.settings if record else {} %}
+    <div class="editor-grid">
+      <label>Title<input name="name" required maxlength="180" value="{{ request.form.get('name',record.name if record else '') }}"></label>
+      {% if kind=='section' and not record %}
+        <label>Section<select name="slug">{% for key,value in groups.items() %}<option value="{{ key }}">{{ value }}</option>{% endfor %}</select></label>
+      {% else %}<label>Identifier<input name="slug" required maxlength="120" value="{{ request.form.get('slug',record.slug if record else '') }}" {% if kind=='section' %}readonly{% endif %}></label>{% endif %}
+      <label class="editor-wide">Description<textarea rows="4" name="description" maxlength="5000">{{ request.form.get('description',record.description if record else '') }}</textarea></label>
+      <label>Display order<input name="position" type="number" min="0" max="9999" value="{{ request.form.get('position',record.position if record else 100) }}" required></label>
+      <label>Visibility<select name="status">{% for state in ['draft','published','archived'] %}<option {% if request.form.get('status',record.status if record else 'draft')==state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
+      {% for key in fields %}
+        <label>{{ key|replace('_',' ')|title }}
+        {% if key in ['topics','overview','syllabus','outcomes','objectives','responsibilities','assessment','customization','eligibility','prerequisites'] %}<textarea name="{{ key }}" rows="3" maxlength="5000">{{ request.form.get(key,s.get(key,'')) }}</textarea>
+        {% elif key in ['category','target'] and kind=='program' %}
+          <select name="{{ key }}">{% for value in (['professional','corporate','internship','international'] if key=='category' else groups.keys()) %}<option {% if request.form.get(key,s.get(key))==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+        {% elif key=='availability' and kind=='internship' %}
+          <select name="{{ key }}">{% for state in ['By enquiry','Coming Soon','Applications Closed','Applications Open'] %}<option {% if request.form.get(key,s.get(key))==state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+        {% else %}<input name="{{ key }}" type="{{ 'date' if key in ['deadline','start_date','end_date'] else 'text' }}" value="{{ request.form.get(key,s.get(key,'')) }}">{% endif %}
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+  {% if can_media('view') %}
+  <section class="admin-panel media-panel"><h2>Section media</h2>
+    <div class="media-toolbar"><a href="{{ url_for('admin_media.index') }}">Open Media Library</a></div>
+    <p>Assign existing media or upload a draft. Publish the asset before using it on a public Training record.</p>
+    <div class="editor-grid">
+      {% for slot in (['visual','icon','social'] if record and record.slug=='hero' else ['visual','icon']) %}
+        <fieldset><legend>{{ slot|title }}</legend>
+        {% set linked=slots.get(slot) %}
+        {% if preview.get(slot) %}
+          {% set m=preview[slot] %}{% set src=url_for('admin_media.preview',asset_id=m.asset_id,version_id=m.version) %}
+          {% if m.mime.startswith('video/') %}<video class="media-slot-preview" src="{{ src }}" controls playsinline muted></video>{% else %}<img class="media-slot-preview" src="{{ src }}" alt="">{% endif %}
+        {% endif %}
+        {% if linked and linked.asset_id %}
+          <div class="media-toolbar"><a href="{{ url_for('admin_media.edit',asset_id=linked.asset_id) }}">Open Media Editor</a>
+          {% if preview.get(slot) and can_media('download') %}<a href="{{ url_for('admin_media.download',asset_id=linked.asset_id,version_id=preview[slot].version,variant='original') }}">Download original</a>{% endif %}</div>
+        {% endif %}
+        {% if can_media('edit') %}
+          <label>Action<select name="slot_{{ slot }}"><option value="keep">Keep current</option><option value="select">Select existing media</option>
+            {% if can_media('upload') %}<option value="upload">Upload new media</option>{% endif %}<option value="remove">Remove</option>
+            {% if linked and linked.default_asset_id %}<option value="default">Restore default</option>{% endif %}</select></label>
+          <label>Media<select name="media_{{ slot }}"><option value="">Choose media</option>{% for asset in choices if asset.mime.startswith('image/') or (slot=='visual' and record and record.slug=='hero') %}<option value="{{ asset.id }}">{{ asset.settings.name }}</option>{% endfor %}</select></label>
+          {% if can_media('upload') %}<label>New file<input type="file" name="upload_{{ slot }}" accept="image/*,video/mp4,video/webm"></label>{% endif %}
+        {% endif %}
+        </fieldset>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="admin-panel media-panel"><div class="media-toolbar">
+{% if kind in ['program','domain','internship','corporate','international','batch'] %}<fieldset class="admin-panel"><legend>LIVE Updates</legend>{% include "admin/live/fields.html" %}</fieldset>{% endif %}
+    <button class="primary-link" name="operation" value="save">Save</button>
+    {% if record %}<a href="{{ url_for('admin_training.preview',record_id=record.id) }}">Preview saved record</a>{% endif %}
+    {% if record and kind!='section' %}<button name="operation" value="duplicate">Duplicate as draft using new identifier</button>{% endif %}
+  </div></section>
+</form>
+{% endblock %}

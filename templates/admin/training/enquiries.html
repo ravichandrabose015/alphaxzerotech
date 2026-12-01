@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block heading %}Training Enquiries and Internship Applications{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-panel media-panel">
+  <form method="get" class="editor-grid">
+    <label>Search<input name="q" value="{{ request.args.get('q','') }}"></label>
+    <label>Category<select name="category"><option value="">All categories</option>{% for key,label in categories.items() %}<option value="{{ key }}" {% if request.args.get('category')==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status"><option value="">All statuses</option>{% for label in statuses %}<option {% if request.args.get('status')==label %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>View<select name="archived"><option value="0">Active</option><option value="1" {% if request.args.get('archived')=='1' %}selected{% endif %}>Archived</option></select></label>
+    <div class="media-toolbar"><button class="primary-link">Filter</button><button name="format" value="csv">Export CSV</button></div>
+  </form>
+  <div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Contact</th><th>Category</th><th>Status</th><th>Submitted</th></tr></thead><tbody>
+  {% for row in entries %}<tr><td><a href="{{ url_for('admin_training.enquiry',reference=row.id) }}">{{ row.name }}</a></td><td>{{ row.email }}<br>{{ row.phone }}</td><td>{{ categories[row.category] }}</td><td>{{ row.status }}</td><td>{{ row.consent_at }}</td></tr>
+  {% else %}<tr><td colspan="5">No matches.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

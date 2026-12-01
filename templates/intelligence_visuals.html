@@ -1,0 +1,147 @@
+{% macro crest(animated) %}
+<figure class="intel-hero-art{% if animated %} intel-motion{% endif %}">
+  <svg class="intel-crest" viewBox="0 0 480 370" aria-hidden="true">
+    <defs>
+      <linearGradient id="cti-crest-fill" x2="1" y2="1"><stop stop-color="#103d32"/><stop offset="1" stop-color="#061e1b"/></linearGradient>
+      <clipPath id="cti-crest-clip"><path d="M240 66 324 96v64c0 64-35 107-84 139-49-32-84-75-84-139V96Z"/></clipPath>
+    </defs>
+    <ellipse class="intel-crest-track" cx="240" cy="178" rx="185" ry="127" fill="none" stroke="#87bf99" stroke-dasharray="3 7"/>
+    <circle class="intel-crest-ring" cx="240" cy="178" r="151" fill="none" stroke="#42946a" stroke-dasharray="72 19 14 38"/>
+    <circle class="intel-crest-ring intel-crest-ring-reverse" cx="240" cy="178" r="132" fill="none" stroke="#58a46c" stroke-dasharray="6 20"/>
+    <path d="M75 120h60m-60 8h36m236 110h58m-37 9h37" stroke="#598d72" opacity=".7"/>
+    <circle cx="87" cy="206" r="4" fill="#43a356"/><circle cx="393" cy="149" r="4" fill="#43a356"/>
+    <g class="intel-crest-core">
+      <path d="M240 66 324 96v64c0 64-35 107-84 139-49-32-84-75-84-139V96Z" fill="url(#cti-crest-fill)" stroke="#50d654" stroke-width="4"/>
+      <g fill="none" stroke="#b2ef9b" stroke-width="2">
+        <circle cx="240" cy="173" r="54"/><ellipse cx="240" cy="173" rx="25" ry="54"/>
+        <ellipse cx="240" cy="173" rx="52" ry="24"/><path d="M186 173h108m-54-54v108" stroke-opacity=".62"/>
+      </g>
+      <g fill="none" stroke="#66ec67" stroke-width="3"><path d="M180 139v-21h21m78 0h21v21m0 67v21h-21m-78 0h-21v-21"/><circle cx="240" cy="173" r="7"/></g>
+      <g clip-path="url(#cti-crest-clip)"><path class="intel-crest-scan" d="M174 129h132" stroke="#9dff7a" stroke-width="3"/></g>
+    </g>
+  </svg>
+  <figcaption>Threat intelligence emblem · illustrative animation</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro world_map(animated, routes, csis, map_index, clusters, mapped, unmapped) %}
+<section class="intel-band intel-world-band" aria-labelledby="intel-world-title" data-cross-border-map>
+  <div class="container">
+    <h2 id="intel-world-title">Global Cyber Threat Visualization</h2>
+    <div class="intel-map-toolbar">
+      <label>Map dataset<select data-map-layer>
+        <option value="csis">CSIS timeline and source-linked routes</option>
+        <option value="archive">AlphaX published incidents</option>
+      </select></label>
+    </div>
+    <p class="intel-subtitle" data-archive-layer hidden>{{ mapped }} located {{ 'incident' if mapped == 1 else 'incidents' }} and {{ unmapped }} without a mapped location. Select a marker to open its investigation reports.</p>
+    <p class="intel-subtitle" data-csis-layer>{{ "{:,}".format(csis.total) }} CSIS timeline entries · {{ csis.start_year }}–{{ csis.coverage_through }} · {{ map_index.locations|length }} mapped countries</p>
+    <script type="application/json" data-csis-map-entries>{{ map_index.entries|tojson }}</script>
+    <div class="intel-map-toolbar" data-csis-layer>
+      <label>CSIS map entries<select data-map-country>
+        <option value="">All CSIS entries</option>
+        <option value="unlocated">Location unspecified ({{ map_index.unlocated }})</option>
+        {% for country,count,x,y in map_index.locations %}<option value="{{ country }}">{{ country }} ({{ count }})</option>{% endfor %}
+      </select></label>
+      <label>Map routes<select data-map-picker>
+        <option value="all">All source-linked routes</option><option value="none">CSIS indicators only</option>
+        {% for route in routes %}<option value="{{ route.id }}">{{ route.year }} · {{ route.incident }} · {{ route.origin }} → {{ route.affected }}</option>{% endfor %}
+      </select></label>
+      <div class="intel-map-key"><span><i></i> CSIS country cluster</span><span><b>→</b> Selected cross-border cases</span></div>
+    </div>
+    <figure class="intel-world{% if animated %} intel-motion{% endif %}">
+      <svg viewBox="0 0 1080 540" role="group" aria-labelledby="intel-map-title">
+        <title id="intel-map-title">World map of documented incident locations</title>
+        <defs>
+          <pattern id="intel-map-grid" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M 45 0 L 0 0 0 45" fill="none" stroke="#48706b" stroke-width="1"/></pattern>
+          <marker id="intel-map-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#ffc484"/></marker>
+        </defs>
+        <rect width="1080" height="540" fill="url(#intel-map-grid)" opacity=".34"/>
+        <image href="{{ url_for('static',filename='images/intelligence-world-map.svg') }}" width="1080" height="540"/>
+        <g data-archive-layer hidden>
+        {% for cluster in clusters %}
+          <a href="#intel-incident-cluster-{{ loop.index }}" data-incident-pin
+             class="intel-map-marker intel-csis-marker" aria-label="{{ cluster.name }}, {{ cluster['items']|length }} {{ 'incident' if cluster['items']|length == 1 else 'incidents' }}">
+            <g transform="translate({{ cluster.x }} {{ cluster.y }})">
+              <circle r="27" fill="transparent"/>
+              <circle class="intel-map-halo" r="17"/>
+              <circle class="intel-csis-pin" r="{{ 13 if cluster['items']|length > 1 else 9 }}"/>
+              <text y="3.5" text-anchor="middle">{{ cluster['items']|length }}</text>
+            </g>
+          </a>
+        {% endfor %}
+        </g>
+        <g data-csis-layer>
+        {% for route in routes %}
+        <g class="intel-map-route" data-map-route="{{ route.id }}">
+          <title>{{ route.incident }}: {{ route.origin }} → {{ route.affected }} ({{ route.relationship }})</title>
+          <path class="intel-map-route-line" d="{{ route.path }}" marker-end="url(#intel-map-arrow)"/>
+          <path class="intel-map-route-pulse" d="{{ route.path }}"/>
+          <circle class="intel-map-origin" cx="{{ route.start[0] }}" cy="{{ route.start[1] }}" r="4"/>
+          <circle class="intel-map-destination" cx="{{ route.end[0] }}" cy="{{ route.end[1] }}" r="4"/>
+        </g>
+        {% endfor %}
+        {% for country,count,x,y in map_index.locations %}
+          <g transform="translate({{ x }} {{ y }})" class="intel-map-marker intel-csis-marker" data-map-cluster="{{ country }}">
+            <title>{{ country }}: {{ count }} CSIS {{ 'entry' if count==1 else 'entries' }}</title>
+            <circle class="intel-map-halo" r="{{ [12 + count * 0.4, 24]|min }}"/>
+            <circle class="intel-csis-pin" r="{{ [8 + count * 0.27, 19]|min }}"/>
+            <text y="3.5" text-anchor="middle">{{ count }}</text>
+          </g>
+        {% endfor %}
+        <g class="intel-csis-inset" transform="translate(24 452)" data-map-cluster="unlocated">
+          <rect width="218" height="50" rx="8"/>
+          <text x="14" y="22">Location unspecified</text>
+          <text x="14" y="39">{{ "{:,}".format(map_index.unlocated) }} CSIS entries</text>
+        </g>
+        </g>
+      </svg>
+      <figcaption>
+        <span data-archive-layer hidden>Markers show source-reported affected locations. Country markers use approximate positions.</span>
+        <span data-csis-layer>Country clusters use explicit target or impact wording matched in the CSIS timeline. Coordinates are approximate. Entries naming multiple matched countries can appear in multiple clusters.</span>
+        <span>Basemap: <a href="https://www.naturalearthdata.com/" rel="noopener noreferrer">Natural Earth</a>.</span>
+      </figcaption>
+    </figure>
+    <div data-archive-layer hidden class="intel-incident-clusters">
+      {% for cluster in clusters %}
+      <details class="intel-map-evidence" id="intel-incident-cluster-{{ loop.index }}">
+        <summary>{{ cluster.name }} ({{ cluster['items']|length }})</summary>
+        <ul class="intel-map-entry-list">
+          {% for item in cluster['items'] %}
+          <li>
+            {% if item.logo %}<img class="intel-marker-logo" loading="lazy" alt="" src="{{ url_for('intelligence.image', identifier=item.id, asset_id=item.logo) }}">
+            {% elif item.vendor|lower == 'microsoft' %}<img class="intel-marker-logo" loading="lazy" alt="Microsoft" src="{{ url_for('static',filename='images/home-brands/microsoft.png') }}">
+            {% elif item.vendor|lower == 'github' %}<img class="intel-marker-logo" loading="lazy" alt="GitHub" src="{{ url_for('static',filename='images/intelligence-github-logo.svg') }}">{% endif %}
+            <a href="{{ url_for('intelligence.detail', identifier=item.id) }}">{{ item.title }}</a>
+            <span> · <time datetime="{{ item.date }}">{{ item.date }}</time> · {{ item.severity|title }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </div>
+    <details class="intel-map-evidence" data-csis-layer data-csis-browser data-pdf="{{ csis.pdf }}">
+      <summary data-map-total aria-live="polite">Browse {{ "{:,}".format(csis.total) }} CSIS timeline entries</summary>
+      <p>Each entry links to its original PDF page. Location unspecified includes entries for which an affected country could not be matched confidently.</p>
+      <ol class="intel-map-entry-list" data-map-entries></ol>
+      <div class="intel-actions" data-map-pagination>
+        <button type="button" class="intel-button" data-map-previous>Previous</button>
+        <span data-map-page aria-live="polite"></span>
+        <button type="button" class="intel-button" data-map-next>Next</button>
+      </div>
+    </details>
+    <details class="intel-map-evidence" data-csis-layer data-map-evidence>
+      <summary>Sources and explanation for {{ routes|length }} map routes</summary>
+      <p>These examples include defined targets and documented spillover. Actor attribution may reflect an official assessment or an allegation. The curves do not show packet paths, live activity, or every incident in the chart.</p>
+      <div class="intel-grid">
+        {% for route in routes %}<article class="intel-card" data-map-route="{{ route.id }}">
+          <h3>{{ route.origin }} → {{ route.affected }}</h3>
+          <p><strong>{{ route.incident }} · {{ route.year }}</strong><br>{{ route.relationship }}</p>
+          <p>{{ route.summary }}</p>
+          <p><a href="{{ route.reference }}" rel="noopener noreferrer">{{ route.source }}</a></p>
+        </article>{% endfor %}
+      </div>
+    </details>
+  </div>
+</section>
+{% endmacro %}

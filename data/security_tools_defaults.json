@@ -1,0 +1,1939 @@
+[
+  {
+    "kind": "development",
+    "slug": "network-security-tools",
+    "display_order": 1,
+    "status": "published",
+    "name": "Network Security Tools",
+    "description": "Customized solutions for network visibility, infrastructure monitoring, and security management.",
+    "icon": "network",
+    "content": {
+      "examples": "Network Monitoring Software\nNetwork Asset Discovery Tools\nNetwork Security Dashboards"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "web-application-security-tools",
+    "display_order": 2,
+    "status": "published",
+    "name": "Web Application Security Tools",
+    "description": "Customized solutions for monitoring and evaluating website and web application security.",
+    "icon": "browser",
+    "content": {
+      "examples": "SSL Certificate Monitoring\nSecurity Header Analyzer\nWebsite Security Dashboard"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "security-automation-tools",
+    "display_order": 3,
+    "status": "published",
+    "name": "Security Automation Tools",
+    "description": "Automated systems designed to simplify repetitive security operations and improve operational efficiency.",
+    "icon": "automation",
+    "content": {
+      "examples": "Automated Security Reporting\nSecurity Workflow Automation\nScheduled Security Assessments"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "ai-powered-security-tools",
+    "display_order": 4,
+    "status": "published",
+    "name": "AI-Powered Security Tools",
+    "description": "Intelligent cybersecurity solutions that use artificial intelligence to assist security analysis and decision-making.",
+    "icon": "ai",
+    "content": {
+      "examples": "AI-Powered Log Analysis\nAI Security Assistants\nAnomaly Detection Systems"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "threat-detection-monitoring",
+    "display_order": 5,
+    "status": "published",
+    "name": "Threat Detection & Monitoring",
+    "description": "Customized monitoring solutions designed to identify suspicious activities and potential security threats.",
+    "icon": "monitor",
+    "content": {
+      "examples": "Threat Alert Systems\nIndicator of Compromise Monitoring\nSecurity Event Detection"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "security-dashboards-siem-solutions",
+    "display_order": 6,
+    "status": "published",
+    "name": "Security Dashboards & SIEM Solutions",
+    "description": "Centralized security management solutions for monitoring security events and operational visibility.",
+    "icon": "dashboard",
+    "content": {
+      "examples": "Centralized Log Management\nSOC Monitoring Dashboards\nReal-Time Security Alerts"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "cloud-security-tools",
+    "display_order": 7,
+    "status": "published",
+    "name": "Cloud Security Tools",
+    "description": "Customized tools designed to support cloud infrastructure visibility and security configuration management.",
+    "icon": "cloud",
+    "content": {
+      "examples": "Cloud Configuration Monitoring\nCloud Asset Inventory\nCloud Compliance Assessment"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "api-security-tools",
+    "display_order": 8,
+    "status": "published",
+    "name": "API Security Tools",
+    "description": "Customized solutions for API availability, security monitoring, and configuration assessment.",
+    "icon": "code",
+    "content": {
+      "examples": "API Health Monitoring\nAPI Security Configuration Assessment\nAPI Security Reporting"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "endpoint-security-tools",
+    "display_order": 9,
+    "status": "published",
+    "name": "Endpoint Security Tools",
+    "description": "Security monitoring solutions for computers, servers, and authorized organizational devices.",
+    "icon": "desktop",
+    "content": {
+      "examples": "File Integrity Monitoring\nDevice Inventory Management\nEndpoint Security Alerts"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "email-phishing-security-tools",
+    "display_order": 10,
+    "status": "published",
+    "name": "Email & Phishing Security Tools",
+    "description": "Customized tools designed to assist organizations in identifying suspicious emails and potential phishing threats.",
+    "icon": "mail",
+    "content": {
+      "examples": "Email Header Analyzer\nURL Reputation Checker\nPhishing Detection Systems"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "digital-forensics-investigation-tools",
+    "display_order": 11,
+    "status": "published",
+    "name": "Digital Forensics & Investigation Tools",
+    "description": "Customized software designed to support authorized digital evidence examination and security investigations.",
+    "icon": "investigate",
+    "content": {
+      "examples": "File Metadata Analysis\nDigital Evidence Management\nSecurity Log Investigation"
+    }
+  },
+  {
+    "kind": "development",
+    "slug": "security-audit-compliance-tools",
+    "display_order": 12,
+    "status": "published",
+    "name": "Security Audit & Compliance Tools",
+    "description": "Customized tools designed to support organizational security assessments, risk management, and compliance reporting.",
+    "icon": "document",
+    "content": {
+      "examples": "Security Audit Dashboard\nRisk Management Software\nCompliance Reporting Systems"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "desktop-security-software",
+    "display_order": 1,
+    "status": "published",
+    "name": "Desktop Security Software",
+    "description": "Customized desktop security applications for Windows and Linux environments.",
+    "icon": "desktop",
+    "content": {
+      "platforms": "Windows, Linux",
+      "examples": "File integrity monitoring\nDevice inventory"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "web-based-security-platforms",
+    "display_order": 2,
+    "status": "published",
+    "name": "Web-Based Security Platforms",
+    "description": "Browser-based security applications, centralized dashboards, and management platforms.",
+    "icon": "browser",
+    "content": {
+      "platforms": "Modern web browsers",
+      "examples": "Centralized monitoring\nSecurity reporting"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "browser-security-extensions",
+    "display_order": 3,
+    "status": "published",
+    "name": "Browser Security Extensions",
+    "description": "Customized browser extensions designed for authorized security monitoring, privacy protection, and workflow management.",
+    "icon": "shield",
+    "content": {
+      "platforms": "Compatible Chromium browsers",
+      "examples": "Privacy controls\nAuthorized workflow assistance"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "ai-security-agents",
+    "display_order": 4,
+    "status": "published",
+    "name": "AI Security Agents",
+    "description": "Intelligent assistants designed to support security analysis, monitoring, and reporting.",
+    "icon": "ai",
+    "content": {
+      "platforms": "Local or hosted environments",
+      "examples": "Log summarization\nAnalyst reporting"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "security-automation-systems",
+    "display_order": 5,
+    "status": "published",
+    "name": "Security Automation Systems",
+    "description": "Automated security workflows designed to improve operational efficiency and reduce repetitive manual tasks.",
+    "icon": "automation",
+    "content": {
+      "platforms": "Server or cloud environments",
+      "examples": "Scheduled reporting\nAlert routing"
+    }
+  },
+  {
+    "kind": "solution",
+    "slug": "api-enterprise-integrations",
+    "display_order": 6,
+    "status": "published",
+    "name": "API & Enterprise Integrations",
+    "description": "Customized integrations connecting security tools with existing business applications and infrastructure.",
+    "icon": "code",
+    "content": {
+      "platforms": "Business applications and infrastructure",
+      "examples": "Log forwarding\nTicketing integration"
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "requirement-collection",
+    "display_order": 1,
+    "status": "published",
+    "name": "Requirement Collection",
+    "description": "Understand customer business requirements, operational objectives, and expected software functionality.",
+    "icon": "document",
+    "content": {
+      "step_number": 1
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "technical-feasibility-analysis",
+    "display_order": 2,
+    "status": "published",
+    "name": "Technical Feasibility Analysis",
+    "description": "Evaluate technical requirements, technology options, security considerations, and project feasibility.",
+    "icon": "investigate",
+    "content": {
+      "step_number": 2
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "project-proposal-quotation",
+    "display_order": 3,
+    "status": "published",
+    "name": "Project Proposal & Quotation",
+    "description": "Define the project scope, estimated timeline, development cost, and expected deliverables.",
+    "icon": "document",
+    "content": {
+      "step_number": 3
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "ui-ux-system-architecture",
+    "display_order": 4,
+    "status": "published",
+    "name": "UI/UX & System Architecture",
+    "description": "Design the software interface, application architecture, database structure, and integration requirements.",
+    "icon": "dashboard",
+    "content": {
+      "step_number": 4
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "custom-tool-development",
+    "display_order": 5,
+    "status": "published",
+    "name": "Custom Tool Development",
+    "description": "Develop the required frontend, backend, security functionality, and system integrations.",
+    "icon": "code",
+    "content": {
+      "step_number": 5
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "security-testing-validation",
+    "display_order": 6,
+    "status": "published",
+    "name": "Security Testing & Validation",
+    "description": "Perform functionality testing, performance testing, and appropriate security validation.",
+    "icon": "shield",
+    "content": {
+      "step_number": 6
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "client-review-approval",
+    "display_order": 7,
+    "status": "published",
+    "name": "Client Review & Approval",
+    "description": "Present the developed solution for customer review, feedback, and approval.",
+    "icon": "monitor",
+    "content": {
+      "step_number": 7
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "deployment-private-delivery",
+    "display_order": 8,
+    "status": "published",
+    "name": "Deployment & Private Delivery",
+    "description": "Deploy and deliver the completed software securely according to the agreed customer requirements.",
+    "icon": "cloud",
+    "content": {
+      "step_number": 8
+    }
+  },
+  {
+    "kind": "process",
+    "slug": "maintenance-technical-support",
+    "display_order": 9,
+    "status": "published",
+    "name": "Maintenance & Technical Support",
+    "description": "Provide agreed maintenance, software updates, bug fixes, and technical assistance.",
+    "icon": "automation",
+    "content": {
+      "step_number": 9
+    }
+  },
+  {
+    "kind": "technology",
+    "slug": "python",
+    "display_order": 1,
+    "status": "published",
+    "name": "Python",
+    "icon": "code",
+    "description": "Backend services and automation"
+  },
+  {
+    "kind": "technology",
+    "slug": "javascript",
+    "display_order": 2,
+    "status": "published",
+    "name": "JavaScript",
+    "icon": "browser",
+    "description": "Browser interaction and web interfaces"
+  },
+  {
+    "kind": "technology",
+    "slug": "typescript",
+    "display_order": 3,
+    "status": "published",
+    "name": "TypeScript",
+    "icon": "code",
+    "description": "Typed application code"
+  },
+  {
+    "kind": "technology",
+    "slug": "node-js",
+    "display_order": 4,
+    "status": "published",
+    "name": "Node.js",
+    "icon": "automation",
+    "description": "Server-side JavaScript"
+  },
+  {
+    "kind": "technology",
+    "slug": "react",
+    "display_order": 5,
+    "status": "published",
+    "name": "React",
+    "icon": "browser",
+    "description": "Interactive web interfaces"
+  },
+  {
+    "kind": "technology",
+    "slug": "electron",
+    "display_order": 6,
+    "status": "published",
+    "name": "Electron",
+    "icon": "desktop",
+    "description": "Cross-platform desktop interfaces"
+  },
+  {
+    "kind": "technology",
+    "slug": "fastapi",
+    "display_order": 7,
+    "status": "published",
+    "name": "FastAPI",
+    "icon": "code",
+    "description": "Python API services"
+  },
+  {
+    "kind": "technology",
+    "slug": "postgresql",
+    "display_order": 8,
+    "status": "published",
+    "name": "PostgreSQL",
+    "icon": "database",
+    "description": "Relational data storage"
+  },
+  {
+    "kind": "technology",
+    "slug": "docker",
+    "display_order": 9,
+    "status": "published",
+    "name": "Docker",
+    "icon": "cloud",
+    "description": "Container packaging"
+  },
+  {
+    "kind": "technology",
+    "slug": "linux",
+    "display_order": 10,
+    "status": "published",
+    "name": "Linux",
+    "icon": "desktop",
+    "description": "Server and development environments"
+  },
+  {
+    "kind": "technology",
+    "slug": "ollama",
+    "display_order": 11,
+    "status": "published",
+    "name": "Ollama",
+    "icon": "ai",
+    "description": "Local model integration"
+  },
+  {
+    "kind": "technology",
+    "slug": "n8n",
+    "display_order": 12,
+    "status": "published",
+    "name": "n8n",
+    "icon": "network",
+    "description": "Workflow orchestration"
+  },
+  {
+    "kind": "category",
+    "slug": "network-security",
+    "display_order": 1,
+    "status": "published",
+    "name": "Network Security",
+    "icon": "network",
+    "description": "Network visibility and traffic analysis."
+  },
+  {
+    "kind": "category",
+    "slug": "web-application-security",
+    "display_order": 2,
+    "status": "published",
+    "name": "Web Application Security",
+    "icon": "browser",
+    "description": "Security review of web applications."
+  },
+  {
+    "kind": "category",
+    "slug": "vulnerability-assessment",
+    "display_order": 3,
+    "status": "published",
+    "name": "Vulnerability Assessment",
+    "icon": "monitor",
+    "description": "Vulnerability identification and assessment."
+  },
+  {
+    "kind": "category",
+    "slug": "penetration-testing",
+    "display_order": 4,
+    "status": "published",
+    "name": "Penetration Testing",
+    "icon": "shield",
+    "description": "References for authorized security assessments."
+  },
+  {
+    "kind": "category",
+    "slug": "digital-forensics",
+    "display_order": 5,
+    "status": "published",
+    "name": "Digital Forensics",
+    "icon": "investigate",
+    "description": "Digital evidence acquisition and analysis."
+  },
+  {
+    "kind": "category",
+    "slug": "malware-analysis",
+    "display_order": 6,
+    "status": "published",
+    "name": "Malware Analysis",
+    "icon": "code",
+    "description": "Analysis of suspicious files and programs."
+  },
+  {
+    "kind": "category",
+    "slug": "osint",
+    "display_order": 7,
+    "status": "published",
+    "name": "OSINT",
+    "icon": "network",
+    "description": "Research using approved public sources."
+  },
+  {
+    "kind": "category",
+    "slug": "soc-siem",
+    "display_order": 8,
+    "status": "published",
+    "name": "SOC & SIEM",
+    "icon": "dashboard",
+    "description": "Centralized security monitoring and incident review."
+  },
+  {
+    "kind": "category",
+    "slug": "cloud-security",
+    "display_order": 9,
+    "status": "published",
+    "name": "Cloud Security",
+    "icon": "cloud",
+    "description": "Cloud configuration and governance."
+  },
+  {
+    "kind": "category",
+    "slug": "api-security",
+    "display_order": 10,
+    "status": "published",
+    "name": "API Security",
+    "icon": "code",
+    "description": "API quality, governance and security."
+  },
+  {
+    "kind": "category",
+    "slug": "devsecops",
+    "display_order": 11,
+    "status": "published",
+    "name": "DevSecOps",
+    "icon": "automation",
+    "description": "Security checks in software development workflows."
+  },
+  {
+    "kind": "category",
+    "slug": "threat-intelligence",
+    "display_order": 12,
+    "status": "published",
+    "name": "Threat Intelligence",
+    "icon": "document",
+    "description": "Threat indicators, context and sharing."
+  },
+  {
+    "kind": "tool",
+    "slug": "nmap",
+    "display_order": 1,
+    "status": "published",
+    "name": "Nmap",
+    "category": "network-security",
+    "description": "Identifies reachable hosts and exposed services on approved networks.",
+    "content": {
+      "tool_type": "Network discovery utility",
+      "developer": "Nmap Software LLC",
+      "license": "Nmap Public Source License (NPSL)",
+      "platforms": "Linux, Windows, macOS, other supported Unix systems",
+      "website": "https://nmap.org/",
+      "documentation": "https://nmap.org/book/man.html",
+      "overview": "Network inventory teams can use Nmap to compare observed services with an expected asset register and investigate differences that need owner review.",
+      "features": "Host discovery\nService inventory\nMachine-readable reports",
+      "use_cases": "Asset reconciliation\nExposure review for owned networks",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "wireshark",
+    "display_order": 2,
+    "status": "published",
+    "name": "Wireshark",
+    "category": "network-security",
+    "description": "Decodes captured network traffic for detailed protocol inspection.",
+    "content": {
+      "tool_type": "Packet analyzer",
+      "developer": "Wireshark project and Wireshark Foundation",
+      "license": "GPL-2.0-or-later",
+      "platforms": "Windows, macOS, Linux and supported Unix systems",
+      "website": "https://www.wireshark.org/",
+      "documentation": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "overview": "Wireshark translates packet bytes into protocol fields and conversation views, allowing analysts to inspect exchanges across layers in a capture.",
+      "features": "Protocol decoding\nDisplay filters\nCapture file analysis",
+      "use_cases": "Network troubleshooting\nIncident packet review",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "zeek",
+    "display_order": 3,
+    "status": "published",
+    "name": "Zeek",
+    "category": "network-security",
+    "description": "Turns captured traffic into structured records for security monitoring.",
+    "content": {
+      "tool_type": "Network monitoring framework",
+      "developer": "Zeek Project",
+      "license": "BSD 3-Clause",
+      "platforms": "Linux and other supported Unix-based systems",
+      "website": "https://zeek.org/",
+      "documentation": "https://docs.zeek.org/en/current/",
+      "overview": "Zeek models network activity as events and can emit separate logs for connections, DNS, HTTP and other supported protocols.",
+      "features": "Connection logs\nProtocol metadata\nEvent scripting",
+      "use_cases": "Network baselining\nIncident investigation",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "tcpdump",
+    "display_order": 4,
+    "status": "published",
+    "name": "tcpdump",
+    "category": "network-security",
+    "description": "Captures and summarizes packets on systems where capture is authorized.",
+    "content": {
+      "tool_type": "Command-line packet analyzer",
+      "developer": "The Tcpdump Group",
+      "license": "BSD 3-Clause",
+      "platforms": "Linux, macOS and other supported Unix systems",
+      "website": "https://www.tcpdump.org/",
+      "documentation": "https://github.com/the-tcpdump-group/tcpdump/blob/master/tcpdump.1.in",
+      "overview": "The tool uses libpcap to select traffic at capture time and can save raw packet data for later analysis in other compatible tools.",
+      "features": "Capture filters\nPCAP input and output",
+      "use_cases": "Troubleshooting connectivity\nCollecting incident evidence",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "netcat",
+    "display_order": 5,
+    "status": "published",
+    "name": "Netcat",
+    "category": "network-security",
+    "description": "A small socket utility for reading and writing network streams.",
+    "content": {
+      "tool_type": "Command-line network utility",
+      "developer": "OpenBSD project (OpenBSD nc variant)",
+      "license": "BSD-style terms per implementation",
+      "platforms": "OpenBSD; portable builds available for other Unix-like systems",
+      "website": "https://www.openbsd.org/",
+      "documentation": "https://man.openbsd.org/nc",
+      "overview": "Netcat refers to several implementations. This reference covers OpenBSD nc, whose socket options and support differ from other variants.",
+      "features": "TCP and UDP support\nIPv4 and IPv6 support",
+      "use_cases": "Approved connectivity checks\nTroubleshooting service listeners",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "burp-suite",
+    "display_order": 6,
+    "status": "published",
+    "name": "Burp Suite",
+    "category": "web-application-security",
+    "description": "An HTTP inspection workspace for authorized web application assessment.",
+    "content": {
+      "tool_type": "Commercial desktop assessment suite",
+      "developer": "PortSwigger",
+      "license": "Proprietary; Community and Professional editions",
+      "platforms": "Windows, macOS and Linux",
+      "website": "https://portswigger.net/burp",
+      "documentation": "https://portswigger.net/burp/documentation/desktop",
+      "overview": "Burp sits between a browser and an application so a reviewer can examine request and response behavior within an agreed test scope.",
+      "features": "HTTP traffic inspection\nRequest history\nReporting features vary by edition",
+      "use_cases": "Reviewing application behavior\nDocumenting remediation evidence",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "browser"
+  },
+  {
+    "kind": "tool",
+    "slug": "owasp-zap",
+    "display_order": 7,
+    "status": "published",
+    "name": "OWASP ZAP",
+    "category": "web-application-security",
+    "description": "A web assessment proxy that supports authorized testing and report generation.",
+    "content": {
+      "tool_type": "Web security assessment application",
+      "developer": "ZAP project (ZAP by Checkmarx)",
+      "license": "Apache-2.0",
+      "platforms": "Windows, macOS, Linux and containers",
+      "website": "https://www.zaproxy.org/",
+      "documentation": "https://www.zaproxy.org/docs/desktop/",
+      "overview": "ZAP combines browser traffic visibility with a rule system and add-ons that can identify issues such as missing response headers.",
+      "features": "HTTP proxy\nPassive alerts\nExtensible add-ons",
+      "use_cases": "Reviewing security headers\nValidating fixes in staging",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "browser"
+  },
+  {
+    "kind": "tool",
+    "slug": "nikto",
+    "display_order": 8,
+    "status": "published",
+    "name": "Nikto",
+    "category": "web-application-security",
+    "description": "Checks approved web servers for common configuration issues and outdated components.",
+    "content": {
+      "tool_type": "Web server assessment utility",
+      "developer": "Nikto project",
+      "license": "GPL-2.0 for the program; database terms differ",
+      "platforms": "Perl environments, including common Linux installations and containers",
+      "website": "https://github.com/sullo/nikto",
+      "documentation": "https://github.com/sullo/nikto/wiki",
+      "overview": "Nikto compares observed server responses with a library of checks. Findings need manual confirmation and may depend on server configuration.",
+      "features": "Web server checks\nPlugin-based checks\nReport formats",
+      "use_cases": "Configuration audits\nExposure reviews",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "browser"
+  },
+  {
+    "kind": "tool",
+    "slug": "wapiti",
+    "display_order": 9,
+    "status": "published",
+    "name": "Wapiti",
+    "category": "web-application-security",
+    "description": "A command-line web assessment tool for authorized environments.",
+    "content": {
+      "tool_type": "Web assessment utility",
+      "developer": "Wapiti project",
+      "license": "GPL-2.0 as listed by the project repository",
+      "platforms": "Python 3 environments such as Linux",
+      "website": "https://wapiti-scanner.github.io/",
+      "documentation": "https://wapiti-scanner.github.io/",
+      "overview": "Wapiti separates site discovery from its web checks, which lets reviewers document what parts of an approved application were covered.",
+      "features": "Modular checks\nCrawl-based site inventory\nReports",
+      "use_cases": "Staging assessment\nRemediation verification",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "browser"
+  },
+  {
+    "kind": "tool",
+    "slug": "arachni",
+    "display_order": 10,
+    "status": "published",
+    "name": "Arachni",
+    "category": "web-application-security",
+    "description": "An archived web assessment framework retained as an historical reference.",
+    "content": {
+      "tool_type": "Historical web assessment framework",
+      "developer": "Arachni project",
+      "license": "Arachni Public Source License",
+      "platforms": "Historical builds for Linux, Windows and macOS",
+      "website": "https://github.com/Arachni/arachni",
+      "documentation": "https://github.com/Arachni/arachni/wiki",
+      "overview": "The repository is read-only. The framework is useful for interpreting legacy reports and historical scanner coverage.",
+      "features": "Modular assessment checks\nReport generation",
+      "use_cases": "Understanding historical assessment tooling\nInterpreting archived reports",
+      "maintenance": "Archived May 2026",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "browser"
+  },
+  {
+    "kind": "tool",
+    "slug": "nessus",
+    "display_order": 11,
+    "status": "published",
+    "name": "Nessus",
+    "category": "vulnerability-assessment",
+    "description": "Provides vulnerability and configuration findings across approved systems.",
+    "content": {
+      "tool_type": "Commercial vulnerability assessment application",
+      "developer": "Tenable",
+      "license": "Proprietary; edition terms apply",
+      "platforms": "Supported Windows, macOS and Linux hosts",
+      "website": "https://www.tenable.com/products/nessus",
+      "documentation": "https://docs.tenable.com/nessus/Content/GettingStarted.htm",
+      "overview": "Nessus groups plugin findings by asset and can use approved credentials to assess software versions and host configuration in greater detail.",
+      "features": "Plugin-based assessments\nCredentialed checks\nReporting",
+      "use_cases": "Patch prioritization\nConfiguration audits",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "monitor"
+  },
+  {
+    "kind": "tool",
+    "slug": "openvas",
+    "display_order": 12,
+    "status": "published",
+    "name": "OpenVAS",
+    "category": "vulnerability-assessment",
+    "description": "The scanning component of Greenbone Community Edition.",
+    "content": {
+      "tool_type": "Vulnerability assessment scanner",
+      "developer": "Greenbone and community contributors",
+      "license": "GPL-2.0-or-later for scanner code; component terms vary",
+      "platforms": "Linux and supported container deployments",
+      "website": "https://github.com/greenbone/openvas-scanner",
+      "documentation": "https://greenbone.github.io/docs/latest/",
+      "overview": "OpenVAS Scanner works within the Greenbone ecosystem and executes checks supplied through compatible vulnerability test feeds.",
+      "features": "Vulnerability checks\nFeed-backed findings\nGreenbone integration",
+      "use_cases": "Vulnerability management\nPatch verification",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "monitor"
+  },
+  {
+    "kind": "tool",
+    "slug": "qualys",
+    "display_order": 13,
+    "status": "published",
+    "name": "Qualys",
+    "category": "vulnerability-assessment",
+    "description": "Qualys VMDR combines asset and vulnerability data for risk prioritization.",
+    "content": {
+      "tool_type": "Commercial vulnerability management platform",
+      "developer": "Qualys",
+      "license": "Proprietary subscription service",
+      "platforms": "Cloud console; sensor support varies by platform",
+      "website": "https://www.qualys.com/apps/vulnerability-management-detection-response/",
+      "documentation": "https://docs.qualys.com/en/vm/latest/welcome.htm",
+      "overview": "VMDR ties assessed software and devices to a centralized asset inventory so organizations can track vulnerabilities through remediation.",
+      "features": "Asset inventory\nRisk prioritization\nRemediation tracking",
+      "use_cases": "Asset visibility\nPatch program management",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "monitor"
+  },
+  {
+    "kind": "tool",
+    "slug": "nuclei",
+    "display_order": 14,
+    "status": "published",
+    "name": "Nuclei",
+    "category": "vulnerability-assessment",
+    "description": "Runs template-defined checks against systems within an approved assessment scope.",
+    "content": {
+      "tool_type": "Template-based assessment engine",
+      "developer": "ProjectDiscovery",
+      "license": "MIT",
+      "platforms": "Linux, Windows, macOS and containers",
+      "website": "https://projectdiscovery.io/",
+      "documentation": "https://docs.projectdiscovery.io/opensource/nuclei/overview",
+      "overview": "The engine evaluates observed responses against template conditions. The quality and relevance of the chosen checks determine how findings should be interpreted.",
+      "features": "Template-based checks\nStructured findings\nMultiple protocol types",
+      "use_cases": "Configuration assessment\nRegression checks in staging",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "monitor"
+  },
+  {
+    "kind": "tool",
+    "slug": "lynis",
+    "display_order": 15,
+    "status": "published",
+    "name": "Lynis",
+    "category": "vulnerability-assessment",
+    "description": "Audits host configuration and surfaces hardening opportunities.",
+    "content": {
+      "tool_type": "Host auditing utility",
+      "developer": "CISOfy",
+      "license": "GPL-3.0",
+      "platforms": "Linux, macOS and supported Unix systems",
+      "website": "https://cisofy.com/lynis/",
+      "documentation": "https://cisofy.com/documentation/lynis/",
+      "overview": "Lynis inspects host configuration and produces local findings that administrators can use as evidence in a hardening review.",
+      "features": "System configuration checks\nLocal audit reports",
+      "use_cases": "Hardening review\nCompliance evidence gathering",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "monitor"
+  },
+  {
+    "kind": "tool",
+    "slug": "metasploit",
+    "display_order": 16,
+    "status": "published",
+    "name": "Metasploit",
+    "category": "penetration-testing",
+    "description": "A modular framework referenced in authorized security assessment programs.",
+    "content": {
+      "tool_type": "Security assessment framework",
+      "developer": "Rapid7 and community contributors",
+      "license": "BSD-style framework license; component terms can differ",
+      "platforms": "Linux and other supported framework environments",
+      "website": "https://www.metasploit.com/",
+      "documentation": "https://docs.metasploit.com/",
+      "overview": "The framework organizes modules and workspace data used in professional assessment programs. Engagement owners can use the records to track approved scope and observations.",
+      "features": "Modular architecture\nWorkspace and findings organization",
+      "use_cases": "Assessment governance\nReview of authorized training environments",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "shield"
+  },
+  {
+    "kind": "tool",
+    "slug": "kali-linux",
+    "display_order": 17,
+    "status": "published",
+    "name": "Kali Linux",
+    "category": "penetration-testing",
+    "description": "A Debian-based distribution packaged for security work and education.",
+    "content": {
+      "tool_type": "Operating system",
+      "developer": "OffSec and Kali community",
+      "license": "Package-specific open-source licenses and redistribution terms",
+      "platforms": "Supported x86-64 and ARM systems, virtual machines and containers",
+      "website": "https://www.kali.org/",
+      "documentation": "https://www.kali.org/docs/introduction/what-is-kali-linux/",
+      "overview": "The distribution packages specialized security utilities and provides distinct builds for several execution environments.",
+      "features": "Debian package ecosystem\nSecurity-focused editions and images",
+      "use_cases": "Isolated analyst workstations\nAuthorized security training",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "shield"
+  },
+  {
+    "kind": "tool",
+    "slug": "parrot-os",
+    "display_order": 18,
+    "status": "published",
+    "name": "Parrot OS",
+    "category": "penetration-testing",
+    "description": "A Debian-based distribution with security and general-purpose editions.",
+    "content": {
+      "tool_type": "Operating system",
+      "developer": "Parrot Security and community contributors",
+      "license": "Package-specific open-source licenses",
+      "platforms": "Supported x86-64 and ARM systems and virtual machines",
+      "website": "https://parrotsec.org/",
+      "documentation": "https://parrotsec.org/docs/",
+      "overview": "Its editions share a Linux base while presenting different default software for general computing, privacy and security work.",
+      "features": "Security and Home editions\nDebian package ecosystem",
+      "use_cases": "Isolated analyst environments\nSecurity education",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "shield"
+  },
+  {
+    "kind": "tool",
+    "slug": "core-impact",
+    "display_order": 19,
+    "status": "published",
+    "name": "Core Impact",
+    "category": "penetration-testing",
+    "description": "A commercial platform for managing authorized penetration testing engagements.",
+    "content": {
+      "tool_type": "Commercial assessment application",
+      "developer": "Fortra",
+      "license": "Proprietary commercial software",
+      "platforms": "Windows operator workstation; consult vendor compatibility details",
+      "website": "https://www.fortra.com/products/penetration-testing-software",
+      "documentation": "https://www.fortra.com/products/penetration-testing-software",
+      "overview": "The platform provides a shared professional assessment workspace with reporting for tracking results and remediation discussions.",
+      "features": "Centralized workspace\nAssessment reporting",
+      "use_cases": "Authorized engagement governance\nSecurity control validation",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "shield"
+  },
+  {
+    "kind": "tool",
+    "slug": "cobalt-strike",
+    "display_order": 20,
+    "status": "published",
+    "name": "Cobalt Strike",
+    "category": "penetration-testing",
+    "description": "A commercial platform referenced in sanctioned red-team and defense validation programs.",
+    "content": {
+      "tool_type": "Commercial adversary simulation platform",
+      "developer": "Fortra",
+      "license": "Proprietary commercial software",
+      "platforms": "Supported client systems and Linux team server; consult vendor requirements",
+      "website": "https://www.cobaltstrike.com/",
+      "documentation": "https://www.cobaltstrike.com/product/features",
+      "overview": "Its team-oriented design supports coordination during controlled adversary simulation exercises, where defenders assess whether existing controls generate useful evidence.",
+      "features": "Team collaboration\nEngagement reporting",
+      "use_cases": "Defensive detection validation under written scope\nTabletop planning",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "shield"
+  },
+  {
+    "kind": "tool",
+    "slug": "autopsy",
+    "display_order": 21,
+    "status": "published",
+    "name": "Autopsy",
+    "category": "digital-forensics",
+    "description": "A graphical case workspace for forensic examination of storage media and file systems.",
+    "content": {
+      "tool_type": "Digital forensics application",
+      "developer": "Sleuth Kit Labs and Autopsy contributors",
+      "license": "Apache-2.0 for core code; bundled components vary",
+      "platforms": "Windows; project also documents Linux and macOS builds",
+      "website": "https://www.autopsy.com/",
+      "documentation": "https://www.sleuthkit.org/autopsy/docs/user-docs/",
+      "overview": "Autopsy organizes acquired evidence into cases and uses ingest modules to extract artifacts for indexing, browsing and review.",
+      "features": "Evidence ingest\nFile system browsing\nTimeline analysis",
+      "use_cases": "Disk image examination\nDigital evidence review",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "investigate"
+  },
+  {
+    "kind": "tool",
+    "slug": "volatility",
+    "display_order": 22,
+    "status": "published",
+    "name": "Volatility",
+    "category": "digital-forensics",
+    "description": "Volatility 3 extracts forensic artifacts from memory images.",
+    "content": {
+      "tool_type": "Memory forensics framework",
+      "developer": "Volatility Foundation",
+      "license": "Volatility Software License 1.0",
+      "platforms": "Python hosts; analyzes supported Windows, Linux and macOS memory data",
+      "website": "https://volatilityfoundation.org/",
+      "documentation": "https://volatility3.readthedocs.io/en/latest/",
+      "overview": "Volatility interprets structures in memory images with platform-specific symbol information and uses plugins to expose relevant artifacts.",
+      "features": "Memory-image plugins\nProcess and artifact enumeration",
+      "use_cases": "Incident response\nMemory evidence review",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "investigate"
+  },
+  {
+    "kind": "tool",
+    "slug": "ftk-imager",
+    "display_order": 23,
+    "status": "published",
+    "name": "FTK Imager",
+    "category": "digital-forensics",
+    "description": "Creates forensic images and previews supported storage media for evidence acquisition.",
+    "content": {
+      "tool_type": "Digital evidence acquisition application",
+      "developer": "Exterro",
+      "license": "Proprietary freeware; Pro is licensed separately",
+      "platforms": "Windows examiner workstation",
+      "website": "https://www.exterro.com/digital-forensics-software/ftk-imager",
+      "documentation": "https://www.exterro.com/digital-forensics-software/ftk-imager#faqs",
+      "overview": "FTK Imager is used during collection to create or inspect evidence images while preserving a record of integrity checks.",
+      "features": "Disk image creation\nEvidence preview\nIntegrity verification",
+      "use_cases": "Preserving evidence\nReviewing acquired media",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "investigate"
+  },
+  {
+    "kind": "tool",
+    "slug": "encase",
+    "display_order": 24,
+    "status": "published",
+    "name": "EnCase",
+    "category": "digital-forensics",
+    "description": "OpenText Forensic, formerly EnCase Forensic, supports examination of digital evidence.",
+    "content": {
+      "tool_type": "Commercial digital forensics application",
+      "developer": "OpenText",
+      "license": "Proprietary commercial software",
+      "platforms": "Windows examiner workstation; supported evidence types vary",
+      "website": "https://www.opentext.com/products/forensic",
+      "documentation": "https://www.opentext.com/products/forensic",
+      "overview": "The examiner workspace supports handling multiple evidence sources and tracking findings in a case-oriented workflow.",
+      "features": "Evidence collection\nCase examination\nReporting",
+      "use_cases": "Incident investigations\nDigital evidence management",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "investigate"
+  },
+  {
+    "kind": "tool",
+    "slug": "the-sleuth-kit",
+    "display_order": 25,
+    "status": "published",
+    "name": "The Sleuth Kit",
+    "category": "digital-forensics",
+    "description": "A file-system and volume analysis toolkit used in digital forensics.",
+    "content": {
+      "tool_type": "Digital forensics library and utilities",
+      "developer": "The Sleuth Kit project",
+      "license": "Mixed open-source licenses by component",
+      "platforms": "Linux, macOS and Windows, depending on build",
+      "website": "https://www.sleuthkit.org/sleuthkit/",
+      "documentation": "https://www.sleuthkit.org/sleuthkit/docs.php",
+      "overview": "The toolkit exposes volume and filesystem structures and can be embedded in a graphical forensic environment such as Autopsy.",
+      "features": "Volume analysis\nFile system analysis\nLibrary interfaces",
+      "use_cases": "Disk image examination\nForensic application development",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "investigate"
+  },
+  {
+    "kind": "tool",
+    "slug": "ghidra",
+    "display_order": 26,
+    "status": "published",
+    "name": "Ghidra",
+    "category": "malware-analysis",
+    "description": "A cross-platform framework for understanding compiled software.",
+    "content": {
+      "tool_type": "Reverse engineering framework",
+      "developer": "National Security Agency and contributors",
+      "license": "Apache-2.0",
+      "platforms": "Windows, macOS and Linux",
+      "website": "https://ghidra-sre.org/",
+      "documentation": "https://github.com/NationalSecurityAgency/ghidra",
+      "overview": "Its analysis model combines assembly, a decompiler view and labeled references to help analysts navigate an unfamiliar binary.",
+      "features": "Disassembly\nDecompilation\nProject-based analysis",
+      "use_cases": "Malware triage in isolation\nBinary provenance review",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "ida",
+    "display_order": 27,
+    "status": "published",
+    "name": "IDA",
+    "category": "malware-analysis",
+    "description": "A disassembly and reverse engineering environment for analyzing compiled programs.",
+    "content": {
+      "tool_type": "Commercial reverse engineering application",
+      "developer": "Hex-Rays",
+      "license": "Proprietary; product and edition terms vary",
+      "platforms": "Windows, macOS and Linux, depending on edition",
+      "website": "https://hex-rays.com/ida-pro",
+      "documentation": "https://docs.hex-rays.com/",
+      "overview": "IDA represents compiled code as a navigable disassembly and can correlate functions and references. Decompiler support depends on the chosen edition.",
+      "features": "Disassembler\nInteractive navigation\nEdition-dependent decompilation",
+      "use_cases": "Binary analysis\nAuthorized malware research",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "yara",
+    "display_order": 28,
+    "status": "published",
+    "name": "YARA",
+    "category": "malware-analysis",
+    "description": "Identifies files or data that match analyst-defined patterns.",
+    "content": {
+      "tool_type": "Pattern-matching utility and library",
+      "developer": "VirusTotal and contributors",
+      "license": "BSD-3-Clause",
+      "platforms": "Linux, macOS and Windows",
+      "website": "https://virustotal.github.io/yara/",
+      "documentation": "https://yara.readthedocs.io/en/stable/",
+      "overview": "Rules combine recognizable strings or byte patterns with Boolean conditions so analysts can record how candidate artifacts are classified.",
+      "features": "String and condition rules\nFile inspection\nExtensible modules",
+      "use_cases": "Malware classification\nDefensive detection development",
+      "maintenance": "Maintenance mode",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "remnux",
+    "display_order": 29,
+    "status": "published",
+    "name": "REMnux",
+    "category": "malware-analysis",
+    "description": "A curated environment for isolated malware analysis and incident response research.",
+    "content": {
+      "tool_type": "Linux distribution and analysis toolkit",
+      "developer": "REMnux project",
+      "license": "Tool and package licenses vary",
+      "platforms": "Ubuntu-based Linux environment, virtual appliance and supported containers",
+      "website": "https://remnux.org/",
+      "documentation": "https://docs.remnux.org/",
+      "overview": "The distribution brings utilities with different analysis roles into one consistent environment for handling suspicious artifacts in isolation.",
+      "features": "Curated analysis utilities\nVirtual appliance\nContainerized tools",
+      "use_cases": "Malware triage\nReproducible research environments",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "cape-sandbox",
+    "display_order": 30,
+    "status": "published",
+    "name": "CAPE Sandbox",
+    "category": "malware-analysis",
+    "description": "Observes suspicious programs in an isolated analysis environment and produces structured reports.",
+    "content": {
+      "tool_type": "Malware analysis sandbox",
+      "developer": "CAPE Sandbox project",
+      "license": "Cuckoo/CAPE project license; see published license terms",
+      "platforms": "Linux host with supported isolated guest environments",
+      "website": "https://github.com/kevoreilly/CAPEv2",
+      "documentation": "https://capev2.readthedocs.io/en/latest/",
+      "overview": "An isolated guest produces runtime observations, and the analysis host groups those results into a report for review.",
+      "features": "Behavioral analysis\nConfiguration extraction\nAnalysis reports",
+      "use_cases": "Malware triage in isolated environments\nIncident research",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "maltego",
+    "display_order": 31,
+    "status": "published",
+    "name": "Maltego",
+    "category": "osint",
+    "description": "Visualizes relationships between entities across connected data sources.",
+    "content": {
+      "tool_type": "Commercial link analysis platform",
+      "developer": "Maltego Technologies",
+      "license": "Proprietary; plan terms vary",
+      "platforms": "Desktop and web editions; check client-specific requirements",
+      "website": "https://www.maltego.com/",
+      "documentation": "https://docs.maltego.com/en/support/home",
+      "overview": "Analysts use the graph to retain provenance and connections between entities as results arrive from configured data sources.",
+      "features": "Graph visualization\nData transforms\nInvestigation workspaces",
+      "use_cases": "Approved threat research\nEntity relationship analysis",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "shodan",
+    "display_order": 32,
+    "status": "published",
+    "name": "Shodan",
+    "category": "osint",
+    "description": "Indexes observations about internet-accessible services and devices.",
+    "content": {
+      "tool_type": "Hosted internet asset index",
+      "developer": "Shodan",
+      "license": "Proprietary hosted service; API terms apply",
+      "platforms": "Web application and API",
+      "website": "https://www.shodan.io/",
+      "documentation": "https://help.shodan.io/the-basics/what-is-shodan",
+      "overview": "The index records externally visible service observations at different times. Owners can compare these observations with their own inventories.",
+      "features": "Searchable service observations\nAsset monitoring\nAPI access",
+      "use_cases": "Reviewing exposure of owned assets\nInventory reconciliation",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "spiderfoot",
+    "display_order": 33,
+    "status": "draft",
+    "name": "SpiderFoot",
+    "category": "osint",
+    "icon": "network",
+    "description": "Aggregates approved open-source data through modular integrations.",
+    "content": {
+      "tool_type": "OSINT framework",
+      "developer": "SpiderFoot project",
+      "license": "MIT",
+      "website": "https://github.com/smicallef/spiderfoot",
+      "documentation": "https://github.com/smicallef/spiderfoot/releases",
+      "overview": "Aggregates approved open-source data through modular integrations.",
+      "maintenance": "Review pending"
+    }
+  },
+  {
+    "kind": "tool",
+    "slug": "theharvester",
+    "display_order": 34,
+    "status": "published",
+    "name": "theHarvester",
+    "category": "osint",
+    "description": "Collects authorized asset-related information from configured public sources.",
+    "content": {
+      "tool_type": "Open-source information gathering utility",
+      "developer": "theHarvester project",
+      "license": "GPL-2.0",
+      "platforms": "Python environments such as Linux",
+      "website": "https://github.com/laramies/theHarvester",
+      "documentation": "https://github.com/laramies/theHarvester",
+      "overview": "Its provider integrations gather public, domain-related observations that can help owners reconcile their externally visible asset records.",
+      "features": "Multiple source integrations\nDomain-related records",
+      "use_cases": "Reviewing owned public domains\nResearching asset inventory",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  },
+  {
+    "kind": "tool",
+    "slug": "recon-ng",
+    "display_order": 35,
+    "status": "draft",
+    "name": "Recon-ng",
+    "category": "osint",
+    "icon": "network",
+    "description": "Organizes data from public sources in an analyst workspace.",
+    "content": {
+      "tool_type": "OSINT framework",
+      "developer": "Recon-ng project",
+      "license": "GPL-3.0",
+      "website": "https://github.com/lanmaster53/recon-ng",
+      "documentation": "https://github.com/lanmaster53/recon-ng/wiki",
+      "overview": "Organizes data from public sources in an analyst workspace.",
+      "maintenance": "Review pending"
+    }
+  },
+  {
+    "kind": "tool",
+    "slug": "wazuh",
+    "display_order": 36,
+    "status": "published",
+    "name": "Wazuh",
+    "category": "soc-siem",
+    "description": "Collects and analyzes security telemetry from managed endpoints and workloads.",
+    "content": {
+      "tool_type": "SIEM and XDR platform",
+      "developer": "Wazuh",
+      "license": "GPL-2.0 and Apache-2.0 by component",
+      "platforms": "Linux central services; Windows, Linux, macOS and other supported agents",
+      "website": "https://wazuh.com/",
+      "documentation": "https://documentation.wazuh.com/current/quickstart.html",
+      "overview": "Agents collect endpoint telemetry and send it to central components that process findings and present them for investigation.",
+      "features": "Agent-based monitoring\nFile integrity monitoring\nCentralized dashboard",
+      "use_cases": "Endpoint visibility\nInvestigating security alerts",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "dashboard"
+  },
+  {
+    "kind": "tool",
+    "slug": "splunk",
+    "display_order": 37,
+    "status": "published",
+    "name": "Splunk",
+    "category": "soc-siem",
+    "description": "Splunk Enterprise Security correlates security events across connected data sources.",
+    "content": {
+      "tool_type": "Commercial security analytics platform",
+      "developer": "Splunk, a Cisco company",
+      "license": "Proprietary commercial software and subscription services",
+      "platforms": "Splunk Cloud Platform or supported Splunk Enterprise deployments",
+      "website": "https://www.splunk.com/en_us/products/enterprise-security.html",
+      "documentation": "https://help.splunk.com/",
+      "overview": "Enterprise Security builds SOC workflows on top of indexed data and organizes detections for review in a shared analyst environment.",
+      "features": "Event search\nDetection rules\nAnalyst workflows",
+      "use_cases": "SOC monitoring\nIncident triage",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "dashboard"
+  },
+  {
+    "kind": "tool",
+    "slug": "elastic-security",
+    "display_order": 38,
+    "status": "published",
+    "name": "Elastic Security",
+    "category": "soc-siem",
+    "description": "Combines security analytics, detection and analyst workflows in Elastic deployments.",
+    "content": {
+      "tool_type": "Security analytics platform",
+      "developer": "Elastic",
+      "license": "Distribution, feature and subscription terms vary",
+      "platforms": "Elastic Cloud or supported self-managed deployments",
+      "website": "https://www.elastic.co/security",
+      "documentation": "https://www.elastic.co/docs/solutions/security",
+      "overview": "Elastic Security brings endpoint and event data into a common search, detection and investigation interface backed by Elastic deployments.",
+      "features": "Event correlation\nDetection rules\nCase workflows",
+      "use_cases": "Security monitoring\nInvestigation and response",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "dashboard"
+  },
+  {
+    "kind": "tool",
+    "slug": "ibm-qradar",
+    "display_order": 39,
+    "status": "published",
+    "name": "IBM QRadar",
+    "category": "soc-siem",
+    "description": "Correlates security logs and network flow information in IBM QRadar SIEM deployments.",
+    "content": {
+      "tool_type": "Commercial SIEM platform",
+      "developer": "IBM",
+      "license": "Proprietary; license required",
+      "platforms": "On-premises QRadar deployments supported by IBM",
+      "website": "https://www.ibm.com/products/qradar-siem",
+      "documentation": "https://www.ibm.com/docs/en/qsip/7.5?topic=quick-start-guide",
+      "overview": "QRadar can group related security events and flows into offenses for analysts to triage and track.",
+      "features": "Event and flow correlation\nOffense management\nAsset context",
+      "use_cases": "SOC monitoring\nIncident triage",
+      "maintenance": "IBM documents on-premises editions",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "dashboard"
+  },
+  {
+    "kind": "tool",
+    "slug": "microsoft-sentinel",
+    "display_order": 40,
+    "status": "published",
+    "name": "Microsoft Sentinel",
+    "category": "soc-siem",
+    "description": "Correlates security data and supports investigations across cloud and local environments.",
+    "content": {
+      "tool_type": "Cloud SIEM service",
+      "developer": "Microsoft",
+      "license": "Proprietary Azure service",
+      "platforms": "Microsoft Defender portal and supported Azure environments",
+      "website": "https://www.microsoft.com/en-us/security/business/siem-and-xdr/microsoft-sentinel",
+      "documentation": "https://learn.microsoft.com/en-us/azure/sentinel/overview",
+      "overview": "Sentinel uses integrations and analytics to bring events into incident views where security teams can investigate patterns across data sources.",
+      "features": "Data connectors\nAnalytics rules\nIncident management",
+      "use_cases": "Centralized monitoring\nSOC incident response",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "dashboard"
+  },
+  {
+    "kind": "tool",
+    "slug": "prowler",
+    "display_order": 41,
+    "status": "published",
+    "name": "Prowler",
+    "category": "cloud-security",
+    "description": "Reviews cloud configurations and maps findings to security benchmarks.",
+    "content": {
+      "tool_type": "Cloud security posture tool",
+      "developer": "Prowler and contributors",
+      "license": "Apache-2.0 for open-source code",
+      "platforms": "Python CLI and container deployments; hosted editions also available",
+      "website": "https://prowler.com/",
+      "documentation": "https://docs.prowler.com/",
+      "overview": "Provider-specific checks compare configuration observations with security practices and report findings in formats suitable for review.",
+      "features": "Provider integrations\nConfiguration checks\nCompliance reports",
+      "use_cases": "Cloud posture reviews\nAudit preparation",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "cloud"
+  },
+  {
+    "kind": "tool",
+    "slug": "scoutsuite",
+    "display_order": 42,
+    "status": "draft",
+    "name": "ScoutSuite",
+    "category": "cloud-security",
+    "icon": "cloud",
+    "description": "Reviews cloud configurations across multiple providers.",
+    "content": {
+      "tool_type": "Cloud security assessment tool",
+      "developer": "NCC Group and contributors",
+      "license": "GPL-2.0",
+      "website": "https://github.com/nccgroup/ScoutSuite",
+      "documentation": "https://github.com/nccgroup/ScoutSuite/wiki",
+      "overview": "Reviews cloud configurations across multiple providers.",
+      "maintenance": "Review pending"
+    }
+  },
+  {
+    "kind": "tool",
+    "slug": "trivy",
+    "display_order": 43,
+    "status": "published",
+    "name": "Trivy",
+    "category": "cloud-security",
+    "description": "Reports software and configuration risks in container images, repositories and infrastructure definitions.",
+    "content": {
+      "tool_type": "Artifact and configuration scanner",
+      "developer": "Aqua Security and contributors",
+      "license": "Apache-2.0",
+      "platforms": "Linux, macOS, Windows and containers",
+      "website": "https://trivy.dev/",
+      "documentation": "https://trivy.dev/docs/latest/guide/",
+      "overview": "Trivy inspects various artifact types and can catalog their components in a software bill of materials for release review.",
+      "features": "Vulnerability and configuration findings\nSBOM support\nCI integrations",
+      "use_cases": "Container release reviews\nDependency inventory",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "cloud"
+  },
+  {
+    "kind": "tool",
+    "slug": "checkov",
+    "display_order": 44,
+    "status": "published",
+    "name": "Checkov",
+    "category": "cloud-security",
+    "description": "Reviews infrastructure templates for security configuration issues before deployment.",
+    "content": {
+      "tool_type": "Infrastructure-as-code analysis tool",
+      "developer": "Bridgecrew and contributors",
+      "license": "Apache-2.0",
+      "platforms": "Python environments and containers",
+      "website": "https://www.checkov.io/",
+      "documentation": "https://www.checkov.io/1.Welcome/What%20is%20Checkov.html",
+      "overview": "Checkov applies policies to declarative infrastructure inputs, giving reviewers a chance to correct risky settings before deployment.",
+      "features": "Infrastructure policy checks\nCI integration\nCustom policies",
+      "use_cases": "Cloud configuration reviews\nDeployment guardrails",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "cloud"
+  },
+  {
+    "kind": "tool",
+    "slug": "cloud-custodian",
+    "display_order": 45,
+    "status": "published",
+    "name": "Cloud Custodian",
+    "category": "cloud-security",
+    "description": "Evaluates cloud resources against declarative policies for governance and visibility.",
+    "content": {
+      "tool_type": "Cloud governance framework",
+      "developer": "Cloud Custodian project",
+      "license": "Apache-2.0",
+      "platforms": "Python and container environments; provider integrations vary",
+      "website": "https://cloudcustodian.io/",
+      "documentation": "https://cloudcustodian.io/docs/",
+      "overview": "Policies combine resource types, filters and optional actions so cloud teams can encode repeatable governance decisions.",
+      "features": "Policy filters\nMulti-provider support\nReporting",
+      "use_cases": "Resource inventory\nControls monitoring",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "cloud"
+  },
+  {
+    "kind": "tool",
+    "slug": "postman",
+    "display_order": 46,
+    "status": "published",
+    "name": "Postman",
+    "category": "api-security",
+    "description": "Organizes API requests, documentation and tests in shared workspaces.",
+    "content": {
+      "tool_type": "Commercial API collaboration platform",
+      "developer": "Postman, Inc.",
+      "license": "Proprietary; plan terms vary",
+      "platforms": "Windows, macOS, Linux and web",
+      "website": "https://www.postman.com/",
+      "documentation": "https://learning.postman.com/docs/getting-started/overview/",
+      "overview": "Collections group related requests and checks, which makes it easier for teams to keep API validation aligned with documented behavior.",
+      "features": "Request collections\nEnvironment settings\nTest assertions",
+      "use_cases": "API contract checks\nTeam collaboration",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "soapui",
+    "display_order": 47,
+    "status": "published",
+    "name": "SoapUI",
+    "category": "api-security",
+    "description": "A desktop testing application for SOAP and REST interfaces.",
+    "content": {
+      "tool_type": "API testing application",
+      "developer": "SmartBear",
+      "license": "Open-source SoapUI and commercial ReadyAPI have separate terms",
+      "platforms": "Windows, macOS and supported Linux environments",
+      "website": "https://www.soapui.org/",
+      "documentation": "https://www.soapui.org/docs/soap-and-wsdl/",
+      "overview": "SoapUI organizes SOAP operations or REST endpoints into projects that can retain request definitions and assertions for repeated checks.",
+      "features": "WSDL import\nRequest assertions\nProject organization",
+      "use_cases": "Contract verification\nRegression checks for approved APIs",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "insomnia",
+    "display_order": 48,
+    "status": "published",
+    "name": "Insomnia",
+    "category": "api-security",
+    "description": "A desktop workspace for designing and testing API requests.",
+    "content": {
+      "tool_type": "API development client",
+      "developer": "Kong and contributors",
+      "license": "Apache-2.0 for the open-source project; services have separate terms",
+      "platforms": "Windows, macOS and Linux",
+      "website": "https://insomnia.rest/",
+      "documentation": "https://developer.konghq.com/insomnia/",
+      "overview": "The client stores request definitions and environmental values together so teams can exercise consistent API behavior across test environments.",
+      "features": "REST and GraphQL requests\nRequest collections\nEnvironment variables",
+      "use_cases": "API troubleshooting\nContract review",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "42crunch",
+    "display_order": 49,
+    "status": "published",
+    "name": "42Crunch",
+    "category": "api-security",
+    "description": "Provides governance and review of OpenAPI contracts across development workflows.",
+    "content": {
+      "tool_type": "Commercial API security platform",
+      "developer": "42Crunch",
+      "license": "Proprietary platform with plan-specific terms",
+      "platforms": "Hosted platform and supported IDE and CI integrations",
+      "website": "https://42crunch.com/",
+      "documentation": "https://docs.42crunch.com/latest/content/tasks/audit_api_security.htm",
+      "overview": "Contract analysis examines the shape of an API definition and applies audit rules to inputs such as operations and security schemes.",
+      "features": "API contract review\nPolicy checks\nDevelopment integrations",
+      "use_cases": "API governance\nReviewing contracts before release",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "schemathesis",
+    "display_order": 50,
+    "status": "published",
+    "name": "Schemathesis",
+    "category": "api-security",
+    "description": "Generates property-based tests from API schemas for development and staging.",
+    "content": {
+      "tool_type": "API contract testing framework",
+      "developer": "Schemathesis contributors",
+      "license": "MIT",
+      "platforms": "Python environments and containers",
+      "website": "https://schemathesis.io/",
+      "documentation": "https://schemathesis.readthedocs.io/",
+      "overview": "The framework derives test cases from a schema and compares responses with declared expectations to reveal contract mismatches.",
+      "features": "OpenAPI and GraphQL schema support\nProperty-based checks\nCI reporting",
+      "use_cases": "Contract regression testing\nVerifying owned APIs",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "code"
+  },
+  {
+    "kind": "tool",
+    "slug": "sonarqube",
+    "display_order": 51,
+    "status": "published",
+    "name": "SonarQube",
+    "category": "devsecops",
+    "description": "Surfaces maintainability, reliability and security issues in source code.",
+    "content": {
+      "tool_type": "Code quality and security analysis platform",
+      "developer": "SonarSource",
+      "license": "Terms depend on commercial Server and community edition",
+      "platforms": "Supported server platforms and containers; deployment rules vary by version",
+      "website": "https://www.sonarsource.com/products/sonarqube/",
+      "documentation": "https://docs.sonarsource.com/sonarqube-server",
+      "overview": "Code findings feed quality gates that teams can use to enforce agreed thresholds during review and before release.",
+      "features": "Static analysis\nQuality gates\nCI integration",
+      "use_cases": "Reviewing pull requests\nMaintaining release criteria",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "automation"
+  },
+  {
+    "kind": "tool",
+    "slug": "snyk",
+    "display_order": 52,
+    "status": "published",
+    "name": "Snyk",
+    "category": "devsecops",
+    "description": "Reviews application code, dependencies and deployment artifacts for security issues.",
+    "content": {
+      "tool_type": "Commercial developer security platform",
+      "developer": "Snyk",
+      "license": "Proprietary platform; open-source components have separate terms",
+      "platforms": "Cloud service with CLI, IDE and CI integrations",
+      "website": "https://snyk.io/",
+      "documentation": "https://docs.snyk.io/",
+      "overview": "Its integrations present findings alongside dependency and source context so developers can prioritize remediation in their existing workflows.",
+      "features": "Dependency analysis\nIDE feedback\nCI integration",
+      "use_cases": "Dependency risk review\nDeveloper remediation workflows",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "automation"
+  },
+  {
+    "kind": "tool",
+    "slug": "semgrep",
+    "display_order": 53,
+    "status": "published",
+    "name": "Semgrep",
+    "category": "devsecops",
+    "description": "Uses structured rules to identify code patterns during development.",
+    "content": {
+      "tool_type": "Source code analysis engine",
+      "developer": "Semgrep, Inc. and contributors",
+      "license": "LGPL-2.1 for Community Edition engine; rules and commercial features vary",
+      "platforms": "Linux and macOS; consult current documentation for Windows support",
+      "website": "https://semgrep.dev/",
+      "documentation": "https://docs.semgrep.dev/",
+      "overview": "Structural patterns operate on parsed source code, which lets rule authors express how a pattern is used in context.",
+      "features": "Pattern-based rules\nMulti-language support\nCI integration",
+      "use_cases": "Defensive code review\nRegression checks for unsafe patterns",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "automation"
+  },
+  {
+    "kind": "tool",
+    "slug": "gitleaks",
+    "display_order": 54,
+    "status": "published",
+    "name": "Gitleaks",
+    "category": "devsecops",
+    "description": "Finds potential credentials and other secrets in repositories or files.",
+    "content": {
+      "tool_type": "Secret detection utility",
+      "developer": "Gitleaks project",
+      "license": "MIT for the CLI; related products have separate terms",
+      "platforms": "Linux, macOS and Windows, with CI and container options",
+      "website": "https://github.com/gitleaks/gitleaks",
+      "documentation": "https://github.com/gitleaks/gitleaks",
+      "overview": "Rules identify potential secret material in a repository tree or history so the result can be investigated as a possible credential exposure.",
+      "features": "Repository history scanning\nConfigurable rules\nReport formats",
+      "use_cases": "Pre-commit checks\nCredential exposure triage",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "automation"
+  },
+  {
+    "kind": "tool",
+    "slug": "owasp-dependency-check",
+    "display_order": 55,
+    "status": "published",
+    "name": "OWASP Dependency-Check",
+    "category": "devsecops",
+    "description": "Maps project dependency evidence to known vulnerability records.",
+    "content": {
+      "tool_type": "Software composition analysis tool",
+      "developer": "OWASP Dependency-Check project",
+      "license": "Apache-2.0",
+      "platforms": "Supported Java environments and CI plugins",
+      "website": "https://owasp.org/www-project-dependency-check/",
+      "documentation": "https://dependency-check.github.io/DependencyCheck/",
+      "overview": "The analyzer correlates library metadata with vulnerability sources. Reviewers should check that a finding matches the actual component and version.",
+      "features": "Dependency identification\nVulnerability data correlation\nReports",
+      "use_cases": "Dependency risk review\nBuild-time checks",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "automation"
+  },
+  {
+    "kind": "tool",
+    "slug": "misp",
+    "display_order": 56,
+    "status": "published",
+    "name": "MISP",
+    "category": "threat-intelligence",
+    "description": "Organizes and shares threat intelligence across participating teams.",
+    "content": {
+      "tool_type": "Threat intelligence sharing platform",
+      "developer": "MISP Project and contributors",
+      "license": "AGPL-3.0 for core software",
+      "platforms": "Linux and supported container deployments",
+      "website": "https://www.misp-project.org/",
+      "documentation": "https://www.misp-project.org/documentation/",
+      "overview": "Structured events, attributes and taxonomies help organizations exchange observables together with context and sharing restrictions.",
+      "features": "Indicator and event records\nTaxonomies\nSharing controls",
+      "use_cases": "Indicator enrichment\nCoordinated incident response",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "document"
+  },
+  {
+    "kind": "tool",
+    "slug": "opencti",
+    "display_order": 57,
+    "status": "published",
+    "name": "OpenCTI",
+    "category": "threat-intelligence",
+    "description": "Connects threat intelligence entities in a structured graph.",
+    "content": {
+      "tool_type": "Threat intelligence platform",
+      "developer": "Filigran and OpenCTI contributors",
+      "license": "Apache-2.0 for Community Edition; enterprise terms differ",
+      "platforms": "Self-hosted container deployments and managed service options",
+      "website": "https://filigran.io/solutions/open-cti/",
+      "documentation": "https://docs.opencti.io/latest/",
+      "overview": "OpenCTI uses relationships between structured entities so analysts can trace how observables, campaigns and reports relate to one another.",
+      "features": "STIX-based data model\nData connectors\nRelationship views",
+      "use_cases": "Threat intelligence research\nSOC enrichment",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "document"
+  },
+  {
+    "kind": "tool",
+    "slug": "virustotal",
+    "display_order": 58,
+    "status": "published",
+    "name": "VirusTotal",
+    "category": "threat-intelligence",
+    "description": "Aggregates analysis and reputation signals for submitted or previously observed artifacts.",
+    "content": {
+      "tool_type": "Hosted security intelligence platform",
+      "developer": "VirusTotal, Google Cloud",
+      "license": "Proprietary hosted service; public and premium terms apply",
+      "platforms": "Web application and API",
+      "website": "https://www.virustotal.com/gui/",
+      "documentation": "https://docs.virustotal.com/docs/how-it-works",
+      "overview": "An artifact report aggregates observations from participating sources. Analysts can compare results with the context already known about the artifact.",
+      "features": "File and URL reputation\nHash lookups\nVendor result aggregation",
+      "use_cases": "Indicator triage\nThreat research on approved data",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "document"
+  },
+  {
+    "kind": "tool",
+    "slug": "threatfox",
+    "display_order": 59,
+    "status": "published",
+    "name": "ThreatFox",
+    "category": "threat-intelligence",
+    "description": "Publishes community-submitted indicators associated with malware activity.",
+    "content": {
+      "tool_type": "Hosted indicator database",
+      "developer": "abuse.ch",
+      "license": "Community API and commercial usage terms apply",
+      "platforms": "Web application and API",
+      "website": "https://threatfox.abuse.ch/",
+      "documentation": "https://threatfox.abuse.ch/api/",
+      "overview": "ThreatFox records indicator type, confidence and related context where available, making it possible to enrich an incident investigation.",
+      "features": "Indicator search\nStructured records\nAPI queries",
+      "use_cases": "Indicator enrichment\nCorrelation with security telemetry",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "document"
+  },
+  {
+    "kind": "tool",
+    "slug": "alienvault-otx",
+    "display_order": 60,
+    "status": "published",
+    "name": "AlienVault OTX",
+    "category": "threat-intelligence",
+    "description": "Shares community-curated threat intelligence in grouped indicator collections.",
+    "content": {
+      "tool_type": "Hosted threat intelligence sharing platform",
+      "developer": "LevelBlue",
+      "license": "Hosted community platform; content and API terms apply",
+      "platforms": "Web application and API",
+      "website": "https://otx.alienvault.com/",
+      "documentation": "https://otx.alienvault.com/api",
+      "overview": "A pulse groups related indicators and descriptive context so teams can correlate observations with a shared threat report.",
+      "features": "Pulse collections\nIndicator context\nAPI access",
+      "use_cases": "Threat research\nEnrichment of incident indicators",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "document"
+  },
+  {
+    "kind": "tool",
+    "slug": "suricata",
+    "name": "Suricata",
+    "category": "network-security",
+    "display_order": 61,
+    "status": "published",
+    "description": "Analyzes network traffic to produce security events and protocol telemetry.",
+    "content": {
+      "tool_type": "Network monitoring and detection engine",
+      "developer": "Open Information Security Foundation",
+      "license": "GPL-2.0 for the open-source engine",
+      "platforms": "Linux, FreeBSD and other supported builds",
+      "website": "https://suricata.io/",
+      "documentation": "https://docs.suricata.io/en/latest/what-is-suricata.html",
+      "overview": "Suricata combines protocol parsing and detection rules and writes structured EVE records for monitoring platforms to ingest.",
+      "features": "Protocol inspection\nRule-based alerts\nStructured EVE logs",
+      "use_cases": "Network security monitoring\nIncident analysis",
+      "maintenance": "Maintained",
+      "reviewed": "2026-11-29"
+    },
+    "icon": "network"
+  }
+]

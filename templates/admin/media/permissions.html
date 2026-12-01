@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block heading %}Media Permissions{% endblock %}
+{% block admin_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/admin_media.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-panel media-panel"><h2>Upload policy</h2>
+  <form method="post" class="editor-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="type" value="policy">
+    <label>Per-file size limit in MB<input name="max_mb" type="number" min="1" max="64" required value="{{ policy[0] }}"></label>
+    <fieldset class="editor-wide"><legend>Permitted extensions</legend><div class="media-toolbar">
+      {% for format in formats %}<label><input type="checkbox" name="formats" value="{{ format }}" {% if format in policy[1] %}checked{% endif %}>{{ format }}</label>{% endfor %}
+    </div></fieldset><div><button class="primary-link">Save upload policy</button></div>
+  </form>
+</section>
+<section class="admin-panel media-panel"><h2>Add staff account</h2>
+  <form method="post" class="editor-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="type" value="create">
+    <label>Username<input name="username" required maxlength="50" autocomplete="off"></label>
+    <label>Initial password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <label>Role<select name="role">{% for role in ['viewer','content_editor','admin'] %}<option value="{{ role }}">{{ role|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+    <div><button class="primary-link">Create staff account</button></div>
+  </form>
+</section>
+<section class="admin-panel media-panel"><h2>Staff permissions</h2><p>Overrides apply within each role's allowed permissions. Super Admin retains full access.</p>
+  {% for user in staff %}
+    {% if user.role!='super_admin' %}
+      <details><summary>{{ user.username }} · {{ user.role|replace('_',' ')|title }}</summary>
+        <form method="post" class="editor-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="type" value="update"><input type="hidden" name="admin_id" value="{{ user.id }}">
+          <label>Role<select name="role">{% for role in roles %}<option value="{{ role }}" {% if user.role==role %}selected{% endif %}>{{ role|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+          {% for permission in permissions if permission not in ['purge','permissions'] %}
+            {% set override=overrides.get((user.id,permission)) %}
+            <label>{{ permission|title }}<select name="perm_{{ permission }}"><option value="">Role default</option>
+            <option value="allow" {% if override==1 %}selected{% endif %}>Allow</option><option value="deny" {% if override==0 %}selected{% endif %}>Deny</option>
+            </select></label>
+          {% endfor %}
+          <div><button class="primary-link">Save permissions</button></div>
+        </form>
+      </details>
+    {% endif %}
+  {% endfor %}
+</section>
+{% endblock %}

@@ -10,7 +10,7 @@ from routes import content_hub
 PUBLIC_PAGES = (
     "/",
     "/security-tools",
-    "/courses",
+    "/training",
     "/threat-intelligence",
     "/research",
     "/blog",
@@ -75,25 +75,16 @@ def test_manual_catalog_contains_starter_content():
     assert any(row.get("metadata", {}).get("show_in_ticker") for row in store["content"])
 
 
-def test_homepage_is_preview_first_and_course_pages_are_detailed():
+def test_homepage_is_preview_first_and_training_is_linked():
     application = create_app({"TESTING": True})
     client = application.test_client()
-
     home = client.get("/").get_data(as_text=True)
     assert "news-ticker" in home
     assert "home-preview-grid" in home
     assert "Full tool cards stay inside the dedicated Security Tools page" in home
     assert '<article class="home-tool-card"' not in home
-
-    courses = client.get("/courses").get_data(as_text=True)
-    assert "Apply Filters" not in courses
-    assert "Cybersecurity Foundations" in courses
-
-    course = next(row for row in list_public_items("training") if row["slug"] == "cybersecurity-foundations")
-    detail = client.get(f"/training/{course['slug']}").get_data(as_text=True)
-    assert "Learning objectives" in detail
-    assert "Roadmap" in detail
-    assert "What Cybersecurity Protects" in detail
+    assert 'href="/training"' in home
+    assert "Start learning" not in client.get("/training").get_data(as_text=True)
 
 
 def test_news_detail_links_to_verified_source():
@@ -107,86 +98,20 @@ def test_news_detail_links_to_verified_source():
     assert "Open verified source" in detail
 
 
-def test_training_curriculum_and_lesson_pages_are_connected():
+def test_legacy_learning_data_is_preserved_and_public_routes_redirect():
     application = create_app({"TESTING": True})
     client = application.test_client()
-    course = next(row for row in list_public_items("training") if row["slug"] == "ethical-hacking-web-security")
-    curriculum = parse_course_curriculum(course["metadata"]["course_curriculum"])
-
+    archived_content = {row["slug"]: row for row in load_store()["content"] if row["module"]=="training"}
+    for slug in ("c-programming-for-beginners", "python-programming-path", "cybersecurity-foundations",
+                 "ethical-hacking-web-security", "javascript-web-development"):
+        assert slug in archived_content
+        assert client.get(f"/training/{slug}").status_code == 301
+    curriculum = parse_course_curriculum(archived_content["ethical-hacking-web-security"]["metadata"]["course_curriculum"])
     assert len(curriculum) == 11
     assert sum(len(section["lessons"]) for section in curriculum) == 33
-    detail = client.get(f"/training/{course['slug']}")
-    assert detail.status_code == 200
-    assert b"Course outline" in detail.data
-    assert b"Visual learning map" in detail.data
-
     section, lesson = curriculum[0], curriculum[0]["lessons"][0]
-    lesson_page = client.get(
-        f"/training/{course['slug']}/lesson/{section['slug']}/{lesson['slug']}"
-    )
-    assert lesson_page.status_code == 200
-    assert lesson["title"].encode() in lesson_page.data
-    assert b"Guided practice" in lesson_page.data
-    assert b"Mark lesson complete" in lesson_page.data
-
-
-def test_programming_and_security_learning_paths_are_public():
-    application = create_app({"TESTING": True})
-    page = application.test_client().get("/courses").get_data(as_text=True)
-
-    for title in (
-        "C Programming for Beginners", "Python Programming Path", "JavaScript Web Development",
-        "Modern PHP Development", "Cybersecurity Foundations", "Ethical Hacking &amp; Web Security",
-        "Network Security &amp; Defense",
-    ):
-        assert title in page
-    assert "Start learning" in page
-
-
-def test_c_and_python_lessons_contain_full_learning_content():
-    application = create_app({"TESTING": True})
-    client = application.test_client()
-
-    c_page = client.get(
-        "/training/c-programming-for-beginners/lesson/"
-        "introduction-to-c-programming/getting-started-with-c"
-    ).get_data(as_text=True)
-    assert "What is C programming?" in c_page
-    assert "Write your first C program" in c_page
-    assert "Hello, AlphaX!" in c_page
-    assert "Compile and run the program" in c_page
-    assert "Your repeatable C workflow" in c_page
-    assert "Quick command reference" in c_page
-    assert "Checkpoint" in c_page
-
-    python_page = client.get(
-        "/training/python-programming-path/lesson/"
-        "python-foundations/variables-and-built-in-types"
-    ).get_data(as_text=True)
-    assert "names bound to objects" in python_page
-    assert "device_count = 24" in python_page
-    assert "Guided practice" in python_page
-
-    structures_page = client.get(
-        "/training/c-programming-for-beginners/lesson/"
-        "advanced-topics-in-c/structures-and-unions"
-    ).get_data(as_text=True)
-    assert "Why structures are needed" in structures_page
-    assert "How unions differ from structures" in structures_page
-    assert "Tagged unions prevent ambiguity" in structures_page
-    assert "Lab: security findings register" in structures_page
-
-
-def test_python_path_extends_from_fundamentals_to_ai_foundations():
-    application = create_app({"TESTING": True})
-    page = application.test_client().get(
-        "/training/python-programming-path"
-    ).get_data(as_text=True)
-
-    assert "Advanced Python" in page
-    assert "Iterators and Generators" in page
-    assert "SQL and SQLite" in page
-    assert "Machine Learning and Responsible AI" in page
+    response = client.get(f"/training/ethical-hacking-web-security/lesson/{section['slug']}/{lesson['slug']}")
+    assert response.status_code == 301
 
 
 def test_content_library_uses_the_compact_search_control():
@@ -197,51 +122,20 @@ def test_content_library_uses_the_compact_search_control():
     assert "content_hub.css?v=20261108-2" in page
 
 
-def test_supplied_c_lessons_render_as_deep_documents():
+def test_legacy_lesson_and_asset_urls_do_not_deliver_course_content():
     application = create_app({"TESTING": True})
     client = application.test_client()
-    expected = {
-        "introduction-to-c-programming/setting-up-the-development-environment": (
-            "Verify the compiler and debugger", "Troubleshooting checklist",
-        ),
-        "introduction-to-c-programming/writing-your-first-c-program": (
-            "The four stages of compilation", "Hands-on lab: personalised greeting",
-        ),
-        "core-concepts-in-c/data-types": (
-            "Hands-on exercise: create and use variables", "Data-types workflow",
-        ),
-        "core-concepts-in-c/operators": (
-            "Precedence, associativity and order of evaluation", "BMI calculator",
-        ),
-        "core-concepts-in-c/control-flow": (
-            "switch for discrete choices", "even/odd checker and repeater",
-        ),
-        "core-concepts-in-c/functions-and-recursion": (
-            "Recursion needs progress and a base case", "prime-number function",
-        ),
-        "best-practices-and-debugging/coding-standards": (
-            "Warnings, formatting and static analysis", "Style review checklist",
-        ),
-    }
-
-    for path, markers in expected.items():
-        response = client.get(
-            f"/training/c-programming-for-beginners/lesson/{path}"
-        )
-        assert response.status_code == 200
-        page = response.get_data(as_text=True)
-        assert len(page) > 17_000
-        assert markers[0] in page
-        assert markers[1] in page
-
-
-def test_course_map_uses_the_compact_tree_layout():
-    application = create_app({"TESTING": True})
-    page = application.test_client().get(
-        "/training/c-programming-for-beginners#map"
-    ).get_data(as_text=True)
-
-    assert "course-roadmap-tree" in page
-    assert "roadmap-tree-center" in page
-    assert "Introduction to C Programming" in page
-    assert "Getting Started with C" in page
+    for path in (
+        "introduction-to-c-programming/setting-up-the-development-environment",
+        "introduction-to-c-programming/writing-your-first-c-program",
+        "core-concepts-and-data-types/data-types",
+        "advanced-topics-in-c/structures-and-unions",
+    ):
+        response = client.get(f"/training/c-programming-for-beginners/lesson/{path}")
+        assert response.status_code == 301
+    for path in (
+        "/training/c-programming-for-beginners/download/course_notes/0",
+        "/training/c-programming-for-beginners/lesson-media/demo/saved-version",
+        "/content/training/c-programming-for-beginners/asset/videos/0",
+    ):
+        assert client.get(path).status_code == 404

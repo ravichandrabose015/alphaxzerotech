@@ -1,0 +1,10 @@
+{% if private %}<meta name="robots" content="noindex,nofollow">{% else %}
+<link rel="canonical" href="{{ seo.url }}">
+<meta property="og:site_name" content="AlphaX ZeroTech">
+<meta property="og:type" content="{{ 'article' if item is defined else 'website' }}">
+<meta property="og:url" content="{{ seo.url }}">
+<meta property="og:title" content="{{ (item.seo_title or item.title) if item is defined else (settings.seo_title or settings.hero_title) }}">
+<meta property="og:description" content="{{ (item.seo_description or item.summary) if item is defined else (settings.seo_description or settings.hero_description) }}">
+{% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+<script type="application/ld+json">{{ seo.jsonld|tojson }}</script>
+{% endif %}

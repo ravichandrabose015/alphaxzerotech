@@ -1,0 +1,9 @@
+<ul class="ed-history">
+{% for revision in history %}
+<li><span>{{ revision.operation }} · {{ revision.actor }} · {{ revision.stamp|replace('T',' ') }} UTC</span>
+{% if row and row.state not in ('archived','trash') %}<form method="post" action="{{ url_for(root ~ '.action',record_id=row.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ row.version }}"><input type="hidden" name="revision" value="{{ revision.id }}"><button name="operation" value="restore_revision">Restore as draft</button>
+</form>{% endif %}
+</li>
+{% else %}<li>No saved revisions yet.</li>{% endfor %}
+</ul>

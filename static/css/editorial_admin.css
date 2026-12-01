@@ -1,0 +1,21 @@
+.ed-tabs, .ed-actions, .ed-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: .75rem; }
+.ed-tabs a { padding: .55rem .8rem; border: 1px solid #bed9c7; border-radius: .55rem; color: #176634; background: #f5faf5; font-weight: 650; }
+.ed-grid, .ed-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); align-items: end; gap: .9rem; }
+.ed-counts { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); margin-block: 1rem; }
+.ed-counts div { display: grid; padding: .8rem; border: 1px solid #d6e7da; border-radius: .7rem; background: #f2faf5; }
+.ed-counts strong { font-size: 1.4rem; color: #176634; }
+.ed-form label, .ed-grid label { display: grid; gap: .35rem; color: #263b2d; }
+.ed-form label { margin-block: .45rem; }
+.ed-form label.ed-check, .ed-actions label.ed-check { display: flex; align-items: center; gap: .5rem; }
+.ed-form input:not([type=checkbox]), .ed-form textarea, .ed-form select, .ed-grid input:not([type=checkbox]), .ed-grid select { width: 100%; min-width: 0; border: 1px solid #b7cbbd; border-radius: .45rem; padding: .65rem; color: #182c20; background: #fff; font: inherit; }
+.ed-form textarea { resize: vertical; }
+.ed-form legend { padding: 0 .45rem; font-weight: 750; color: #174c30; }
+.ed-actions button, .ed-toolbar button, .ed-grid button, [data-block-editor] > button, .ed-history button, .ed-form button { border: 1px solid #b2cfb8; background: #eaf6eb; color: #14492a; border-radius: .45rem; padding: .55rem .75rem; font: inherit; font-weight: 650; cursor: pointer; }
+.ed-actions button[value="publish"], .ed-actions button[value="schedule"] { background: #257a3e; color: #fff; }
+.ed-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding: .75rem 0; border-bottom: 1px solid #dfebe2; }
+.ed-row h3, .ed-row p { margin-block: .3rem; }
+.ed-history li { margin-bottom: .5rem; }
+.ed-history form { display: inline-block; margin-inline-start: .5rem; }
+.ed-block { border: 1px solid #d2e4d7; border-radius: .6rem; padding: .7rem; margin-bottom: .75rem; background: #f8fbf8; }
+.ed-block summary { color: #19492b; font-weight: 700; padding: .35rem 0; cursor: pointer; }
+.ed-error { border: 1px solid #aa3030; border-radius: .5rem; padding: .8rem; color: #812929; background: #fff2f2; }

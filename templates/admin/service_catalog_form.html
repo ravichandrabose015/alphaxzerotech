@@ -1,0 +1,43 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Edit Service' if service else 'Add Service' }}{% endblock %}
+{% block heading %}{{ 'Edit Service' if service else 'Add Service' }}{% endblock %}
+{% block content %}
+<div class="detail-toolbar">
+  <a class="back-link" href="{{ url_for('admin_services.index') }}">&larr; Service Management</a>
+  {% if service %}<span class="status">{{ service.status|title }}</span>{% endif %}
+</div>
+{% for error in errors %}<div class="alert error" role="alert">{{ error }}</div>{% endfor %}
+<form class="tool-editor" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if service %}<input type="hidden" name="revision" value="{{ revision if revision is not none else '' }}">{% endif %}
+  <section class="admin-panel">
+    <h2>Service card</h2>
+    <div class="editor-grid">
+      <label>Service name<input name="name" required maxlength="120" value="{{ values.get('name','') }}"></label>
+      <label>Icon<select name="icon" required>
+        {% for key, label in icons.items() %}<option value="{{ key }}"{% if values.get('icon') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+      <label>Display order<input type="number" name="display_order" min="0" max="9999" required value="{{ values.get('display_order',100) }}"><small>Lower numbers appear first.</small></label>
+      <label class="editor-wide">Card description<textarea name="description" rows="3" required maxlength="400">{{ values.get('description','') }}</textarea></label>
+      <label class="editor-wide">Service image<input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.gif"><small>PNG, JPEG, WebP or GIF, up to 5 MB.</small></label>
+      {% if image_name %}
+        <div><img width="160" src="{{ url_for('admin_services.image', slug=service.slug, filename=image_name) }}" alt="Current service image"></div>
+        <label><input type="checkbox" name="remove_image" value="1"> Remove current image</label>
+      {% endif %}
+    </div>
+  </section>
+  <section class="admin-panel">
+    <h2>Detailed content</h2>
+    <div class="editor-grid">
+      <label class="editor-wide">Detailed overview<textarea name="intro" rows="6" required maxlength="4000">{{ values.get('intro','') }}</textarea></label>
+      <label class="editor-wide">Why it matters<textarea name="important" rows="4" maxlength="4000">{{ values.get('important','') }}</textarea></label>
+      {% for key, label in list_fields.items() %}
+        <label>{{ label }}<textarea name="{{ key }}" rows="4">{{ values.get(key,'') }}</textarea><small>One item per line.</small></label>
+      {% endfor %}
+    </div>
+  </section>
+<fieldset class="admin-panel"><legend>LIVE Updates</legend>{% include "admin/live/fields.html" %}</fieldset>
+  <button class="primary-link compact" type="submit">{{ 'Save changes' if service else 'Create draft' }}</button>
+  {% if service and service.status == 'active' %}<p>Changes to this active service appear immediately on the public page.</p>{% endif %}
+</form>
+{% endblock %}

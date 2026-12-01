@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "editorial/components.html" import card, visual, content, breadcrumbs %}
+{% block title %}{{ item.seo_title or item.title }} | AlphaX ZeroTech{% endblock %}
+{% block description %}{{ item.seo_description or item.summary }}{% endblock %}
+{% block page_name %}{{ model.KEY }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/content_hub.css',v='20261108-2') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/editorial_public.css',v=3) }}">
+<script src="{{ url_for('static',filename='js/editorial_public.js',v=1) }}" defer></script>
+{% include "editorial/seo.html" %}
+{% endblock %}
+{% block content %}
+<div class="insights-shell insights-{{ model.KEY }}">
+{% if private %}<p class="editorial-preview">Private preview of the saved draft</p>{% endif %}
+{{ breadcrumbs(seo.crumbs,item.title,model.ROOT) }}
+<article class="insights-detail" data-editorial-detail>
+<header class="insights-hero">
+ <div class="insights-hero-copy">
+  <div class="insights-meta">
+   {% for label in [item.category,item.subcategory,item.stage,item.project_type,item.project_subtype] if label %}<span>{{ label }}</span>{% endfor %}
+  </div>
+  <h1>{{ item.title }}</h1>
+  {% if item.subtitle %}<p>{{ item.subtitle }}</p>{% endif %}
+  {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+  <div class="insights-byline">
+   {% if item.contributor %}<span>{{ item.contributor }}</span>{% endif %}
+   {% if item.public_date %}<time datetime="{{ item.public_date }}">{{ item.public_date }}</time>{% endif %}
+   {% if item.updated_date %}<span>Updated {{ item.updated_date }}</span>{% endif %}
+   {% if item.reading_time %}<span>{{ item.reading_time }} min read</span>{% endif %}
+  </div>
+ </div>
+ {% if cover %}<figure class="insights-detail-cover">{{ visual(cover,item.cover_alt or '','eager') }}
+ {% if item.cover_caption or item.cover_credit %}<figcaption>{{ item.cover_caption }} {{ item.cover_credit }}</figcaption>{% endif %}</figure>{% endif %}
+</header>
+{% if model.KEY=='blog' %}<progress class="insights-progress" value="0" max="100" aria-label="Reading progress" hidden></progress>{% endif %}
+<div class="insights-detail-layout">
+ <div class="insights-reading editorial-rich" data-editorial-reading>
+ {% if profile or item.profile %}<section><h2>{{ 'Researcher' if model.KEY=='research' else 'Author' }}</h2>
+  {% if profile %}<div class="editorial-portrait">{{ visual(profile,item.contributor or '') }}</div>{% endif %}
+  {{ format_text(item.profile or '') }}</section>{% endif %}
+ {% for block in blocks %}<section id="{{ block.anchor }}"><h2>{{ block.heading or block.kind }}</h2>{{ content(block,format_text,table_rows,chart_rows) }}</section>{% endfor %}
+ {% if related_links %}<section><h2>Related services and research</h2><ul>{% for href in related_links %}<li><a href="{{ href }}" rel="noopener noreferrer">{{ href }}</a></li>{% endfor %}</ul></section>{% endif %}
+ </div>
+ <aside class="insights-detail-aside">
+  {% if blocks %}<details open class="insights-toc"><summary>On this page</summary><ol>{% for block in blocks %}<li><a href="#{{ block.anchor }}">{{ block.heading or block.kind }}</a></li>{% endfor %}</ol></details>{% endif %}
+  <div class="insights-facts">
+  {% set details=[('Identifier',item.code if model.KEY!='blog' else none),('Industry',item.industry),('Client',item.client_public),('Research started',item.started),('Research completed',item.completed)] %}
+  {% if details|selectattr('1')|list %}<dl>{% for label,value in details if value %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+  {% if item.technologies %}<p><strong>Technologies</strong> {{ item.technologies|join(', ') }}</p>{% endif %}
+  {% if item.tags %}<div class="hub-tags">{% for tag in item.tags %}<a href="{{ model.ROOT }}?tag={{ tag|urlencode }}">{{ tag }}</a>{% endfor %}</div>{% endif %}
+  {% if item.official_source %}<p><a href="{{ item.official_source }}" rel="noopener noreferrer">Original source</a></p>{% endif %}
+  {% if item.pdf %}<p><a href="{{ url_for('admin_research.pdf_preview',record_id=row.id) if private else url_for('editorial_media.public_pdf',key=model.KEY,slug=row.slug) }}">Download research PDF</a></p>{% endif %}
+  {% if not private %}
+   {% for file in legacy_files %}<p><a href="{{ url_for('editorial_media.legacy',key=model.KEY,slug=row.slug,slot=file.slot,index=file.index) }}">{{ file.name }}</a></p>{% endfor %}
+   {% if model.KEY=='blog' %}<div class="insights-share">
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ seo.url|urlencode }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+    <a href="https://wa.me/?text={{ seo.url|urlencode }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>
+    <button type="button" data-copy-link="{{ seo.url }}">Copy link</button><span role="status"></span>
+   </div>{% elif model.KEY=='projects' %}<p><a href="{{ url_for('contact.index') }}">Discuss your project →</a></p>{% endif %}
+  {% endif %}
+  </div>
+ </aside>
+</div>
+{% if adjacent %}<nav class="insights-adjacent" aria-label="More articles">{% for label,entry in adjacent %}<a href="{{ entry.href }}"><small>{{ label }}</small>{{ entry.title }}</a>{% endfor %}</nav>{% endif %}
+{% if related %}<section class="insights-band"><h2>Related {{ model.LABEL }}</h2><div class="insights-grid">{% for entry in related %}{{ card(entry) }}{% endfor %}</div></section>{% endif %}
+</article>
+</div>
+{% endblock %}

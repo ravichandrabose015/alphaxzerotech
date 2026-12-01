@@ -1,19 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}{{ lesson.title }} | {{ item.title }}{% endblock %}
 {% block page_name %}training{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=20261108-2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/course_learning.css') }}?v=training-studio-1">{% endblock %}
 {% block content %}
 <main class="lesson-page lesson-reader-page" data-course="{{ item.slug }}" data-current-lesson="{{ section.slug }}/{{ lesson.slug }}" style="--course-accent:{{ item.metadata.get('accent_color','#198f37') }}">
   <header class="lesson-breadcrumb-bar"><div class="container"><a href="{{ url_for('content_hub.training') }}">Learning paths</a><span>/</span><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}">{{ item.title }}</a><span>/</span><b>{{ lesson.title }}</b></div></header>
   <div class="container lesson-workspace">
     <aside class="lesson-course-panel">
       <div class="lesson-course-head"><div class="lesson-panel-title"><div><h2>{{ item.title }}</h2><small>{{ item.difficulty|title }}</small></div><span aria-hidden="true">♡</span></div><div class="lesson-panel-controls"><div class="lesson-mini-progress"><b class="lesson-progress-percent">0%</b><small>Completed</small></div><div class="lesson-switches"><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#outline">☷ Outline</a><a href="{{ url_for('content_hub.training_detail',slug=item.slug) }}#map">⌘ Map</a></div></div><div class="lesson-progress-line"><span><i></i></span></div></div>
-      <nav class="lesson-module-list">{% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span>{{ loop.index }}</span><b>{{ group.title }}</b><i>⌄</i></summary><div>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}" data-outline-lesson="{{ group.slug }}/{{ entry.slug }}"><span>✓</span><b>{{ loop.index }}. {{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</div></details>{% endfor %}</nav>
+      <nav class="lesson-module-list">{% for group in curriculum %}<details {% if group.slug==section.slug %}open{% endif %}><summary><span>{{ loop.index }}</span><b>{{ group.title }}</b><i>⌄</i></summary><div>{% for entry in group.lessons %}<a class="{{ 'active' if group.slug==section.slug and entry.slug==lesson.slug else '' }}" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=group.slug,lesson_slug=entry.slug) }}" data-outline-lesson="{{ group.slug }}/{{ entry.slug }}"><span>✓</span><b>{{ loop.index }}. {% if entry.chapter_title and entry.chapter_title != entry.title %}{{ entry.chapter_title }} / {% endif %}{{ entry.title }}</b><small>{{ entry.duration }}</small></a>{% endfor %}</div></details>{% endfor %}</nav>
       <div class="lesson-required-lab"><b>Required Lab</b><p>Use an isolated or authorised learning environment.</p></div>
     </aside>
     <article class="lesson-content-card lesson-document">
       <header class="lesson-document-header"><div><span>{{ item.title }}</span><small>{{ item.difficulty|title }} · Lesson {{ position }} of {{ lesson_total }}</small></div><button class="mark-lesson-complete lesson-header-complete" type="button" aria-label="Mark lesson complete">○</button></header>
       <h1>{{ lesson.title }}</h1>
+      {% if studio_reader %}
+      {% if lesson.chapter_title != lesson.title %}<p class="studio-chapter-name">{{ lesson.chapter_title }}</p>{% endif %}
+      {% include "training_studio_blocks.html" %}
+      {% else %}
       <section class="lesson-copy">{% for paragraph in lesson.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
       {% for block in lesson.blocks %}
       <section class="lesson-rich-block lesson-block-{{ block.slug }}">
@@ -24,10 +28,11 @@
       </section>
       {% endfor %}
       {% if not lesson.blocks %}<section class="lesson-practice"><div><span>LAB</span><div><h2>Guided practice</h2><p>Apply this topic in your own safe learning environment. Record the steps you followed, the result you observed and one improvement you would make.</p></div></div><ol><li>Review the concept and identify the expected outcome.</li><li>Complete a small example without using production systems or third-party assets.</li><li>Write a short note explaining what worked and what you verified.</li></ol></section>{% endif %}
+      {% endif %}
       <section class="lesson-checkpoint"><div><span>CHECKPOINT</span><h2>Lesson complete?</h2><p>Finish the practical steps and checkpoint, then save your progress.</p></div><button class="mark-lesson-complete" type="button">Mark lesson complete ✓</button></section>
       <nav class="lesson-navigation">{% if previous_lesson %}<a href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=previous_lesson[0].slug,lesson_slug=previous_lesson[1].slug) }}"><small>Previous lesson</small><b>← {{ previous_lesson[1].title }}</b></a>{% else %}<span></span>{% endif %}{% if next_lesson %}<a class="next" href="{{ url_for('content_hub.training_lesson',slug=item.slug,section_slug=next_lesson[0].slug,lesson_slug=next_lesson[1].slug) }}"><small>Next lesson</small><b>{{ next_lesson[1].title }} →</b></a>{% endif %}</nav>
     </article>
   </div>
 </main>
-<script src="{{ url_for('static',filename='js/course_learning.js') }}?v=20261108-2" defer></script>
+<script src="{{ url_for('static',filename='js/course_learning.js') }}?v=training-studio-1" defer></script>
 {% endblock %}
