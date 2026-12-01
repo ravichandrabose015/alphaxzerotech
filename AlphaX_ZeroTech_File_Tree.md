@@ -64,7 +64,6 @@ Project root `E:\Alphax\AlphaX_ZeroTech`
   - `pricing.py`
   - `profile.py`
   - `register.py`
-  - `resources.py`
   - `security_tools.py`
   - `services.py`
   - `threat_intelligence.py`
@@ -72,7 +71,6 @@ Project root `E:\Alphax\AlphaX_ZeroTech`
 - `run.py`
 - **scripts/**
   - `backup.py`
-  - `generate_awareness_pdfs.py`
   - `install.py`
   - `maintenance.py`
   - `setup.py`
@@ -113,12 +111,6 @@ Project root `E:\Alphax\AlphaX_ZeroTech`
     - `security_visual.css`
     - `style.css`
     - `system.css`
-  - **downloads/**
-    - `employee-cybersecurity-awareness-guide.pdf`
-    - `password-mfa-security-guide.pdf`
-    - `phishing-identification-checklist.pdf`
-    - `ransomware-response-checklist.pdf`
-    - `small-business-incident-response-checklist.pdf`
   - **images/**
     - `about-founder-transparent.png`
     - `favicon-192.png`
@@ -179,7 +171,6 @@ Project root `E:\Alphax\AlphaX_ZeroTech`
   - `navbar.html`
   - `profile.html`
   - `register.html`
-  - `resources.html`
   - `security_tool_detail.html`
   - `security_tools.html`
   - `security_visual.html`

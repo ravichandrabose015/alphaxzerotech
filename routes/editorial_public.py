@@ -279,7 +279,7 @@ def public_pdf(key, slug):
 
 @editorial_media.get("/<key>/<slug>/legacy/<slot>/<int:index>")
 def legacy(key, slug, slot, index):
-    from routes.content_hub import _resolve_content_path
+    from services.content_storage import resolve_upload
 
     if key not in MODELS:
         abort(404)
@@ -296,7 +296,7 @@ def legacy(key, slug, slot, index):
     if not isinstance(entry, dict) or not entry.get("path"):
         abort(404)
     try:
-        path = _resolve_content_path(entry["path"])
+        path = resolve_upload(entry["path"])
     except (FileNotFoundError, ValueError):
         abort(404)
     if not path.is_file():

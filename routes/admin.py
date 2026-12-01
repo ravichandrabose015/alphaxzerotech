@@ -16,7 +16,7 @@ from database.enquiries import (
     soft_delete_enquiry, update_enquiry,
 )
 from database.website_content import all_content, update_content
-from database.content_hub import list_admin_items, module_counts
+from database.content_hub import module_counts
 from database.security_tools_content import directory_counts
 from database.training_portal import records as training_records
 from security.auth import admin_required, current_admin
@@ -111,9 +111,7 @@ def logout():
 @admin_blueprint.get("/dashboard")
 @admin_required
 def dashboard():
-    resource_counts = module_counts("resource")
     tool_counts = directory_counts()
-    news_count = len(list_admin_items("resource", status="published", category="News"))
     training = [row for row in training_records() if row["kind"] in {"program","domain","corporate","internship","international"}]
     return render_template(
         "admin/dashboard.html", counts=enquiry_counts(),
@@ -122,10 +120,8 @@ def dashboard():
             "tools": tool_counts["published"],
             "training": sum(row["status"] == "published" for row in training),
             "threats": module_counts("threat")["published"],
-            "resources": resource_counts["published"],
-            "news": news_count,
             "drafts": tool_counts["draft"] + sum(row["status"] == "draft" for row in training)
-                + module_counts("threat")["draft"] + resource_counts["draft"],
+                + module_counts("threat")["draft"],
         },
     )
 

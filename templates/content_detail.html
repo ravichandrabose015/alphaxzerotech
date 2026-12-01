@@ -3,7 +3,7 @@
 {% block page_name %}{{ item.module }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/content_hub.css') }}?v=20260828-1">{% endblock %}
 {% block content %}
-{% set list_endpoint = 'content_hub.threats' if item.module=='threat' else 'content_hub.resources' if item.module=='resource' else 'content_hub.training' %}
+{% set list_endpoint = 'content_hub.threats' if item.module=='threat' else 'content_hub.training' %}
 <article class="detail-page">
   <header class="detail-hero">
     {% if item.banner_path %}<img src="{{ url_for('content_hub.media',relative_path=item.banner_path) }}" alt="" class="detail-banner">{% endif %}

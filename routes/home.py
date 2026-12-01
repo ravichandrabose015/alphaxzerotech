@@ -21,7 +21,7 @@ def index():
         marketplace_ready = True
     except MarketplaceUnavailable:
         tool_groups = {"featured": [], "latest": [], "popular": []}
-        hub_groups = {"threats": [], "featured_resources": [], "blogs": [], "whitepapers": [], "news": [], "ticker_news": [], "research": [], "case_studies": [], "downloads": [], "courses": [], "featured_courses": []}
+        hub_groups = {"threats": [], "blogs": [], "research": [], "case_studies": [], "courses": []}
         marketplace_ready = False
     footer, _ = load_footer()
     return render_template(

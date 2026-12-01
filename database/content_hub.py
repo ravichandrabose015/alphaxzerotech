@@ -195,14 +195,13 @@ def _is_public(row) -> bool:
 
 def list_public_items(module, query="", category="", tag="", sort="latest", filters=None, limit=None):
     module = _module(module)
-    records = [row for row in load_store()["content"] if row.get("module") == module and _is_public(row)]
     if module == "resource":
         from flask import has_app_context
-        from database.editorial import migrated_legacy_ids, resource_cards
-        if has_app_context():
-            migrated = migrated_legacy_ids()
-            records = [row for row in records if row["id"] not in migrated]
-            records.extend(resource_cards())
+        from database.editorial import resource_cards
+
+        records = list(resource_cards()) if has_app_context() else []
+    else:
+        records = [row for row in load_store()["content"] if row.get("module") == module and _is_public(row)]
     term = query.strip().lower()
     if term:
         records = [row for row in records if term in " ".join((row.get("title", ""), row.get("short_description", ""), row.get("full_description", ""), row.get("category", ""), row.get("author_name", ""), " ".join(row.get("tags", [])), str(row.get("metadata", {})))).lower()]
@@ -254,12 +253,9 @@ def public_taxonomy(module):
 
 def get_public_item(module, slug, count_view=False):
     module = _module(module)
+    if module == "resource":
+        return None
     raw = next((row for row in load_store()["content"] if row.get("module") == module and row.get("slug") == slug and _is_public(row)), None)
-    if raw and module == "resource":
-        from flask import has_app_context
-        from database.editorial import migrated_legacy_ids
-        if has_app_context() and raw["id"] in migrated_legacy_ids():
-            return None
     if raw and count_view:
         def increase(store):
             for row in store["content"]:
@@ -277,14 +273,6 @@ def related_items(item, limit=3):
     return records[:limit]
 
 
-def _metadata_group(module, resource_type="", featured=False, limit=4, ticker_only=False):
-    filters = {"resource_type": resource_type, "featured": "1" if featured else ""}
-    records = list_public_items(module, filters=filters)
-    if ticker_only:
-        records = [row for row in records if row.get("metadata", {}).get("show_in_ticker", True)]
-    return records[:limit]
-
-
 def homepage_content(limit=4):
     from database.training_portal import records as training_records
     programs_enabled = any(row["slug"] == "program" for row in training_records("section", public=True))
@@ -292,16 +280,10 @@ def homepage_content(limit=4):
                 for row in training_records("program", public=True)[:limit]] if programs_enabled else []
     return {
         "threats": list_public_items("threat", sort="critical", limit=limit),
-        "featured_resources": _metadata_group("resource", featured=True, limit=limit),
-        "blogs": _metadata_group("resource", "blog", limit=limit),
-        "whitepapers": _metadata_group("resource", "whitepaper", featured=True, limit=limit),
-        "news": _metadata_group("resource", "news", limit=limit),
-        "ticker_news": _metadata_group("resource", "news", limit=limit, ticker_only=True),
-        "research": _metadata_group("resource", "research paper", limit=limit),
-        "case_studies": _metadata_group("resource", "case study", limit=limit),
-        "downloads": _metadata_group("resource", "security guide", limit=limit),
+        "blogs": list_public_items("resource", filters={"resource_type": "blog"}, limit=limit),
+        "research": list_public_items("resource", filters={"resource_type": "research paper"}, limit=limit),
+        "case_studies": list_public_items("resource", filters={"resource_type": "case study"}, limit=limit),
         "courses": training,
-        "featured_courses": [],
     }
 
 

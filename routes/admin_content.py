@@ -9,7 +9,6 @@ from database.content_hub import (
 )
 from database.marketplace_database import MarketplaceUnavailable, is_configured
 from database.editorial import relocated
-from database.editorial_seed import legacy_kind
 from routes.admin import audit
 from security.auth import current_admin, super_admin_required
 from security.csrf import validate_csrf
@@ -22,13 +21,11 @@ admin_content_blueprint = Blueprint("admin_content", __name__, url_prefix="/admi
 
 MODULE_LABELS = {
     "threat": "Threat Intelligence",
-    "resource": "Resources",
     "training": "Training",
 }
 
 FILE_FIELDS = {
     "threat": {"single": ("report_pdf", "ioc_file"), "multiple": ("screenshots",)},
-    "resource": {"single": ("resource_file",), "multiple": ("supporting_files", "videos")},
     "training": {"single": ("certificate_template",), "multiple": ("videos", "course_notes", "assignments", "lab_files", "course_resources")},
 }
 
@@ -133,18 +130,11 @@ def _remove_lesson_uploads(paths):
 
 
 def _save_content(module, values, errors, item=None):
-    from database.database import get_db
-    from database.live_updates import editor_config, sync_link
-
-    if module == "resource" and legacy_kind({**values, "module": module}):
-        errors.append("Use the dedicated Research, Blog or Case Studies editor for this content type.")
-        return None, None
     studio, modules = _prepare_studio(module, item, values, errors)
     if errors:
         return None, studio
     uploaded = []
     try:
-        live_config = editor_config(request.form) if module == "resource" else None
         assets = {}
         if modules is not None:
             assets["lesson_media"] = _save_studio_media(modules, item, uploaded)
@@ -160,8 +150,6 @@ def _save_content(module, values, errors, item=None):
         _remove_lesson_uploads(uploaded)
         errors.append(str(error) if not isinstance(error, OSError) else "The content could not be saved. Try again.")
         return None, studio
-    with get_db():
-        sync_link("resource", saved["id"], live_config, current_admin()["username"])
     if modules is not None and item:
         previous = (item.get("asset_paths") or {}).get("lesson_media") or {}
         retained = {record["path"] for record in assets["lesson_media"].values()}
@@ -178,7 +166,7 @@ def index(module):
     status = request.args.get("status", "").strip()[:20]
     category = request.args.get("category", "").strip()[:120]
     try:
-        items = [record for record in list_admin_items(module, query, status, category) if not legacy_kind(record)]
+        items = list_admin_items(module, query, status, category)
         counts = module_counts(module)
         categories, tags = admin_taxonomy(module)
         database_ready, error = True, None
@@ -223,8 +211,11 @@ def create(module):
 @admin_content_blueprint.route("/<module>/<int:item_id>/edit", methods=["GET", "POST"])
 @super_admin_required
 def edit(module, item_id):
-    from database.live_updates import get_link
-
+    if module == "resource":
+        moved = relocated(item_id)
+        if moved:
+            return redirect(url_for(f"admin_{moved[0]}.edit", record_id=moved[1]["id"]), code=303)
+        return render_template("404.html"), 404
     if not _valid_module(module):
         return render_template("404.html"), 404
     try:
@@ -235,10 +226,6 @@ def edit(module, item_id):
         return redirect(url_for("admin_content.index", module=module))
     if not item or item["module"] != module:
         return render_template("404.html"), 404
-    if legacy_kind(item):
-        moved = relocated(item_id)
-        return redirect(url_for(f"admin_{moved[0]}.edit", record_id=moved[1]["id"]), code=303) if moved else (
-            render_template("404.html"), 404)
     values, errors = {}, []
     studio = _studio_context(module, item)
     if request.method == "POST":
@@ -253,7 +240,6 @@ def edit(module, item_id):
         "admin/content/form.html", module=module, module_label=MODULE_LABELS[module], item=item,
         values=values, errors=errors, creating=False, categories=categories, tags=tags,
         metadata_fields=MODULE_METADATA_FIELDS[module], file_fields=FILE_FIELDS[module], studio=studio,
-        live_config=get_link("resource", item_id) if module == "resource" else None,
     )
 
 
@@ -264,7 +250,7 @@ def action(module, item_id):
         return render_template("404.html"), 404
     validate_csrf()
     item = get_item(item_id)
-    if not item or item["module"] != module or legacy_kind(item):
+    if not item or item["module"] != module:
         return render_template("404.html"), 404
     action_name = request.form.get("action", "")
     try:

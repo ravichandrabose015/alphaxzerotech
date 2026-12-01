@@ -8,6 +8,8 @@ from app import create_app
 from database import manual_store
 from database.admin_users import create_admin
 from database.database import get_db
+from database.editorial import table
+from database.editorial_seed import seed_editorial
 from database.live_updates import DEFAULTS
 
 
@@ -65,6 +67,10 @@ def test_live_creation_editing_schedules_archive_permissions_and_restart(website
     assert client.post("/admin/live/new").status_code == 400
     assert submit(client, live_destination="javascript:alert(1)").status_code == 200
     assert submit(client, live_title="Pending", state="draft").status_code == 303
+    assert submit(client, live_destination="/resources").status_code == 200
+    assert submit(client, live_title="Retired link").status_code == 303
+    with app.app_context(), get_db() as db:
+        db.execute("UPDATE live_updates SET destination='/news' WHERE title='Retired link'")
     assert submit(client, live_title="Scheduled", live_starts=utc_input(1)).status_code == 303
     assert submit(client, live_title="Expired", live_expires=utc_input(-1)).status_code == 303
     assert submit(client, live_title="Disabled", live_enabled="").status_code == 303
@@ -94,26 +100,31 @@ def test_link_audit_automatic_mode_and_icon(website):
     signin(client, accounts["super_admin"])
     item = {"id": 1001, "module": "resource", "status": "published", "access_type": "free",
             "title": "Cloud security research", "slug": "cloud-security-research",
-            "metadata": {"resource_type": "Research Paper"}}
-    rows = [item, {**item, "id": 1002, "title": "Confidential", "access_type": "premium"},
-            {**item, "id": 1003, "title": "Coming soon", "publish_at": utc_input(1)}]
+            "metadata": {"resource_type": "Research Paper", "show_in_ticker": True}}
+    rows = [item, {**item, "id": 1002, "slug": "confidential", "title": "Confidential", "access_type": "premium"},
+            {**item, "id": 1003, "slug": "coming-soon", "title": "Coming soon", "publish_at": utc_input(1)}]
     manual_store.update_store(lambda store: store["content"].extend(rows))
+    with app.app_context():
+        seed_editorial()
+        record_id = get_db().execute(f"SELECT id FROM {table('research')} WHERE legacy_id=1001").fetchone()[0]
+    source = f"research:{record_id}"
     form = {k: v for k, v in DEFAULTS.items() if not isinstance(v, bool) or v}
     post(client, "/admin/live/", **form, automatic="on", action="settings")
     assert public_titles(client)[1] == item["title"]
     assert not {"Confidential", "Coming soon"}.intersection(public_titles(client))
-    assert client.get("/admin/live/new?content=resource:1001").status_code == 200
+    assert client.get(f"/admin/live/new?content={source}").status_code == 200
     upload = BytesIO()
     Image.new("RGB", (24, 24), "green").save(upload, "PNG")
     upload.seek(0)
-    response = submit(client, live_title="Research briefing", live_destination="", source="resource:1001",
+    response = submit(client, live_title="Research briefing", live_destination="", source=source,
                       icon_upload=(upload, "announcement-icon.png"))
     assert response.status_code == 303
     result = client.get("/live-updates.json").json["items"]
     assert result[1]["title"] == "Research briefing"
-    assert result[1]["href"].endswith("/cloud-security-research")
+    assert result[1]["href"] == "/research/cloud-security-research"
     assert client.get(result[1]["image"]).mimetype.startswith("image/")
-    manual_store.update_store(lambda store: store["content"][0].update(status="draft"))
+    with app.app_context(), get_db() as db:
+        db.execute(f"UPDATE {table('research')} SET state='draft',published=NULL WHERE id=?", (record_id,))
     assert "Research briefing" not in public_titles(client)
     assert client.get(result[1]["image"]).status_code == 404
     audit = client.get("/admin/live/").data

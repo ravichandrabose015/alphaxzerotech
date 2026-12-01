@@ -1131,19 +1131,13 @@ def _enrich_starter_content(row):
             "mitigation_steps": "1. Verify exposure and ownership.\n2. Read the official advisory.\n3. Test the supported update or configuration change.\n4. Deploy through change control.\n5. Monitor for suspicious activity.\n6. Validate remediation and document closure.",
             "references": source,
         })
-    elif module == "resource":
+    elif module == "resource" and resource_type in {"research paper", "research", "whitepaper", "case study", "blog", "article"}:
         if resource_type == "research paper":
             row["full_description"] = _paragraphs(summary, "Research focus", "This briefing explains the problem being investigated, the defensive value of the work and the questions practitioners should ask before applying the findings.", "Practical use", "Security teams can use the research to improve threat models, design validation tests, identify monitoring gaps and decide where further evidence is required.")
             metadata.update({"research_question": f"What can defenders learn from {title}?", "methodology": "Review the original paper, identify its assumptions and evaluation method, then map the findings to realistic defensive use cases.", "key_findings": summary, "defensive_application": "Translate the findings into architecture review questions, detection opportunities, hardening checks and measurable follow-up work.", "limitations": "This AlphaX page is a practical summary. Read the original paper for complete methods, datasets, results and limitations.", "references": source})
         elif resource_type == "case study":
             row["full_description"] = _paragraphs(summary, "Scenario", "The engagement begins with a clearly approved scope, asset owners and success criteria. Evidence is collected without disrupting production services.", "Outcome", "Findings are prioritised by business impact, assigned to owners and verified through retesting. The result is a repeatable improvement plan rather than a one-time checklist.")
             metadata.update({"client_context": "Illustrative defensive scenario for a growing organisation.", "challenge": summary, "approach": "1. Confirm scope and stakeholders.\n2. Establish the current security baseline.\n3. Validate the highest-risk gaps safely.\n4. Agree remediation owners and dates.\n5. Retest and document measurable improvement.", "results": "Clearer ownership, reduced exposure, better monitoring coverage and evidence that priority fixes were completed.", "lessons_learned": "Keep scope explicit, connect technical findings to business impact, assign accountable owners and always retest critical remediation."})
-        elif resource_type == "news":
-            row["full_description"] = _paragraphs(summary, "What happened", "This news brief is based on the linked primary source and is written for defensive awareness. Details may change as the source publishes updates.", "Why it matters", "Security and engineering teams should identify relevant products or services, review their exposure and follow the source for confirmed remediation steps.")
-            metadata.update({"summary": summary, "why_it_matters": "The update may affect operational risk, software maintenance, credentials, service availability or customer communication.", "recommended_actions": "Read the original source.\nConfirm whether your organisation is affected.\nNotify the responsible owner.\nApply verified remediation.\nMonitor for updates and record the final decision.", "source": source, "references": source, "show_in_ticker": True})
-        elif resource_type == "security guide":
-            row["full_description"] = _paragraphs(summary, "How to use this guide", "Download the checklist, review it with the relevant team and adapt each action to your organisation's policy, technology and incident contacts.", "Awareness goal", "The guide supports preparation and safer decisions. It does not replace professional incident response, legal advice or product-specific vendor guidance.")
-            metadata.update({"topics_covered": "Preparation and ownership\nWarning signs\nImmediate safe actions\nEscalation and evidence\nRecovery and follow-up", "target_audience": "Employees, students, small businesses, IT teams and security-awareness facilitators.", "download_enabled": True})
         else:
             row["full_description"] = _paragraphs(summary, "Why this matters", "Strong security programmes turn guidance into repeatable ownership, evidence and improvement. The recommendations on this page are designed to be adapted to the reader's approved environment.", "Practical checklist", "Define the goal, identify accountable owners, validate official sources, test changes safely, measure the outcome and review the process regularly.")
             metadata.update({"overview": summary, "implementation_steps": "1. Establish the current baseline.\n2. Prioritise the highest-risk gap.\n3. Assign an owner and target date.\n4. Test the change safely.\n5. Measure and document the result.", "common_mistakes": "Unclear ownership, unverified sources, changes without testing, missing evidence and no follow-up review."})
@@ -1168,26 +1162,7 @@ RESOURCES = (
     ("Web application assessment for a growing SaaS team", "Case Studies", "case study", "An illustrative case study showing how scoped testing, risk prioritisation and retesting can improve release confidence.", ""),
     ("Reducing cloud exposure through IAM review", "Case Studies", "case study", "An illustrative case study covering identity review, excessive permissions, monitoring and remediation validation.", ""),
     ("Improving incident readiness for a small business", "Case Studies", "case study", "An illustrative case study on playbooks, contacts, backups and a focused tabletop exercise.", ""),
-    ("Chainalysis publishes continuing incident updates", "News", "news", "The blockchain analytics provider published continuing updates on a cybersecurity incident and service restoration.", "https://www.chainalysis.com/blog/security-incident-october-30/"),
-    ("Mercado Bitcoin response freezes part of stolen funds", "News", "news", "Chainalysis described a coordinated response following a reported incident at Mercado Bitcoin.", "https://www.chainalysis.com/blog/chainalysis-response-mercado-bitcoin/"),
-    ("Critical PHP security releases published", "News", "news", "PHP maintainers urged supported users to install current security releases addressing critical vulnerabilities.", "https://www.php.net/"),
-    ("Oracle publishes October 2026 Java security baseline", "News", "news", "New Java runtime releases were published as part of Oracle's October 2026 Critical Patch Update.", "https://docs.oracle.com/en-us/iaas/releasenotes/java-management/jdk-cpu-october-2026.htm"),
-    ("GitHub extends push protection beyond known patterns", "News", "news", "GitHub announced context-aware protection for additional potential secrets in eligible repositories.", "https://github.blog/changelog/2026-10-28-push-protection-beyond-predefined-secret-patterns/"),
-    ("Phishing Identification Checklist", "Downloads", "security guide", "A quick awareness checklist for recognising suspicious messages, links, attachments and login requests.", ""),
-    ("Ransomware Response Checklist", "Downloads", "security guide", "A concise first-response checklist covering isolation, escalation, evidence preservation and recovery.", ""),
-    ("Password and MFA Security Guide", "Downloads", "security guide", "Practical guidance for unique passwords, password managers, multi-factor authentication and recovery codes.", ""),
-    ("Employee Cybersecurity Awareness Guide", "Downloads", "security guide", "Everyday guidance for email, devices, remote work, data handling and incident reporting.", ""),
-    ("Small Business Incident Response Checklist", "Downloads", "security guide", "A lightweight preparation and response checklist for small organisations.", ""),
 )
-
-
-DOWNLOAD_FILES = {
-    "Phishing Identification Checklist": "phishing-identification-checklist.pdf",
-    "Ransomware Response Checklist": "ransomware-response-checklist.pdf",
-    "Password and MFA Security Guide": "password-mfa-security-guide.pdf",
-    "Employee Cybersecurity Awareness Guide": "employee-cybersecurity-awareness-guide.pdf",
-    "Small Business Incident Response Checklist": "small-business-incident-response-checklist.pdf",
-}
 
 
 def _now():
@@ -1213,7 +1188,7 @@ def _tool_record(store, tool, order):
     }
 
 
-def _content_record(store, module, title, category, summary, full, metadata, *, severity="", difficulty="", tags=(), order=0, featured=True, asset_paths=None):
+def _content_record(store, module, title, category, summary, full, metadata, *, severity="", difficulty="", tags=(), order=0, featured=True):
     timestamp = _now()
     return {
         "id": next_id(store, "content"), "module": module, "title": title, "slug": slugify(title),
@@ -1221,7 +1196,7 @@ def _content_record(store, module, title, category, summary, full, metadata, *, 
         "tags": list(tags), "author_name": "AlphaX Editorial Team", "severity": severity,
         "difficulty": difficulty, "access_type": "free", "price_cents": 0, "currency": "USD",
         "version": "2026", "thumbnail_path": None, "banner_path": None,
-        "asset_paths": deepcopy(asset_paths or {}), "metadata": deepcopy(metadata),
+        "asset_paths": {}, "metadata": deepcopy(metadata),
         "status": "published", "is_featured": featured, "is_pinned": False,
         "display_order": order, "view_count": 0, "download_count": 0,
         "publish_at": None, "published_at": timestamp, "deleted_at": None,
@@ -1249,9 +1224,7 @@ def seed_starter_catalog():
         for order, (title, severity, category, vendor, reference, summary, source) in enumerate(THREATS, 1):
             add("threat", title, category, summary, summary + "\n\nDefensive action: verify the affected product and version, follow the vendor advisory, test the update and record completion.", {"vendor": vendor, "cve_id": reference, "source": source, "release_date": "2026", "affected_systems": "Review the official vendor advisory", "mitigation_steps": "Use the official vendor advisory, patch supported systems, monitor for suspicious activity and validate remediation.", "references": source, "status": "Active"}, severity=severity, tags=(vendor, category), order=order)
         for order, (title, category, resource_type, summary, source) in enumerate(RESOURCES, 1):
-            filename = DOWNLOAD_FILES.get(title)
-            assets = {"resource_file": {"path": f"/static/downloads/{filename}", "name": filename}} if filename else None
-            add("resource", title, category, summary, summary + (f"\n\nVerified source: {source}" if source else "\n\nPrepared as original AlphaX ZeroTech awareness content."), {"resource_type": resource_type, "summary": summary, "source": source, "references": source, "target_audience": "Security teams, developers, business owners and learners", "language": "English", "download_enabled": category == "Downloads", "show_in_ticker": category == "News"}, tags=(category, resource_type), order=order, featured=category in {"News", "Research", "Downloads"}, asset_paths=assets)
+            add("resource", title, category, summary, summary + (f"\n\nVerified source: {source}" if source else "\n\nPrepared as original AlphaX ZeroTech awareness content."), {"resource_type": resource_type, "summary": summary, "source": source, "references": source, "target_audience": "Security teams, developers, business owners and learners", "language": "English"}, tags=(category, resource_type), order=order, featured=category == "Research")
 
         for module in ("threat", "resource", "training"):
             names = sorted({row["category"] for row in store["content"] if row["module"] == module})

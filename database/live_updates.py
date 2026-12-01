@@ -5,13 +5,11 @@ import json
 import re
 from urllib.parse import unquote, urlsplit
 
-from flask import url_for
+from flask import request, url_for
 
-from database.content_hub import _is_public
 from database.database import get_db
 from database.intelligence import safe_reference
-from database.editorial import KINDS, all_records, migrated_legacy_ids
-from database.manual_store import load_store
+from database.editorial import KINDS, all_records, public_record
 from database.service_catalog import list_services
 from database.training_portal import records
 
@@ -23,12 +21,6 @@ ICONS = {"": "None", "◆": "Diamond", "▣": "Briefing", "✦": "Highlight", "�
 CATEGORIES = ("Security Research", "Blog & Articles", "Case Studies", "Internship Programs",
               "Professional Training", "Corporate Training", "International Training",
               "Company Announcements", "Future Services", "Custom Administrator Updates")
-RESOURCE_CATEGORIES = {
-    "research": CATEGORIES[0], "research paper": CATEGORIES[0], "whitepaper": CATEGORIES[0],
-    "blog": CATEGORIES[1], "article": CATEGORIES[1], "case study": CATEGORIES[2],
-    "news": CATEGORIES[7], "announcement": CATEGORIES[7],
-}
-
 
 def options():
     return {**DEFAULTS, **json.loads(get_db().execute("SELECT options FROM live_settings WHERE id=1").fetchone()[0])}
@@ -40,29 +32,11 @@ def timestamp():
 
 def linked_content():
     links = {}
-    migrated = migrated_legacy_ids()
     for key, category in zip(KINDS, CATEGORIES[:3]):
         for row in reversed(all_records(key, public=True)):
             info = row["published"]
             links[f"{key}:{row['id']}"] = (info["title"], category,
                 url_for(f"content_hub.{KINDS[key][1]}", slug=row["slug"]), bool(info.get("legacy_ticker")))
-    content = sorted(load_store()["content"], key=lambda item: (
-        str(item.get("publish_at") or item.get("created_at") or ""), item["id"]
-    ), reverse=True)
-    for item in content:
-        if item.get("module") != "resource" or item["id"] in migrated or not _is_public(item) or item.get("access_type") != "free":
-            continue
-        category = RESOURCE_CATEGORIES.get(str((item.get("metadata") or {}).get("resource_type", "")).lower())
-        scheduled = item.get("publish_at")
-        if scheduled:
-            try:
-                datetime.fromisoformat(scheduled)
-            except (TypeError, ValueError):
-                continue
-        if category:
-            links[f"resource:{item['id']}"] = (item["title"], category,
-                url_for("content_hub.resource_detail", slug=item["slug"]),
-                bool((item.get("metadata") or {}).get("show_in_ticker")))
     training = records(public=True)
     sections = {row["slug"] for row in training if row["kind"] == "section"}
     today = date.today().isoformat()
@@ -106,6 +80,24 @@ def automatic_announcements(config, links, known_sources):
             (item[3] or (config["automatic"] and source.partition(":")[0] not in KINDS))}
 
 
+def retired_destination(value):
+    try:
+        url = urlsplit(unquote(value))
+    except ValueError:
+        return False
+    if url.netloc and url.hostname != urlsplit(request.host_url).hostname:
+        return False
+    path = url.path.rstrip("/")
+    if path in {"/news", "/downloads", "/resources", "/resources.html", "/templates/resources.html"}:
+        return True
+    if path.startswith(("/static/downloads/", "/resource/")):
+        return True
+    if path.startswith("/resources/"):
+        slug = path.removeprefix("/resources/")
+        return not any(public_record(key, slug) for key in KINDS)
+    return False
+
+
 def live_payload():
     config = options()
     default = {"title": "Threat Intelligence", "href": url_for("content_hub.threats"), "icon": "◆", "image": ""}
@@ -126,6 +118,8 @@ def live_payload():
             continue
         title = row["title"] or (linked[0][:100] if linked else "")
         href = row["destination"] or (linked[2] if linked else "")
+        if retired_destination(href):
+            continue
         key = (title.casefold(), href)
         if key not in seen and len(result) < config["maximum"]:
             seen.add(key)
@@ -152,9 +146,9 @@ def destination_valid(value):
     if decoded.startswith("/") and not decoded.startswith("//"):
         path = urlsplit(decoded).path
         return (not set(path.split("/")) & {".", ".."} and re.fullmatch(
-            r"/(?:|(?:training|services|security-tools|threat-intelligence|contact|about|research|blog|case-studies|resources)/?)",
+            r"/(?:|(?:training|services|security-tools|threat-intelligence|contact|about|research|blog|case-studies)/?)",
             path) is not None)
-    return safe_reference(value)
+    return safe_reference(value) and not retired_destination(value)
 
 
 def number(value, low, high, label):

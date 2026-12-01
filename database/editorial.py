@@ -93,12 +93,6 @@ def relocated(legacy_id):
     return None
 
 
-def migrated_legacy_ids():
-    db = get_db()
-    return {int(row[0].removeprefix("legacy:")) for key in KINDS for row in db.execute(
-        f"SELECT operation FROM {table(key)}_revisions WHERE operation GLOB 'legacy:[0-9]*'")}
-
-
 RESOURCE_TYPES = {"research": "research paper", "blog": "blog", "projects": "case study"}
 
 
@@ -113,6 +107,7 @@ def resource_cards():
                 published = datetime.fromisoformat(row["updated"]).replace(tzinfo=timezone.utc).isoformat()
             yield {
                 "id": f"{key}:{row['id']}", "slug": row["slug"], "title": item["title"], "module": "resource",
+                "detail_endpoint": f"content_hub.{KINDS[key][1]}",
                 "category": item.get("category", ""), "access_type": "free", "severity": "", "difficulty": "",
                 "short_description": item.get("summary", ""), "full_description": " ".join(
                     part["body"] for part in item.get("sections", []) if part.get("visible")),

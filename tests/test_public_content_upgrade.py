@@ -1,10 +1,9 @@
-from pathlib import Path
-
 from app import create_app
 from database.catalog_seed import seed_starter_catalog
-from database.content_hub import list_public_items, parse_course_curriculum
+from database import manual_store
+from database.admin_users import create_admin
+from database.content_hub import parse_course_curriculum
 from database.manual_store import load_store
-from routes import content_hub
 
 
 PUBLIC_PAGES = (
@@ -15,8 +14,6 @@ PUBLIC_PAGES = (
     "/research",
     "/blog",
     "/case-studies",
-    "/news",
-    "/downloads",
     "/about",
     "/contact",
 )
@@ -30,49 +27,52 @@ def test_public_pages_render():
         assert client.get(path).status_code == 200, path
 
 
-def test_generated_awareness_pdf_can_be_downloaded(monkeypatch):
-    application = create_app({"TESTING": True})
-    filename = "phishing-identification-checklist.pdf"
-    item = {
-        "id": 1,
-        "title": "Phishing Identification Checklist",
-        "access_type": "free",
-        "price_cents": 0,
-        "asset_paths": {
-            "resource_file": {
-                "path": f"/static/downloads/{filename}",
-                "name": filename,
-            }
-        },
-    }
-    monkeypatch.setattr(content_hub, "get_public_item", lambda module, slug: item)
-    monkeypatch.setattr(content_hub, "increment_download", lambda item_id: None)
+def test_retired_pages_and_files_are_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(manual_store, "STORE_PATH", tmp_path / "site.json")
+    news = {"id": 5001, "module": "resource", "slug": "retired-news-item", "title": "Retired News Item",
+            "category": "News", "status": "published", "access_type": "free",
+            "metadata": {"resource_type": "news", "show_in_ticker": True}}
+    manual_store.update_store(lambda store: store["content"].append(news))
+    application = create_app({"TESTING": True, "DATABASE": str(tmp_path / "site.db")})
+    client = application.test_client()
 
-    response = application.test_client().get(
-        "/resource/phishing-identification-checklist/download/resource_file/0"
-    )
+    for path in (
+        "/resources", "/resources.html", "/templates/resources.html", "/news", "/downloads",
+        "/resources/retired-news-item",
+        "/resource/retired-news-item/download/resource_file/0",
+        "/content/resource/retired-news-item/asset/resource_file/0",
+        "/static/downloads/phishing-identification-checklist.pdf",
+    ):
+        assert client.get(path).status_code == 404, path
 
-    assert response.status_code == 200
-    assert response.data.startswith(b"%PDF")
-    assert filename in response.headers["Content-Disposition"]
+    for page in ("/", "/about"):
+        body = client.get(page).data
+        for link in ('href="/resources"', 'href="/news"', 'href="/downloads"'):
+            assert link.encode() not in body
+    assert b"Retired News Item" not in client.get("/search?q=Retired").data
+    assert b"Retired News Item" not in client.get("/live-updates.json").data
+    saved = next(row for row in load_store()["content"] if row["id"] == news["id"])
+    assert all(saved.get(key) == value for key, value in news.items())
 
-
-def test_static_download_resolver_stays_inside_downloads():
-    application = create_app({"TESTING": True})
     with application.app_context():
-        resolved = content_hub._resolve_content_path(
-            "/static/downloads/password-mfa-security-guide.pdf"
-        )
-        assert resolved.is_file()
-        assert Path(application.static_folder).resolve() in resolved.parents
+        admin_id = create_admin("legacy-check", "ExampleStrongPassword#9", "super_admin")
+    with client.session_transaction() as session:
+        session["admin_user_id"] = admin_id
+    dashboard = client.get("/admin/dashboard")
+    assert dashboard.status_code == 200
+    assert b"/admin/content/resource/" not in dashboard.data
+    for path in ("/admin/content/resource/", "/admin/content/resource/new",
+                 "/admin/content/resource/5001/edit"):
+        assert client.get(path).status_code == 404, path
 
 
-def test_manual_catalog_contains_starter_content():
+def test_manual_catalog_seeds_active_content_without_retired_modules(tmp_path, monkeypatch):
+    monkeypatch.setattr(manual_store, "STORE_PATH", tmp_path / "fresh.json")
     seed_starter_catalog()
     store = load_store()
     assert len(store["tools"]) >= 5
     assert any(row["module"] == "training" for row in store["content"])
-    assert any(row.get("metadata", {}).get("show_in_ticker") for row in store["content"])
+    assert not {"News", "Downloads"} & {row["category"] for row in store["content"] if row["module"] == "resource"}
 
 
 def test_homepage_is_preview_first_and_training_is_linked():
@@ -85,17 +85,6 @@ def test_homepage_is_preview_first_and_training_is_linked():
     assert '<article class="home-tool-card"' not in home
     assert 'href="/training"' in home
     assert "Start learning" not in client.get("/training").get_data(as_text=True)
-
-
-def test_news_detail_links_to_verified_source():
-    application = create_app({"TESTING": True})
-    client = application.test_client()
-    news = next(row for row in list_public_items("resource") if row["metadata"].get("resource_type") == "news")
-
-    detail = client.get(f"/resources/{news['slug']}").get_data(as_text=True)
-
-    assert "Recommended Actions" in detail
-    assert "Open verified source" in detail
 
 
 def test_legacy_learning_data_is_preserved_and_public_routes_redirect():
