@@ -2,8 +2,8 @@
 {% block title %}LIVE Updates{% endblock %}
 {% block heading %}LIVE Updates{% endblock %}
 {% block admin_head %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/live_updates.css') }}">
-<script defer src="{{ url_for('static',filename='js/live_updates.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/live_updates.css') }}?v=20261201-3">
+<script defer src="{{ url_for('static',filename='js/live_updates.js') }}?v=20261201-2"></script>
 <script defer src="{{ url_for('static',filename='js/admin_live.js') }}"></script>
 {% endblock %}
 {% block content %}
@@ -52,12 +52,12 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>LIVE label<input name="label" maxlength="16" value="{{ settings.label }}" required></label>
     {% for name,label in [('background','Background'),('text','Text'),('indicator','Status indicator')] %}<label>{{ label }}<input type="color" name="{{ name }}" value="{{ settings[name] }}"></label>{% endfor %}
-    <label>Loop duration (seconds)<input type="number" name="seconds" min="8" max="120" value="{{ settings.seconds }}" required></label>
+    <label>Scroll speed (seconds per 1,000 px)<input type="number" name="seconds" min="8" max="120" value="{{ settings.seconds }}" required></label>
     <label>Font size (px)<input type="number" name="font" min="12" max="24" value="{{ settings.font }}" required></label>
     <label>Maximum announcements<input type="number" name="maximum" min="1" max="30" value="{{ settings.maximum }}" required></label>
     <label>Direction<select name="direction">{% for value in ['left','right'] %}<option {% if value==settings.direction %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-    <label>Separator<select name="separator">{% for value in ['•','│','◆','✦'] %}<option {% if value==settings.separator %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-    {% for name,label in [('visible','Display the ticker'),('automatic','Automatically include eligible published content'),('hover','Pause on hover'),('icons','Show announcement icons')] %}<label><input type="checkbox" name="{{ name }}" {% if settings[name] %}checked{% endif %}> {{ label }}</label>{% endfor %}
+    <label>Separator<select name="separator">{% for value in separators %}<option {% if value==settings.separator %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    {% for name,label in [('visible','Display the ticker'),('automatic','Automatically feature published updates'),('hover','Pause on hover'),('icons','Show announcement icons')] %}<label><input type="checkbox" name="{{ name }}" {% if settings[name] %}checked{% endif %}> {{ label }}</label>{% endfor %}
     <button name="action" value="settings">Save settings</button>
   </form>
 </section>

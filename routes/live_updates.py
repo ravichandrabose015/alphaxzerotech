@@ -5,7 +5,7 @@ import re
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 
 from database.database import get_db
-from database.live_updates import (CATEGORIES, ICONS, announcement, approved_media, audit, automatic_announcements,
+from database.live_updates import (CATEGORIES, ICONS, SEPARATORS, announcement, approved_media, audit, automatic_announcements,
                                    linked_content, live_payload, number, options)
 from database.training_media import add_version, file_data, record_log
 from routes.admin_media import _serve, upload_data
@@ -50,7 +50,7 @@ def save_options(form):
     value.update({key: form.get(key, "").strip() for key in ("label", "background", "text", "indicator", "direction", "separator")})
     if not 1 <= len(value["label"]) <= 16 or value["direction"] not in {"left", "right"}:
         raise ValueError("Enter a short LIVE label and a valid scroll direction.")
-    if value["separator"] not in {"•", "│", "◆", "✦"} or any(
+    if value["separator"] not in SEPARATORS or any(
         not re.fullmatch(r"#[0-9a-fA-F]{6}", value[key]) for key in ("background", "text", "indicator")
     ):
         raise ValueError("Choose valid colours and a supported separator.")
@@ -121,7 +121,7 @@ def index():
     auto_rows = automatic_announcements(settings, links, known_sources)
     return render_template("admin/live/index.html", rows=rows, settings=settings, q=q, state=state,
                            auto_rows=auto_rows,
-                           category=category, categories=CATEGORIES, preview=live_payload(),
+                           category=category, categories=CATEGORIES, separators=SEPARATORS, preview=live_payload(),
                            events=db.execute("SELECT * FROM live_events ORDER BY id DESC LIMIT 20").fetchall())
 
 

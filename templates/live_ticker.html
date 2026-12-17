@@ -1,4 +1,4 @@
-<aside class="news-ticker live-ticker" aria-label="Company announcements" data-live-ticker
+<aside class="news-ticker live-ticker" aria-label="Company and security updates" data-live-ticker
   {% if not ticker_preview %}data-live-feed="{{ url_for('live.feed') }}"{% endif %}
   {% if not ticker.settings.visible and not ticker_preview %}hidden{% endif %}
   style="--live-bg:{{ ticker.settings.background }};--live-ink:{{ ticker.settings.text }};--live-dot:{{ ticker.settings.indicator }};--live-duration:{{ ticker.settings.seconds }}s;--live-font:{{ ticker.settings.font }}px">
@@ -8,13 +8,16 @@
       <div class="live-track" data-live-track>
         <div class="live-group" data-live-group>
         {% for item in ticker['items'] %}
-          <a href="{{ item.href }}">{% if ticker.settings.icons and item.image %}<img src="{{ item.image }}" alt="">{% elif ticker.settings.icons and item.icon %}<span aria-hidden="true">{{ item.icon }}</span>{% endif %}{{ item.title }}</a>
+          <a href="{{ item.href }}">
+            {% if ticker.settings.icons and item.image %}<img src="{{ item.image }}" alt="">{% elif ticker.settings.icons and item.icon %}<span class="live-item-icon" aria-hidden="true">{{ item.icon }}</span>{% endif %}
+            <span>{% if item.date %}<time datetime="{{ item.date }}">{{ item.date }}</time>{{ item.title[item.date|length:] }}{% else %}{{ item.title }}{% endif %}</span>
+          </a>
           <span class="live-separator" aria-hidden="true">{{ ticker.settings.separator }}</span>
         {% endfor %}
         </div>
       </div>
     </div>
-    <button class="live-toggle" type="button" data-live-toggle hidden>Pause</button>
+    <button class="live-toggle" type="button" aria-label="Pause scrolling announcements" data-live-toggle hidden></button>
   </div>
-  <script type="application/json" data-live-settings>{{ ticker.settings|tojson }}</script>
+  <script type="application/json" data-live-settings>{{ ticker|tojson }}</script>
 </aside>

@@ -56,6 +56,8 @@ def utc_input(offset):
 
 def test_live_creation_editing_schedules_archive_permissions_and_restart(website):
     app, settings, accounts = website
+    with app.app_context(), get_db() as db:
+        db.execute("UPDATE live_settings SET options=? WHERE id=1", ('{"automatic":false}',))
     client = app.test_client()
     assert public_titles(client) == ["Threat Intelligence"]
     assert client.get("/").data.count(b"data-live-ticker") == 1
@@ -109,8 +111,8 @@ def test_link_audit_automatic_mode_and_icon(website):
         record_id = get_db().execute(f"SELECT id FROM {table('research')} WHERE legacy_id=1001").fetchone()[0]
     source = f"research:{record_id}"
     form = {k: v for k, v in DEFAULTS.items() if not isinstance(v, bool) or v}
-    post(client, "/admin/live/", **form, automatic="on", action="settings")
-    assert public_titles(client)[1] == item["title"]
+    post(client, "/admin/live/", **form, action="settings")
+    assert item["title"] in public_titles(client)
     assert not {"Confidential", "Coming soon"}.intersection(public_titles(client))
     assert client.get(f"/admin/live/new?content={source}").status_code == 200
     upload = BytesIO()
@@ -136,7 +138,7 @@ def test_published_records_share_map_chart_and_report(website):
     client = app.test_client()
     signin(client, accounts["super_admin"])
     editor = "/admin/intelligence/edit"
-    payload = {"title": "Verified Chicago case", "date": "2026-10-01", "region": "Chicago",
+    payload = {"title": "Verified Chicago case", "date": "2026-11-25", "region": "Chicago",
                "latitude": "41.88", "longitude": "-87.63", "location_reference": "https://example.org/city",
                "kind": "incident", "category": "breach", "severity": "unspecified", "summary": "Test report.",
                "source": "Test publisher", "reference": "https://example.org/report"}
@@ -153,7 +155,9 @@ def test_published_records_share_map_chart_and_report(website):
     post(client, path, operation="publish", version=1)
     assert client.get(report_path).status_code == 200
     dashboard = client.get(public).data
-    assert b'["2026-10", 1]' in dashboard and b"1 located incident" in dashboard
+    assert b'["2026-11", 1]' in dashboard and b"1 located incident" in dashboard
+    if datetime.now(timezone.utc).year == 2026:
+        assert any(item["href"] == report_path for item in client.get("/live-updates.json").json["items"])
     assert report_path.encode() in dashboard and b"Chicago (1)" in dashboard
     assert post(client, editor, **payload).status_code == 303
     with app.app_context():
@@ -164,3 +168,44 @@ def test_published_records_share_map_chart_and_report(website):
     post(client, path, operation="archive", version=1, confirm="1")
     assert client.get(report_path).status_code == 404
     assert b"Chicago (1)" not in client.get(public).data
+    assert all(item["href"] != report_path for item in client.get("/live-updates.json").json["items"])
+
+
+def test_auto_ticker_prioritizes_open_internship_and_dated_incidents(website, monkeypatch):
+    from datetime import date
+
+    class TestDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 1)
+
+    monkeypatch.setattr("database.live_updates.date", TestDate)
+    monkeypatch.setattr("database.training_portal.date", TestDate)
+    app, _, _ = website
+    client = app.test_client()
+    with app.app_context(), get_db() as db:
+        db.execute("""UPDATE training_records SET status='published',settings=json_set(settings,'$.availability','Applications Open',
+                   '$.deadline','2026-12-15','$.positions','2') WHERE slug='cybersecurity-internship' AND kind='internship'""")
+        records = (
+            ("Current December record", "2026-12-01", "incident"),
+            ("Future incident", "2026-12-03", "incident"),
+            ("Older incident", "2025-12-01", "incident"),
+            ("Current advisory", "2026-12-01", "advisory"),
+        )
+        db.executemany("""INSERT INTO intel_records(draft,published,updated_at) VALUES ('{}',
+                          json_object('title',?,'date',?,'kind',?), '')""", records)
+    payload = client.get("/live-updates.json").json
+    titles = [item["title"] for item in payload["items"]]
+    assert payload["settings"]["seconds"] == 12
+    assert payload["settings"]["separator"] == "\u2022"
+    assert titles[0] == "Threat Intelligence"
+    assert titles[1] == "Cybersecurity Internship \u00b7 Applications open"
+    current = next(item for item in payload["items"] if item["title"].endswith("Current December record"))
+    assert current["date"] == "2026-12-01"
+    assert current["title"] == "2026-12-01 \u00b7 Current December record"
+    assert b'<time datetime="2026-12-01">2026-12-01</time>' in client.get("/").data
+    assert not any(title.endswith(("Future incident", "Older incident", "Current advisory")) for title in titles)
+    with app.app_context(), get_db() as db:
+        db.execute("""UPDATE training_records SET settings=json_set(settings,'$.deadline','2026-11-30')
+                      WHERE slug='cybersecurity-internship' AND kind='internship'""")
+    assert public_titles(client)[1] == "Cybersecurity Awareness Training Internship \u00b7 By enquiry"

@@ -6,21 +6,24 @@ document.querySelectorAll("[data-live-ticker]").forEach((ticker) => {
   const toggle = ticker.querySelector("[data-live-toggle]");
   const feed = ticker.dataset.liveFeed;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let settings = JSON.parse(ticker.querySelector("[data-live-settings]").textContent);
+  const initial = JSON.parse(ticker.querySelector("[data-live-settings]").textContent);
+  let settings = initial.settings;
   let paused = reduced.matches;
-  let fingerprint = "";
+  let fingerprint = JSON.stringify([initial.settings, initial.items]);
 
   function motion() {
     ticker.classList.toggle("live-static", paused);
-    toggle.textContent = paused ? "Resume" : "Pause";
     toggle.setAttribute("aria-pressed", String(paused));
     toggle.setAttribute("aria-label", paused ? "Resume scrolling announcements" : "Pause scrolling announcements");
   }
 
   function layout() {
+    const viewportWidth = viewport.clientWidth;
+    group.style.minWidth = group.querySelectorAll("a").length === 1 ? viewportWidth + "px" : "";
     const width = group.offsetWidth;
-    if (!width || !viewport.clientWidth) return;
-    const copies = Math.ceil(viewport.clientWidth / width) + 1;
+    if (!width || !viewportWidth) return;
+    ticker.style.setProperty("--live-duration", (width * settings.seconds / 1000) + "s");
+    const copies = Math.ceil(viewportWidth / width) + 1;
     if (track.children.length === copies + 1 && ticker.style.getPropertyValue("--live-span") === width + "px") return;
     track.querySelectorAll("[data-live-copy]").forEach((copy) => copy.remove());
     for (let index = 0; index < copies; index += 1) {
@@ -42,7 +45,6 @@ document.querySelectorAll("[data-live-ticker]").forEach((ticker) => {
     ticker.style.setProperty("--live-bg", settings.background);
     ticker.style.setProperty("--live-ink", settings.text);
     ticker.style.setProperty("--live-dot", settings.indicator);
-    ticker.style.setProperty("--live-duration", settings.seconds + "s");
     ticker.style.setProperty("--live-font", settings.font + "px");
     ticker.style.setProperty("--live-direction", ["rtl", "left"].includes(settings.direction) ? "normal" : "reverse");
     toggle.hidden = false;
@@ -63,11 +65,21 @@ document.querySelectorAll("[data-live-ticker]").forEach((ticker) => {
         link.append(icon);
       } else if (settings.icons && item.icon) {
         const icon = document.createElement("span");
+        icon.className = "live-item-icon";
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = item.icon;
         link.append(icon);
       }
-      link.append(document.createTextNode(item.title));
+      const headline = document.createElement("span");
+      if (item.date) {
+        const date = document.createElement("time");
+        date.dateTime = item.date;
+        date.textContent = item.date;
+        headline.append(date, item.title.slice(item.date.length));
+      } else {
+        headline.textContent = item.title;
+      }
+      link.append(headline);
       const separator = document.createElement("span");
       separator.className = "live-separator";
       separator.setAttribute("aria-hidden", "true");
@@ -82,7 +94,7 @@ document.querySelectorAll("[data-live-ticker]").forEach((ticker) => {
       const response = await fetch(feed, { cache: "no-store" });
       if (!response.ok) return;
       const next = await response.json();
-      const value = JSON.stringify(next);
+      const value = JSON.stringify([next.settings, next.items]);
       if (value === fingerprint || group.contains(document.activeElement)) return;
       fingerprint = value;
       settings = next.settings;
@@ -104,7 +116,7 @@ document.querySelectorAll("[data-live-ticker]").forEach((ticker) => {
   new ResizeObserver(layout).observe(viewport);
   appearance();
   if (feed) {
-    window.setInterval(refresh, 20000);
+    window.setInterval(refresh, 12000);
     document.addEventListener("visibilitychange", refresh);
   }
 });

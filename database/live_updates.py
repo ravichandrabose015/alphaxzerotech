@@ -8,19 +8,24 @@ from urllib.parse import unquote, urlsplit
 from flask import request, url_for
 
 from database.database import get_db
-from database.intelligence import safe_reference
+from database.intelligence import publication, published_filters, safe_reference
 from database.editorial import KINDS, all_records, public_record
+from database.security_tools_content import live_tools
 from database.service_catalog import list_services
-from database.training_portal import records
+from database.training_portal import accepting_internships, records
 
 
-DEFAULTS = {"label": "LIVE", "visible": True, "automatic": False, "background": "#f2faef",
-            "text": "#21412b", "indicator": "#51a260", "seconds": 32, "direction": "left",
-            "font": 14, "separator": "•", "maximum": 8, "hover": True, "icons": True}
+DEFAULTS = {"label": "LIVE", "visible": True, "automatic": True, "background": "#f2faef",
+            "text": "#21412b", "indicator": "#51a260", "seconds": 12, "direction": "left",
+            "font": 14, "separator": "•", "maximum": 11, "hover": True, "icons": True}
 ICONS = {"": "None", "◆": "Diamond", "▣": "Briefing", "✦": "Highlight", "●": "Status"}
 CATEGORIES = ("Security Research", "Blog & Articles", "Case Studies", "Internship Programs",
               "Professional Training", "Corporate Training", "International Training",
-              "Company Announcements", "Future Services", "Custom Administrator Updates")
+              "Company Announcements", "Future Services", "Custom Administrator Updates",
+              "Security Tools", "Threat Intelligence")
+SEPARATORS = ("✦", "•", "│", "◆")
+AUTO_LIMITS = {"research": 1, "blog": 1, "projects": 1, "tool": 1, "intel": 3, "service": 1}
+
 
 def options():
     return {**DEFAULTS, **json.loads(get_db().execute("SELECT options FROM live_settings WHERE id=1").fetchone()[0])}
@@ -32,35 +37,65 @@ def timestamp():
 
 def linked_content():
     links = {}
-    for key, category in zip(KINDS, CATEGORIES[:3]):
-        for row in reversed(all_records(key, public=True)):
-            info = row["published"]
-            links[f"{key}:{row['id']}"] = (info["title"], category,
-                url_for(f"content_hub.{KINDS[key][1]}", slug=row["slug"]), bool(info.get("legacy_ticker")))
     training = records(public=True)
     sections = {row["slug"] for row in training if row["kind"] == "section"}
-    today = date.today().isoformat()
-    for row in training:
+    today = date.today()
+    training_changes = dict(get_db().execute("""SELECT entity_id,max(id) FROM activity_logs
+        WHERE entity_type='training_record' AND action='training_saved' GROUP BY entity_id"""))
+    internships = [row for row in training if row["kind"] == "internship"]
+    opened = {row["id"] for row in accepting_internships(internships)}
+    if "internship" in sections:
+        for row in sorted(internships, key=lambda row: (
+                row["id"] in opened, training_changes.get(str(row["id"]), 0), row["id"]), reverse=True):
+            is_open = row["id"] in opened
+            if not is_open and row["settings"].get("availability") != "By enquiry":
+                continue
+            status = "Applications open" if is_open else "By enquiry"
+            links[f"training:{row['id']}"] = (f"{row['name']} \u00b7 {status}", CATEGORIES[3],
+                url_for("content_hub.training", _anchor=f"training-item-internship-{row['slug']}"), False)
+
+    _, where, params = published_filters({"kind": "incident", "year": str(today.year)})
+    rows = get_db().execute(
+        "SELECT id,published,published_at FROM intel_records WHERE " + where +
+        " AND json_extract(published,'$.date')<=? ORDER BY json_extract(published,'$.date') DESC,id DESC",
+        (*params, today.isoformat()),
+    )
+    for row in rows:
+        item = publication(row)
+        title = f"{item['date']} \u00b7 {item['title']}"
+        links[f"intel:{item['id']}"] = (title, "Threat Intelligence", url_for("intelligence.detail", identifier=item["id"]), False)
+
+    for tool in live_tools():
+        links[f"tool:{tool['id']}"] = (tool["name"], "Security Tools",
+            url_for("security_tools.product", slug=tool["slug"]), False)
+
+    for row in sorted(training, key=lambda row: (
+            training_changes.get(str(row["id"]), 0), row["kind"] == "batch", row["revision"] > 1, row["id"]), reverse=True):
         kind, info = row["kind"], row["settings"]
         group = info.get("category", kind) if kind == "program" else kind
         group = {"domain": "professional"}.get(group, group)
         if kind == "batch":
             group = "professional"
-            if (info.get("end_date") or "9999") < today:
+            if (info.get("end_date") or "9999") < today.isoformat():
                 continue
-        if group not in {"internship", "professional", "corporate", "international"} or kind == "section":
+        if group not in {"professional", "corporate", "international"}:
             continue
         section = {"program": "program", "batch": "enquiry"}.get(kind, kind)
         if section not in sections:
             continue
-        if group == "internship" and (kind != "internship" or info.get("availability") != "Applications Open"
-                                     or (info.get("deadline") or "") < today
-                                     or not str(info.get("positions", "")).isdigit() or int(info["positions"]) < 1):
-            continue
-        category = CATEGORIES[("internship", "professional", "corporate", "international").index(group) + 3]
+        category = CATEGORIES[("professional", "corporate", "international").index(group) + 4]
         href = url_for("content_hub.training", category=group, program=row["name"], _anchor="enquiry") if kind == "batch" else (
             url_for("content_hub.training", _anchor=f"training-item-{kind}-{row['slug']}"))
         links[f"training:{row['id']}"] = (row["name"], category, href, False)
+
+    for key, category in zip(KINDS, CATEGORIES[:3]):
+        entries = sorted(all_records(key, public=True),
+                         key=lambda row: (bool(row["published"].get("featured")), row["published_at"] or "", row["id"]),
+                         reverse=True)
+        for row in entries:
+            info = row["published"]
+            links[f"{key}:{row['id']}"] = (info["title"], category,
+                url_for(f"content_hub.{KINDS[key][1]}", slug=row["slug"]), bool(info.get("legacy_ticker")))
     for row in list_services(public=True):
         links[f"service:{row['slug']}"] = (row["name"], CATEGORIES[8],
                                            url_for("services.index", _anchor=f"service-{row['slug']}"), False)
@@ -75,9 +110,18 @@ def approved_media():
 
 
 def automatic_announcements(config, links, known_sources):
-    return {source: item for source, item in links.items()
-            if source not in known_sources and
-            (item[3] or (config["automatic"] and source.partition(":")[0] not in KINDS))}
+    selected = {}
+    counts = {}
+    for source, item in links.items():
+        if source in known_sources or not (config["automatic"] or item[3]):
+            continue
+        kind = source.partition(":")[0]
+        group = item[1] if kind == "training" else kind
+        count = counts.get(group, 0)
+        if item[3] or count < AUTO_LIMITS.get(kind, 1):
+            selected[source] = item
+            counts[group] = count + 1
+    return selected
 
 
 def retired_destination(value):
@@ -100,7 +144,7 @@ def retired_destination(value):
 
 def live_payload():
     config = options()
-    default = {"title": "Threat Intelligence", "href": url_for("content_hub.threats"), "icon": "◆", "image": ""}
+    default = {"title": "Threat Intelligence", "href": url_for("content_hub.threats"), "icon": "✦", "image": ""}
     if not config["visible"] or config["maximum"] == 1:
         return {"settings": config, "items": [default]}
     rows = [dict(row) for row in get_db().execute("SELECT * FROM live_updates ORDER BY pinned DESC,priority DESC,position,id")]
@@ -124,13 +168,20 @@ def live_payload():
         if key not in seen and len(result) < config["maximum"]:
             seen.add(key)
             result.append({"title": title, "href": href, "icon": row["icon"],
+                           "date": title.partition(" ")[0] if linked and row["source"].startswith("intel:") and not row["title"] else "",
                            "image": url_for("live.icon", asset_id=row["media"], version=media[row["media"]])
                            if row["media"] in media else ""})
-    for title, _, href, _ in automatic_announcements(config, links, known_sources).values():
-        pair = (title[:100].casefold(), href)
+    featured = automatic_announcements(config, links, known_sources)
+    extra_categories = {"Corporate Training", "International Training", "Future Services"}
+    for source, (title, category, href, opted_in) in sorted(featured.items(), key=lambda entry: entry[1][1] in extra_categories):
+        if not opted_in and source.startswith(("tool:", "research:", "blog:", "projects:")):
+            title = f"{category} \u00b7 {title}"
+        title = title if len(title) <= 100 else title[:99].rstrip() + "\u2026"
+        pair = (title.casefold(), href)
         if pair not in seen and len(result) < config["maximum"]:
             seen.add(pair)
-            result.append({"title": title[:100], "href": href, "icon": "✦", "image": ""})
+            result.append({"title": title, "href": href, "icon": "✦", "image": "",
+                           "date": title.partition(" ")[0] if source.startswith("intel:") else ""})
     return {"settings": config, "items": result}
 
 

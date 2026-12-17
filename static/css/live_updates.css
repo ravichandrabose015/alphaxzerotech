@@ -1,35 +1,72 @@
 .live-ticker {
-  background: var(--live-bg);
+  --live-control-size: 2.125rem;
+  box-sizing: border-box;
+  margin: .45rem clamp(.5rem, 1.6vw, 2rem);
+  padding: .25rem clamp(.4rem, .85vw, .8rem);
+  border: 1px solid #abd6ac;
+  border-radius: 999px;
+  background: linear-gradient(125deg, #fff8, transparent 46%), var(--live-bg);
+  box-shadow: 0 6px 18px #18482821, inset 0 1px 0 #fff;
   color: var(--live-ink);
   font-size: var(--live-font);
 }
 .live-ticker[hidden], .live-toggle[hidden] { display: none; }
-.live-ticker-shell { display: flex; align-items: stretch; width: 100%; min-width: 0; }
+.live-ticker-shell { display: flex; align-items: center; gap: clamp(.4rem, 1vw, 1rem); min-width: 0; }
 .live-label, .live-toggle {
   flex: none;
-  padding: .65rem .85rem;
-  color: inherit;
-  background: var(--live-bg);
+  min-height: var(--live-control-size);
+  border-radius: 999px;
+  color: #f6fff5;
+  background: linear-gradient(145deg, #296c37, #10351d 85%);
+  box-shadow: 0 0 10px #5ea96f45, inset 0 1px 0 #ffffff32;
   font: inherit;
   font-weight: 700;
 }
-.live-label { display: flex; align-items: center; gap: .5rem; }
+.live-label { display: flex; align-items: center; gap: .45rem; padding-inline: clamp(.55rem, .85vw, .85rem); }
 .live-label::before {
   content: "";
   flex: none;
-  width: .55rem;
-  height: .55rem;
+  width: .58rem;
+  height: .58rem;
   border-radius: 50%;
-  background: var(--live-dot);
-  animation: live-pulse 2s ease-in-out infinite alternate;
+  background: color-mix(in srgb, var(--live-dot), #c5ffb8 45%);
+  box-shadow: 0 0 .35rem .16rem var(--live-dot), 0 0 .9rem .32rem var(--live-dot);
+  animation: live-pulse 1.6s ease-in-out infinite alternate;
 }
-.live-toggle { border: 0; border-inline-start: 1px solid currentColor; cursor: pointer; }
-.live-window { min-width: 0; flex: 1; overflow-x: auto; }
+.live-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--live-control-size);
+  height: var(--live-control-size);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.live-toggle::before {
+  content: "";
+  width: .65rem;
+  height: .78rem;
+  background: linear-gradient(to right, currentColor 32%, transparent 32% 68%, currentColor 68%);
+}
+.live-toggle[aria-pressed="true"]::before {
+  background: currentColor;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+.live-window {
+  min-width: 0;
+  min-height: 1.75rem;
+  flex: 1;
+  overflow-x: auto;
+  border-inline: 1px solid #afc9b3;
+  scrollbar-width: none;
+}
 .live-track, .live-group { display: flex; align-items: center; width: max-content; height: 100%; }
-.live-group { flex: none; gap: 1rem; padding-inline: 1rem 0; }
+.live-group { box-sizing: border-box; flex: none; min-height: 1.75rem; gap: clamp(.55rem, 1.1vw, 1.15rem); padding-inline: clamp(.55rem, 1vw, 1rem) 0; }
 .live-group a { display: inline-flex; align-items: center; gap: .4rem; color: inherit; white-space: nowrap; }
+.live-group time { color: #236e49; font-variant-numeric: tabular-nums; font-weight: 650; }
 .live-group img { width: 1em; height: 1em; object-fit: contain; }
-.live-separator { opacity: .65; }
+.live-item-icon { color: #1b5a37; }
+.live-separator { color: #24833b; }
 .live-ready:not(.live-static):not(:has([data-live-group] a:focus)) .live-window { overflow: hidden; }
 .live-ready:not(.live-static):not(:has([data-live-group] a:focus)) .live-track {
   animation: live-scroll var(--live-duration) linear infinite;
@@ -38,9 +75,9 @@
 }
 .live-ticker[data-hover="true"]:hover { --live-play-state: paused; }
 .live-static [data-live-copy], .live-ticker:has([data-live-group] a:focus) [data-live-copy] { display: none; }
-.live-toggle:focus-visible, .live-group a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.live-toggle:focus-visible, .live-group a:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 @keyframes live-scroll { to { transform: translateX(calc(-1 * var(--live-span))); } }
-@keyframes live-pulse { to { opacity: .5; } }
+@keyframes live-pulse { to { opacity: .7; transform: scale(.9); } }
 @media (prefers-reduced-motion: reduce) {
   .live-label::before { animation: none; }
 }

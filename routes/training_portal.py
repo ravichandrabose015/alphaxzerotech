@@ -17,7 +17,8 @@ from database.database import get_db
 from database.training_media import (
     add_version, available_media, asset, record_log, selected_media,
 )
-from database.training_portal import CATEGORIES, ENQUIRY_FIELDS, FIELDS, GROUPS, KINDS, STATUSES, get_record, records
+from database.training_portal import CATEGORIES, ENQUIRY_FIELDS, FIELDS, GROUPS, KINDS, STATUSES, get_record, accepting_internships, records
+from routes.admin import audit
 from routes.admin_media import csv_response, upload_data
 from security.auth import admin_required, current_admin
 from security.csrf import validate_csrf
@@ -51,13 +52,6 @@ def applicant_required(view):
     return wrapped
 
 
-def _opened_internships(rows):
-    today = date.today().isoformat()
-    return [r for r in rows if r["settings"].get("availability") == "Applications Open"
-            and (not r["settings"].get("deadline") or r["settings"]["deadline"] >= today)
-            and r["settings"].get("positions","").isdigit() and int(r["settings"]["positions"]) > 0]
-
-
 def _enquiry_internships(rows):
     return [row for row in rows if row["settings"].get("availability") == "By enquiry"]
 
@@ -77,7 +71,7 @@ def _render_page(errors=None, values=None):
     hero = next((section for section in sections if section["slug"] == "hero"), None)
     values = values if values is not None else request.args
     internships = grouped["internship"] if "internship" in visible else []
-    open_internships = _opened_internships(internships)
+    open_internships = accepting_internships(internships)
     return render_template("training.html", sections=sections, groups=grouped, hero=hero, categories=CATEGORIES,
                            fields=ENQUIRY_FIELDS, errors=errors or [], values=values, visible=visible,
                            open_internships=open_internships,
@@ -135,7 +129,7 @@ def submit():
         db.execute("BEGIN IMMEDIATE")
         if category == "internship":
             internships = records("internship",public=True)
-            open_internships = _opened_internships(internships)
+            open_internships = accepting_internships(internships)
             eligible = open_internships + _enquiry_internships(internships)
             chosen = fields.get("Preferred Internship Domain")
             if not any(row["slug"] == "internship" for row in records("section",public=True)) or (
@@ -310,6 +304,7 @@ def edit(record_id=None):
                 _write_slots(saved,values,row,duplicate)
                 sync_link("training", saved, live_config, current_admin()["username"])
                 record_log(current_admin(),"training_content",values["name"],section=kind)
+            audit("training_saved", "training_record", str(saved), values["name"])
             flash("Training record saved.","success")
             return redirect(url_for("admin_training.edit",record_id=saved),code=303)
         except (ValueError,IntegrityError) as error:

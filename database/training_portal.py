@@ -1,5 +1,6 @@
 """Published Training programme content and its default media references."""
 
+from datetime import date
 import json
 from pathlib import Path
 
@@ -159,6 +160,13 @@ def read_record(row):
 
 def get_record(record_id):
     return read_record(get_db().execute("SELECT * FROM training_records WHERE id=?", (record_id,)).fetchone())
+
+
+def accepting_internships(rows):
+    today = date.today().isoformat()
+    return [r for r in rows if r["settings"].get("availability") == "Applications Open"
+            and (not r["settings"].get("deadline") or r["settings"]["deadline"] >= today)
+            and r["settings"].get("positions","").isdigit() and int(r["settings"]["positions"]) > 0]
 
 
 def records(kind="", public=False, search="", status=""):

@@ -124,6 +124,21 @@ def public_tool(slug):
     ).fetchone())
 
 
+def live_tools():
+    return get_db().execute("""
+        SELECT entry.id, entry.name, entry.slug
+        FROM security_tools_content AS entry
+        JOIN security_tools_content AS category ON category.id=entry.category_id
+        LEFT JOIN (
+            SELECT entity_id,max(id) AS activity_id FROM activity_logs
+            WHERE entity_type='tool' AND action IN ('security_tools_created','security_tools_updated','security_tools_publish')
+            GROUP BY entity_id
+        ) AS activity ON activity.entity_id=CAST(entry.id AS TEXT)
+        WHERE entry.kind='tool' AND entry.status='published' AND category.status='published'
+        ORDER BY activity.activity_id DESC,entry.display_order,entry.id
+    """).fetchall()
+
+
 def public_image_exists(path):
     return get_db().execute(
         _SELECT + f" WHERE entry.image_path = ? AND {_VISIBLE} LIMIT 1", (path,)

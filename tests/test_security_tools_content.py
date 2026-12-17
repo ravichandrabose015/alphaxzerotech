@@ -121,6 +121,7 @@ def test_admin_lifecycle_visibility_and_image_validation(workspace):
     public_logo = f"{PUBLIC}/media/{entry['image_path']}"
     assert visitor.get(detail).status_code == 404
     assert visitor.get(public_logo).status_code == 404
+    assert all(item["href"] != detail for item in visitor.get("/live-updates.json").json["items"])
     assert client.get(path + "/image").mimetype == "image/webp"
     preview = client.get(path + "/preview")
     assert b"&lt;script&gt;" in preview.data and b"<script>monitor</script>" not in preview.data
@@ -133,6 +134,7 @@ def test_admin_lifecycle_visibility_and_image_validation(workspace):
 
     assert apply("publish").status_code == 303
     assert visitor.get(detail).status_code == 200
+    assert any(item["href"] == detail for item in visitor.get("/live-updates.json").json["items"])
     assert visitor.get(public_logo).mimetype == "image/webp"
     assert visitor.get(public_logo).headers["X-Content-Type-Options"] == "nosniff"
     assert client.post(path + "/edit", data=fields(category, revision=entry["revision"])).status_code == 400
